@@ -28,6 +28,20 @@ public interface LRPlayer {
   LRServer getPreviousServer();
 
   /**
+   * Gets the player's prefix after the corresponding event has been dispatched.
+   *
+   * @return the resulting prefix
+   */
+  String getPrefix();
+
+  /**
+   * Gets the player's suffix after the corresponding event has been dispatched.
+   *
+   * @return the resulting suffix
+   */
+  String getSuffix();
+
+  /**
    * Gets the name of the world the player is currently in.
    *
    * @return the world name
