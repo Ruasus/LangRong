@@ -1,0 +1,43 @@
+package me.ruasus.lrcore.api.model;
+
+import java.util.UUID;
+
+/**
+ * Represents a player known to the current platform.
+ */
+public interface LRPlayer {
+  /**
+   * Gets the player's unique identifier.
+   *
+   * @return the player's UUID
+   */
+  UUID getUUID();
+
+  /**
+   * Gets the player's name.
+   *
+   * @return the player name
+   */
+  String getName();
+
+  /**
+   * Gets the server the player was previously connected to.
+   *
+   * @return the previous server, or {@code null} if no previous server is available
+   */
+  LRServer getPreviousServer();
+
+  /**
+   * Gets the name of the world the player is currently in.
+   *
+   * @return the world name
+   */
+  String getWorld();
+
+  /**
+   * Gets the player's current network latency.
+   *
+   * @return the player's ping in milliseconds
+   */
+  long getPing();
+}

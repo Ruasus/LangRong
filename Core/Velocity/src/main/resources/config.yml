@@ -1,0 +1,19 @@
+storage_method: "MARIADB"
+data:
+  host: "localhost"
+  port: 3306
+  username: "root"
+  password: ""
+  database: "minecraft"
+  ssl_level: 2
+  pool:
+    maximum_pool_size: 10
+    minimum_idle: 2
+    connection_timeout: 5000
+    idle_timeout: 600000
+    max_lifetime: 1800000
+messaging_service:
+  sql:
+    enable: true
+    polling_interval: 2
+    cleaning_interval: 30

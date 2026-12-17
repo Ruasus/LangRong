@@ -1,0 +1,8 @@
+author: Ruasus
+
+name: ${name}
+version: ${version}
+main: ${main}
+
+softDepends:
+  - LuckPerms

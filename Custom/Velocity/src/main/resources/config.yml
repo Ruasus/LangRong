@@ -1,0 +1,14 @@
+tablist:
+  enable: true
+  refresh_interval: 2
+  headers:
+    staff: |-
+      <b><gradient:#00FF00:#AAFFAA>Làng Rong<reset> <white>- <lr_server_display> (<lr_server_online><yellow>+<lr_server_unauth><gray>+<lr_server_vanish><white>/<lr_server_max_players>)
+      <st><white>------------------------------
+  contents: {}
+  footers: {}
+  default_header: |-
+    <b><gradient:#00FF00:#AAFFAA>Làng Rong<reset> <white>- <lr_server_display> (<lr_server_online>/<lr_server_max_players>)
+    <st><white>------------------------------
+  default_content: "<b><white>【</b><green><lr_player_world><b><white>】</b><lr_player_prefix> <white>lr_player_name><lr_player_suffix> <lr_player_ping>"
+  default_footer: "<st><white>------------------------------"

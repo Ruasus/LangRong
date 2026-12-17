@@ -1,0 +1,82 @@
+package me.ruasus.lrcore.common.external.model.manager;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Manages key-value pairs using a concurrent map.
+ *
+ * @param <K> the key type
+ * @param <V> the value type
+ */
+public class MapManager<K, V> {
+  private final Map<K, V> objects = new ConcurrentHashMap<>();
+
+  /**
+   * Associates the specified value with the specified key.
+   *
+   * @param key the key to associate
+   * @param value the value to associate with the key
+   * @return the previous value associated with the key, or null if there was no mapping
+   */
+  public V put(K key, V value) {
+    return objects.put(key, value);
+  }
+
+  /**
+   * Removes the mapping for the specified key.
+   *
+   * @param key the key whose mapping is to be removed
+   * @return the value previously associated with the key, or null if there was no mapping
+   */
+  public V remove(K key) {
+    return objects.remove(key);
+  }
+
+  /**
+   * Gets the value associated with the specified key.
+   *
+   * @param key the key whose value is to be retrieved
+   * @return the associated value, or null if no mapping exists
+   */
+  public V get(K key) {
+    return objects.get(key);
+  }
+
+  /**
+   * Checks whether the specified key is present.
+   *
+   * @param key the key to check
+   * @return true if the key is present
+   */
+  public boolean contains(K key) {
+    return objects.containsKey(key);
+  }
+
+  /**
+   * Gets the number of mappings.
+   *
+   * @return the number of mappings
+   */
+  public int size() {
+    return objects.size();
+  }
+
+  /**
+   * Checks whether the map contains no mappings.
+   *
+   * @return true if the map is empty
+   */
+  public boolean isEmpty() {
+    return objects.isEmpty();
+  }
+
+  /**
+   * Gets an immutable snapshot of all current mappings.
+   *
+   * @return an immutable copy of the managed mappings
+   */
+  public Map<K, V> getAll() {
+    return Map.copyOf(objects);
+  }
+}

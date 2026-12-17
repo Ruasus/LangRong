@@ -1,0 +1,10 @@
+package me.ruasus.lrdiscord.purpur.internal.plugin;
+
+import me.ruasus.lrdiscord.common.internal.backend.plugin.AbsDiscord;
+import me.ruasus.lrcore.purpur.external.plugin.bootstrap.PurpurBootstrap;
+
+public final class DiscordPurpur extends AbsDiscord<PurpurBootstrap> {
+  public DiscordPurpur(final PurpurBootstrap bootstrap) {
+    super(bootstrap);
+  }
+}
