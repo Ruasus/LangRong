@@ -11,11 +11,11 @@ public final class ImplLRPlayerManager extends MapManager<UUID, LRPlayer> implem
    * {@inheritDoc}
    */
   @Override
-  public final LRPlayer getPlayer(UUID uuid) {
+  public LRPlayer getPlayer(UUID uuid) {
     return get(uuid);
   }
 
-  public final void putServer(UUID uuid, LRPlayer player) {
+  public void putServer(UUID uuid, LRPlayer player) {
     put(uuid, player);
   }
 }

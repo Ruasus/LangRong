@@ -10,11 +10,11 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
    * {@inheritDoc}
    */
   @Override
-  public final LRServer getServer(String id) {
+  public LRServer getServer(String id) {
     return get(Strings.lower(id));
   }
 
-  public final void putServer(String id, LRServer server) {
+  public void putServer(String id, LRServer server) {
     put(id, server);
   }
 }
