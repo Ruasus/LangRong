@@ -46,6 +46,10 @@ public abstract class PureEventBus<P, B extends LRPluginBootstrap> implements Ev
     return subscription;
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public boolean shouldPost(final Class<? extends LREvent> type) {
     for (Class<?> parent : hierarchies.get(type))
       if (subscriptions.containsKey(parent))
