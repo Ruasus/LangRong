@@ -2,7 +2,7 @@ package me.ruasus.lrcore.common.external.plugin.logging;
 
 import org.apache.logging.log4j.Logger;
 
-public class Log4jLogger implements PluginLogger {
+public final class Log4jLogger implements PluginLogger {
   private final Logger logger;
 
   public Log4jLogger(Logger logger) {

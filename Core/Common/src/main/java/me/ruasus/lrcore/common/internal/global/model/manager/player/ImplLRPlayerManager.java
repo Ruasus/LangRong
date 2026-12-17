@@ -6,7 +6,7 @@ import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
-public class ImplLRPlayerManager extends MapManager<UUID, LRPlayer> implements LRPlayerManager {
+public final class ImplLRPlayerManager extends MapManager<UUID, LRPlayer> implements LRPlayerManager {
   /**
    * {@inheritDoc}
    */

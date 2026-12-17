@@ -3,7 +3,7 @@ package me.ruasus.lrcore.common.external.plugin.logging;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class JavaLogger implements PluginLogger {
+public final class JavaLogger implements PluginLogger {
   private final Logger logger;
 
   public JavaLogger(Logger logger) {

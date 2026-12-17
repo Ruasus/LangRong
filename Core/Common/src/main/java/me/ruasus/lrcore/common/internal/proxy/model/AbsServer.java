@@ -10,11 +10,11 @@ public abstract class AbsServer extends PureServer {
   }
 
   @Override
-  public int getMaxPlayers() {
+  public final int getMaxPlayers() {
     return maxPlayers;
   }
-  
-  public void setMaxPlayers(int maxPlayers) {
+
+  public final void setMaxPlayers(int maxPlayers) {
     this.maxPlayers = maxPlayers;
   }
 }

@@ -5,7 +5,7 @@ import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.utils.Strings;
 
-public class ImplLRServerManager extends MapManager<String, LRServer> implements LRServerManager {
+public final class ImplLRServerManager extends MapManager<String, LRServer> implements LRServerManager {
   /**
    * {@inheritDoc}
    */

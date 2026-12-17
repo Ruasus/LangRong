@@ -18,7 +18,7 @@ public abstract class AbsPlayer<P extends PureCore<?>, S> extends PurePlayer<P, 
     return world;
   }
 
-  public void setWorld(String world) {
+  public final void setWorld(String world) {
     this.world = world;
   }
 }
