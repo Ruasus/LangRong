@@ -33,8 +33,13 @@ public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
    */
   @Override
   public final String getPrefix() {
+    EventPublisher publisher = (EventPublisher) plugin.getEventBus();
+
+    if (!publisher.shouldPost(LRPlayerGetPrefixEvent.class))
+      return "";
+
     ImplLRPlayerGetPrefixEvent event = new ImplLRPlayerGetPrefixEvent(this);
-    ((EventPublisher) plugin.getEventBus()).post(event);
+    publisher.post(event);
     return event.value();
   }
 
@@ -43,8 +48,13 @@ public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
    */
   @Override
   public final String getSuffix() {
+    EventPublisher publisher = (EventPublisher) plugin.getEventBus();
+
+    if (!publisher.shouldPost(LRPlayerGetSuffixEvent.class))
+      return "";
+
     ImplLRPlayerGetSuffixEvent event = new ImplLRPlayerGetSuffixEvent(this);
-    ((EventPublisher) plugin.getEventBus()).post(event);
+    publisher.post(event);
     return event.value();
   }
 
