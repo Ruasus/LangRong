@@ -5,13 +5,25 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+
 /**
  * Manages the registration and lifecycle of hooks.
  */
 public final class HookManager {
+  private final PureLRPlugin<?> plugin;
   private final Map<String, Hook> hooks = new LinkedHashMap<>();
   private final List<Hook> enabledHooks = new ArrayList<>();
   private boolean enabled;
+
+  /**
+   * Creates a hook manager for the supplied plugin.
+   *
+   * @param plugin the plugin that owns this hook manager
+   */
+  public HookManager(PureLRPlugin<?> plugin) {
+    this.plugin = plugin;
+  }
 
   /**
    * Registers a hook.
