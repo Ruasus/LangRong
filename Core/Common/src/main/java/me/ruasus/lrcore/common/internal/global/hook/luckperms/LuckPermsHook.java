@@ -20,6 +20,11 @@ public final class LuckPermsHook implements Hook {
   private EventSubscription<LRPlayerGetPrefixEvent> prefixSubscription;
   private EventSubscription<LRPlayerGetSuffixEvent> suffixSubscription;
 
+  /**
+   * Creates a LuckPerms hook for the supplied core plugin.
+   *
+   * @param plugin the core plugin that owns this hook
+   */
   public LuckPermsHook(final PureCore<?> plugin) {
     this.plugin = plugin;
   }
