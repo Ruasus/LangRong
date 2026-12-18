@@ -1,11 +1,11 @@
 package me.ruasus.lrcore.velocity.internal.event;
 
 import me.ruasus.lrcore.common.external.event.PureEventBus;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 
-public final class VelocityEventBus extends PureEventBus<VelocityBootstrap, VelocityBootstrap> {
-  public VelocityEventBus(final PureLRPlugin<VelocityBootstrap> plugin) {
+public final class VelocityEventBus extends PureEventBus<VelocityBootstrap> {
+  public VelocityEventBus(final LRPlugin plugin) {
     super(plugin);
   }
 
