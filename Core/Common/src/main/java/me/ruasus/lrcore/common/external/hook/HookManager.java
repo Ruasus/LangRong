@@ -13,6 +13,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 public final class HookManager {
   private final LRPlugin plugin;
   private final Map<String, Hook> hooks = new LinkedHashMap<>();
+  private final Map<String, String> dependencies = new LinkedHashMap<>();
   private final List<Hook> enabledHooks = new ArrayList<>();
   private boolean enabled;
 
@@ -26,29 +27,43 @@ public final class HookManager {
   }
 
   /**
-   * Registers a hook.
+   * Registers a hook without an external plugin dependency.
    *
    * @param hook the hook to register
-   * @throws IllegalArgumentException if a hook with the same identifier is already registered
-   * @throws IllegalStateException if the manager has already been enabled
    */
   public void register(Hook hook) {
+    register(null, hook);
+  }
+
+  /**
+   * Registers a hook that requires an external plugin.
+   *
+   * @param dependency the required plugin identifier
+   * @param hook the hook to register
+   */
+  public void register(String dependency, Hook hook) {
     if (enabled)
       throw new IllegalStateException("Cannot register hooks after the manager has been enabled.");
     Hook registered = hooks.putIfAbsent(hook.getId(), hook);
     if (registered != null)
       throw new IllegalArgumentException("A hook with the identifier '" + hook.getId() + "' is already registered.");
+    if (dependency != null)
+      dependencies.put(hook.getId(), dependency);
   }
 
   /**
-   * Enables all registered hooks.
+   * Enables all registered hooks whose dependencies are available.
    */
   public void enable() {
     if (enabled)
       return;
     enabled = true;
     try {
-      for (Hook hook : hooks.values()) {
+      for (Map.Entry<String, Hook> entry : hooks.entrySet()) {
+        String dependency = dependencies.get(entry.getKey());
+        if (dependency != null && !plugin.getBootstrap().isPluginEnabled(dependency))
+          continue;
+        Hook hook = entry.getValue();
         hook.enable();
         enabledHooks.add(hook);
       }
