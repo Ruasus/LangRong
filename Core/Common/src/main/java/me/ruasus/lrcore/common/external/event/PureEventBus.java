@@ -12,7 +12,7 @@ import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.LREvent;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
+public abstract class PureEventBus<P> implements EventPublisher, LREventSubscriptionOwner, AutoCloseable {
   private final LRPlugin plugin;
   private final Map<Class<?>, List<LREventSubscription<?>>> subscriptions = new ConcurrentHashMap<>();
   private final ClassValue<List<Class<?>>> hierarchies = new ClassValue<>() {
@@ -62,6 +62,7 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
         subscription.invoke(event);
   }
 
+  @Override
   public void unregisterHandler(final LREventSubscription<?> subscription) {
     subscriptions.computeIfPresent(subscription.getEventClass(), (key, list) -> {
       list.remove(subscription);
@@ -81,6 +82,11 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
     for (List<LREventSubscription<?>> list : subscriptions.values())
       for (LREventSubscription<?> subscription : list)
         subscription.close();
+  }
+
+  @Override
+  public void handleException(final Class<? extends LREvent> eventClass, final RuntimeException exception) {
+    plugin.getBootstrap().getPluginLogger().severe("Event handler failed: " + eventClass.getName(), exception);
   }
 
   public LRPlugin getPlugin() {
