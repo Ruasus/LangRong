@@ -5,13 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 /**
  * Manages the registration and lifecycle of hooks.
  */
 public final class HookManager {
-  private final PureLRPlugin<?> plugin;
+  private final LRPlugin plugin;
   private final Map<String, Hook> hooks = new LinkedHashMap<>();
   private final List<Hook> enabledHooks = new ArrayList<>();
   private boolean enabled;
@@ -21,7 +21,7 @@ public final class HookManager {
    *
    * @param plugin the plugin that owns this hook manager
    */
-  public HookManager(PureLRPlugin<?> plugin) {
+  public HookManager(LRPlugin plugin) {
     this.plugin = plugin;
   }
 
@@ -49,8 +49,6 @@ public final class HookManager {
     enabled = true;
     try {
       for (Hook hook : hooks.values()) {
-        if (!hook.isAvailable())
-          continue;
         hook.enable();
         enabledHooks.add(hook);
       }
