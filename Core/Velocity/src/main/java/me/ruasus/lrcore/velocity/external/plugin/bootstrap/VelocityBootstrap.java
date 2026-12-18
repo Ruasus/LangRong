@@ -13,14 +13,14 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
 
 import me.ruasus.lrcore.api.platform.Platform;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
 
 public final class VelocityBootstrap implements LRPluginBootstrap {
-  private PureLRPlugin<VelocityBootstrap> plugin;
+  private LRPlugin plugin;
   private final PluginLogger logger;
 
   @Inject
