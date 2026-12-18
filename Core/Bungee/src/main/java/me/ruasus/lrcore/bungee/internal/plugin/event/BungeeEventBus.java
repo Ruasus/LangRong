@@ -2,12 +2,11 @@ package me.ruasus.lrcore.bungee.internal.plugin.event;
 
 import net.md_5.bungee.api.plugin.Plugin;
 
-import me.ruasus.lrcore.bungee.external.plugin.bootstrap.BungeeBootstrap;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public final class BungeeEventBus extends PureEventBus<Plugin, BungeeBootstrap> {
-  public BungeeEventBus(final PureLRPlugin<BungeeBootstrap> plugin) {
+public final class BungeeEventBus extends PureEventBus<Plugin> {
+  public BungeeEventBus(final LRPlugin plugin) {
     super(plugin);
   }
 
