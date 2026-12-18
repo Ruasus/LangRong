@@ -7,7 +7,6 @@ import net.luckperms.api.model.user.User;
 import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetSuffixEvent;
-import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.common.external.hook.Hook;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 
@@ -31,7 +30,7 @@ public final class LuckPermsHook implements Hook {
 
   @Override
   public String getId() {
-    return plugin.getBootstrap().getType() == Platform.Type.VELOCITY ? "luckperms" : "LuckPerms";
+    return "LuckPerms";
   }
 
   @Override
