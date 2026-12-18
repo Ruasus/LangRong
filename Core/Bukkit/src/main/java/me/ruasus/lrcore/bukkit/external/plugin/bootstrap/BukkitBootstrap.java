@@ -3,6 +3,7 @@ package me.ruasus.lrcore.bukkit.external.plugin.bootstrap;
 import java.io.InputStream;
 import java.nio.file.Path;
 
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
@@ -24,6 +25,11 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   @Override
   public String getVersion() {
     return getDescription().getVersion();
+  }
+
+  @Override
+  public boolean isPluginEnabled(String pluginId) {
+    return Bukkit.getPluginManager().isPluginEnabled(pluginId);
   }
 
   @Override
