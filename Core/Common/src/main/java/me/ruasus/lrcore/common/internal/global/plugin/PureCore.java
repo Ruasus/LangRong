@@ -1,9 +1,9 @@
 package me.ruasus.lrcore.common.internal.global.plugin;
 
 import me.ruasus.lrcore.api.LRCore;
-import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
+import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.hook.HookManager;
@@ -18,9 +18,9 @@ import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServer
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
   private final LRServerManager serverManager = new ImplLRServerManager();
+  private final HookManager hookManager;
   private PureAPIProvider<?> apiProvider;
   private PureEventBus<?> eventBus;
-  private final HookManager hookManager;
 
   protected PureCore(final B bootstrap) {
     super(bootstrap);
