@@ -27,10 +27,10 @@ public interface LRPluginBootstrap {
   /**
    * Checks whether a plugin is enabled on the platform.
    *
-   * @param pluginId the plugin identifier
+   * @param id the plugin identifier
    * @return {@code true} if the plugin is enabled
    */
-  boolean isPluginEnabled(String pluginId);
+  boolean isPluginEnabled(String id);
 
   /**
    * Gets the directory used to store this plugin's data.
