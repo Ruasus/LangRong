@@ -5,21 +5,26 @@ import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
+import me.ruasus.lrcore.common.external.hook.HookManager;
 import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
+import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
 import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
   private final LRServerManager serverManager = new ImplLRServerManager();
+  private final HookManager hookManager;
   private PureAPIProvider<?> apiProvider;
   private PureEventBus<?> eventBus;
 
   protected PureCore(final B bootstrap) {
     super(bootstrap);
+    hookManager = new HookManager(this);
+    hookManager.register(new LuckPermsHook(this));
   }
 
   @Override
@@ -35,7 +40,13 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   }
 
   @Override
+  public void onPostEnable() {
+    hookManager.enable();
+  }
+
+  @Override
   public void onPreDisable() {
+    hookManager.disable();
     ApiRegistrationUtil.unregister();
     eventBus.close();
   }
