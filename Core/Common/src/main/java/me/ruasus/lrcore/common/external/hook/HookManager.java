@@ -41,7 +41,7 @@ public final class HookManager {
   }
 
   /**
-   * Enables all registered hooks whose dependencies are available.
+   * Enables all registered hooks.
    */
   public void enable() {
     if (enabled)
