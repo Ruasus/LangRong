@@ -7,14 +7,14 @@ import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
 public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
-  private PureLRPlugin<BungeeBootstrap> plugin;
+  private LRPlugin plugin;
   private PluginLogger logger;
 
   @Override
