@@ -35,7 +35,7 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
   public <T extends LREvent> EventSubscription<T> subscribe(final Object owner, final Class<T> eventClass, final Consumer<? super T> handler) {
     if (!eventClass.isInterface())
       throw new IllegalArgumentException("Class " + eventClass.getName() + " is not an interface.");
-    LREventSubscription<T> subscription = new LREventSubscription<>(this, eventClass, handler, checkPlugin(owner));
+    LREventSubscription<T> subscription = new LREventSubscription<T>(this, eventClass, handler, checkPlugin(owner));
     subscriptions.compute(eventClass, (key, list) -> {
       if (list == null)
         list = new CopyOnWriteArrayList<>();
