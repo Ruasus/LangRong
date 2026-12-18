@@ -18,6 +18,7 @@ import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
+import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
@@ -49,8 +50,8 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   }
 
   @Override
-  public boolean isPluginEnabled(String pluginId) {
-    return proxy.getPluginManager().isLoaded(pluginId);
+  public boolean isPluginEnabled(String id) {
+    return proxy.getPluginManager().isLoaded(Strings.lower(id));
   }
 
   @Override

@@ -28,8 +28,8 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   }
 
   @Override
-  public boolean isPluginEnabled(String pluginId) {
-    return Bukkit.getPluginManager().isPluginEnabled(pluginId);
+  public boolean isPluginEnabled(String id) {
+    return Bukkit.getPluginManager().isPluginEnabled(id);
   }
 
   @Override

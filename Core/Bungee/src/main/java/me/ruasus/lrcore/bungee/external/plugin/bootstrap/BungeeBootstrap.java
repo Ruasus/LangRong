@@ -28,8 +28,8 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   }
 
   @Override
-  public boolean isPluginEnabled(String pluginId) {
-    return ProxyServer.getInstance().getPluginManager().getPlugin(pluginId) != null;
+  public boolean isPluginEnabled(String id) {
+    return ProxyServer.getInstance().getPluginManager().getPlugin(id) != null;
   }
 
   @Override
