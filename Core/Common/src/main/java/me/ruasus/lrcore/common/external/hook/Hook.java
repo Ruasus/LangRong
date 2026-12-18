@@ -15,13 +15,6 @@ public interface Hook {
   String getId();
 
   /**
-   * Checks whether the dependency required by this hook is available.
-   *
-   * @return {@code true} if the dependency is available
-   */
-  boolean isAvailable();
-
-  /**
    * Enables this hook.
    */
   void enable();
