@@ -2,12 +2,11 @@ package me.ruasus.lrcore.bukkit.internal.event;
 
 import org.bukkit.plugin.Plugin;
 
-import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public final class BukkitEventBus extends PureEventBus<Plugin, BukkitBootstrap> {
-  public BukkitEventBus(final PureLRPlugin<BukkitBootstrap> plugin) {
+public final class BukkitEventBus extends PureEventBus<Plugin> {
+  public BukkitEventBus(final LRPlugin plugin) {
     super(plugin);
   }
 
