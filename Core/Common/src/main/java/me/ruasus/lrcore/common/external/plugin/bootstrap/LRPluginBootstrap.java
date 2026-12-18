@@ -25,6 +25,14 @@ public interface LRPluginBootstrap {
   String getVersion();
 
   /**
+   * Checks whether a plugin is enabled on the platform.
+   *
+   * @param pluginId the plugin identifier
+   * @return {@code true} if the plugin is enabled
+   */
+  boolean isPluginEnabled(String pluginId);
+
+  /**
    * Gets the directory used to store this plugin's data.
    *
    * @return the plugin data directory
