@@ -10,11 +10,10 @@ import java.util.function.Consumer;
 
 import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.LREvent;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
-import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public abstract class PureEventBus<P, B extends LRPluginBootstrap> implements EventPublisher, AutoCloseable {
-  private final PureLRPlugin<B> plugin;
+public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
+  private final LRPlugin plugin;
   private final Map<Class<?>, List<LREventSubscription<?>>> subscriptions = new ConcurrentHashMap<>();
   private final ClassValue<List<Class<?>>> hierarchies = new ClassValue<>() {
     @Override
@@ -25,7 +24,7 @@ public abstract class PureEventBus<P, B extends LRPluginBootstrap> implements Ev
     }
   };
 
-  protected PureEventBus(final PureLRPlugin<B> plugin) {
+  protected PureEventBus(final LRPlugin plugin) {
     this.plugin = plugin;
   }
 
@@ -84,7 +83,7 @@ public abstract class PureEventBus<P, B extends LRPluginBootstrap> implements Ev
         subscription.close();
   }
 
-  public PureLRPlugin<B> getPlugin() {
+  public LRPlugin getPlugin() {
     return plugin;
   }
 
