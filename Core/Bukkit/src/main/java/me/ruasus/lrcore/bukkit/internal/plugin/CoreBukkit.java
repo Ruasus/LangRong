@@ -11,7 +11,7 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
   }
 
   @Override
-  protected PureEventBus<?, BukkitBootstrap> provideEventBus() {
+  protected PureEventBus<?> provideEventBus() {
     return new BukkitEventBus(this);
   }
 }
