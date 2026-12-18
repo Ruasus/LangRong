@@ -16,7 +16,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
   private final LRServerManager serverManager = new ImplLRServerManager();
   private PureAPIProvider<?> apiProvider;
-  private PureEventBus<?, B> eventBus;
+  private PureEventBus<?> eventBus;
 
   protected PureCore(final B bootstrap) {
     super(bootstrap);
@@ -56,7 +56,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     return eventBus;
   }
 
-  protected abstract PureEventBus<?, B> provideEventBus();
+  protected abstract PureEventBus<?> provideEventBus();
 
   protected abstract PureAPIProvider<?> provideApiProvider();
 }
