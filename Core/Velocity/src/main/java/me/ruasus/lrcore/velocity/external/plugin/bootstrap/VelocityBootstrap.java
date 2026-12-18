@@ -26,7 +26,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Inject
   @DataDirectory
   private Path dataDirectory;
-  
+
   @Inject
   private ProxyServer proxy;
 
@@ -46,6 +46,11 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Override
   public String getVersion() {
     return container.getDescription().getVersion().orElse("unknown");
+  }
+
+  @Override
+  public boolean isPluginEnabled(String pluginId) {
+    return proxy.getPluginManager().isLoaded(pluginId);
   }
 
   @Override
