@@ -1,6 +1,5 @@
 package me.ruasus.lrcore.common.internal.global.hook.luckperms;
 
-import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;
 
@@ -15,7 +14,6 @@ import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
  */
 public final class LuckPermsHook implements Hook {
   private final PureCore<?> plugin;
-  private LuckPerms luckPerms;
   private EventSubscription<LRPlayerGetPrefixEvent> prefixSubscription;
   private EventSubscription<LRPlayerGetSuffixEvent> suffixSubscription;
 
@@ -35,7 +33,6 @@ public final class LuckPermsHook implements Hook {
 
   @Override
   public void enable() {
-    luckPerms = LuckPermsProvider.get();
     prefixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetPrefixEvent.class, this::onGetPrefix);
     suffixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetSuffixEvent.class, this::onGetSuffix);
   }
@@ -50,11 +47,10 @@ public final class LuckPermsHook implements Hook {
       suffixSubscription.close();
       suffixSubscription = null;
     }
-    luckPerms = null;
   }
 
   private void onGetPrefix(final LRPlayerGetPrefixEvent event) {
-    User user = luckPerms.getUserManager().getUser(event.getPlayer().getUUID());
+    User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
     if (user == null)
       return;
     String prefix = user.getCachedData().getMetaData().getPrefix();
@@ -63,7 +59,7 @@ public final class LuckPermsHook implements Hook {
   }
 
   private void onGetSuffix(final LRPlayerGetSuffixEvent event) {
-    User user = luckPerms.getUserManager().getUser(event.getPlayer().getUUID());
+    User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
     if (user == null)
       return;
     String suffix = user.getCachedData().getMetaData().getSuffix();
