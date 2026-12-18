@@ -11,7 +11,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   }
 
   @Override
-  protected PureEventBus<?, VelocityBootstrap> provideEventBus() {
+  protected PureEventBus<?> provideEventBus() {
     return new VelocityEventBus(this);
   }
 }
