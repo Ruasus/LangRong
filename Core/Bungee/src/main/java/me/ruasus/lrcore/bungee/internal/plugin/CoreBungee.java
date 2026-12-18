@@ -11,7 +11,7 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
   }
 
   @Override
-  protected PureEventBus<?, BungeeBootstrap> provideEventBus() {
+  protected PureEventBus<?> provideEventBus() {
     return new BungeeEventBus(this);
   }
 }
