@@ -33,8 +33,8 @@ public final class LuckPermsHook implements Hook {
 
   @Override
   public void enable() {
-    prefixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetPrefixEvent.class, this::onGetPrefix);
-    suffixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetSuffixEvent.class, this::onGetSuffix);
+    prefixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetPrefixEvent.class, this::onLRPlayerGetPrefix);
+    suffixSubscription = plugin.getEventBus().subscribe(plugin.getBootstrap(), LRPlayerGetSuffixEvent.class, this::onLRPlayerGetSuffix);
   }
 
   @Override
@@ -49,7 +49,7 @@ public final class LuckPermsHook implements Hook {
     }
   }
 
-  private void onGetPrefix(final LRPlayerGetPrefixEvent event) {
+  private void onLRPlayerGetPrefix(final LRPlayerGetPrefixEvent event) {
     User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
     if (user == null)
       return;
@@ -58,7 +58,7 @@ public final class LuckPermsHook implements Hook {
       event.value(prefix);
   }
 
-  private void onGetSuffix(final LRPlayerGetSuffixEvent event) {
+  private void onLRPlayerGetSuffix(final LRPlayerGetSuffixEvent event) {
     User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
     if (user == null)
       return;
