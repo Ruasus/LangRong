@@ -38,6 +38,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   /**
    * Runs the plugin load lifecycle hooks in order.
    */
+  @Override
   public final void load() {
     onPreLoad();
     onPostLoad();
@@ -56,6 +57,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   /**
    * Runs the plugin enable lifecycle hooks in order.
    */
+  @Override
   public final void enable() {
     onPreEnable();
     onPostEnable();
@@ -74,6 +76,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   /**
    * Runs the plugin disable lifecycle hooks in order.
    */
+  @Override
   public final void disable() {
     onPreDisable();
     onPostDisable();
