@@ -7,13 +7,13 @@ import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.LREvent;
 
 public final class LREventSubscription<T extends LREvent> implements EventSubscription<T> {
-  private final PureEventBus<?, ?> eventBus;
+  private final PureEventBus<?> eventBus;
   private final Class<T> eventClass;
   private final Consumer<? super T> handler;
   private final Object plugin;
   private final AtomicBoolean active = new AtomicBoolean(true);
 
-  public LREventSubscription(final PureEventBus<?, ?> eventBus, final Class<T> eventClass, final Consumer<? super T> handler, final Object plugin) {
+  public LREventSubscription(final PureEventBus<?> eventBus, final Class<T> eventClass, final Consumer<? super T> handler, final Object plugin) {
     this.eventBus = eventBus;
     this.eventClass = eventClass;
     this.handler = handler;
