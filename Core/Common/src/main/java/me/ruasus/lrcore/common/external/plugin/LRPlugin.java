@@ -3,7 +3,7 @@ package me.ruasus.lrcore.common.external.plugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 
 /**
- * Defines the common metadata and bootstrap access exposed by an LRPlugin.
+ * Defines the common metadata, lifecycle, and bootstrap access exposed by an LRPlugin.
  */
 public interface LRPlugin {
   /**
@@ -26,4 +26,19 @@ public interface LRPlugin {
    * @return the plugin bootstrap
    */
   LRPluginBootstrap getBootstrap();
+
+  /**
+   * Runs the plugin load lifecycle hooks.
+   */
+  void load();
+
+  /**
+   * Runs the plugin enable lifecycle hooks.
+   */
+  void enable();
+
+  /**
+   * Runs the plugin disable lifecycle hooks.
+   */
+  void disable();
 }
