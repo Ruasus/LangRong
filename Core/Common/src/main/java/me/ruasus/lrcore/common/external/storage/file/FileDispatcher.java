@@ -77,7 +77,46 @@ public final class FileDispatcher {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<String> provided = plugin.provideResources();
     final List<String> resources = provided == null ? List.of() : provided;
+    final List<Path> files = new java.util.ArrayList<>();
     try {
+      if (names != null) {
+        for (final String name : names) {
+          final Path target = directory.resolve(name);
+          if (Files.isRegularFile(target))
+            files.add(target);
+        }
+        final List<String> missing = names.stream()
+          .filter(name -> !Files.isRegularFile(directory.resolve(name)) && resources.stream().anyMatch(resource -> name.equals(resource) || name.startsWith(resource + "/")))
+          .toList();
+        if (missing.isEmpty())
+          return files;
+        final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+        try (FileSystem jar = Files.isDirectory(archivePath) ? null : FileSystems.newFileSystem(archivePath)) {
+          final Path root = jar == null ? archivePath : jar.getPath("/");
+          for (final String name : missing) {
+            final Path from = root.resolve(name);
+            final Path target = directory.resolve(name);
+            if (Files.isRegularFile(from)) {
+              Files.createDirectories(target.getParent());
+              Files.copy(from, target);
+              files.add(target);
+            }
+          }
+        }
+        return files;
+      }
+      for (final String resource : resources) {
+        final Path target = directory.resolve(resource);
+        if (Files.isDirectory(target)) {
+          try (Stream<Path> stream = Files.walk(target)) {
+            files.addAll(stream.filter(Files::isRegularFile).toList());
+          }
+        } else if (Files.isRegularFile(target)) {
+          files.add(target);
+        }
+      }
+      if (resources.isEmpty())
+        return files;
       final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
       try (FileSystem jar = Files.isDirectory(archivePath) ? null : FileSystems.newFileSystem(archivePath)) {
         final Path root = jar == null ? archivePath : jar.getPath("/");
@@ -89,21 +128,17 @@ public final class FileDispatcher {
             for (final Path file : stream.filter(Files::isRegularFile).toList()) {
               final String name = root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
               final Path target = directory.resolve(name);
-              if ((names == null || names.contains(name)) && !Files.exists(target)) {
+              if (!Files.exists(target)) {
                 Files.createDirectories(target.getParent());
                 Files.copy(file, target);
               }
+              if (!files.contains(target))
+                files.add(target);
             }
           }
         }
       }
-      if (names != null)
-        return names.stream().map(directory::resolve).toList();
-      if (!Files.isDirectory(directory))
-        return List.of();
-      try (Stream<Path> stream = Files.walk(directory)) {
-        return stream.toList();
-      }
+      return files;
     } catch (IOException | URISyntaxException e) {
       throw new FileAccessException("Failed to copy default resources", e);
     }
