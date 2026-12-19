@@ -10,8 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,8 +22,16 @@ import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 public abstract class PureFileManager<T> extends MapManager<String, T> implements FileManager {
   private final LRPlugin plugin;
 
-  public PureFileManager(final LRPlugin plugin) {
+  /**
+   * Creates a file manager and loads the supplied files.
+   *
+   * @param plugin the plugin whose files are managed
+   * @param files the files discovered in the plugin data directory
+   * @throws FileAccessException if an I/O error occurs while loading files
+   */
+  public PureFileManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
     this.plugin = plugin;
+    load(files);
   }
 
   /**
@@ -35,80 +41,22 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
    * @throws FileAccessException if an I/O error occurs
    */
   public void load(final Path path) throws FileAccessException {
-    final Path directory = plugin.getBootstrap().getDataDirectory();
-    final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
-    final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
-    try {
-      final List<Path> files;
-      try (Stream<Path> stream = Files.walk(path)) {
-        files = stream.filter(file -> Files.isRegularFile(file) && file.toString().endsWith(getExtension())).toList();
-      }
-      replaceAll(map -> {
-        try {
-          for (final Path file : files) {
-            final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-            final String name = relative.substring(0, relative.length() - getExtension().length());
-            final T template;
-            try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
-              template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
-            }
-            T user = read(file);
-            if (user == null) {
-              Backup.migrate(file, "broken");
-              if (template == null) {
-                logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
-                continue;
-              }
-              save(file, template);
-              user = template;
-              logger.severe("Corrupted file backed up and restored from template: " + relative);
-            } else if (template != null) {
-              final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
-              for (final String key : result.added())
-                logger.info("Added missing key \"" + key + "\" in " + relative);
-              for (final String key : result.extra())
-                logger.warn("Unknown key \"" + key + "\" in " + relative);
-              if (result.dirty())
-                save(file, user);
-            }
-            map.put(name, user);
-          }
-        } catch (IOException e) {
-          throw new UncheckedIOException(e);
-        }
-      });
-    } catch (IOException | UncheckedIOException e) {
+    final List<Path> files;
+    try (Stream<Path> stream = Files.walk(path)) {
+      files = stream.toList();
+    } catch (IOException e) {
       throw new FileAccessException("Failed to load " + path, e);
     }
+    load(files);
   }
 
   /**
-   * Reloads all configured resources and replaces the loaded file map.
+   * Reloads files from the plugin data directory.
    *
-   * @throws FileAccessException if an I/O error occurs while copying or loading resources
+   * @throws FileAccessException if an I/O error occurs while loading files
    */
   public void reload() throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final Set<String> resources = new LinkedHashSet<>();
-    if (plugin.provideResources() != null)
-      resources.addAll(Arrays.asList(plugin.provideResources()));
-    if (provideDefaultResources() != null)
-      resources.addAll(Arrays.asList(provideDefaultResources()));
-    try {
-      for (final String resource : resources) {
-        final Path file = directory.resolve(resource);
-        if (!resource.endsWith(getExtension()) || Files.exists(file))
-          continue;
-        try (InputStream stream = plugin.getBootstrap().getResourceStream(resource)) {
-          if (stream == null)
-            continue;
-          Files.createDirectories(file.getParent());
-          Files.copy(stream, file);
-        }
-      }
-    } catch (IOException e) {
-      throw new FileAccessException("Failed to copy default resources", e);
-    }
     if (Files.isDirectory(directory))
       load(directory);
     else
@@ -146,6 +94,52 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
   protected abstract void write(Writer writer, T root) throws IOException;
 
   protected abstract Object extract(T root, String path);
+
+  private void load(final List<Path> files) throws FileAccessException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+    final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
+    final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
+    try {
+      replaceAll(map -> {
+        try {
+          for (final Path file : files) {
+            if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
+              continue;
+            final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+            final String name = relative.substring(0, relative.length() - getExtension().length());
+            final T template;
+            try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
+              template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+            }
+            T user = read(file);
+            if (user == null) {
+              Backup.migrate(file, "broken");
+              if (template == null) {
+                logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
+                continue;
+              }
+              save(file, template);
+              user = template;
+              logger.severe("Corrupted file backed up and restored from template: " + relative);
+            } else if (template != null) {
+              final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
+              for (final String key : result.added())
+                logger.info("Added missing key \"" + key + "\" in " + relative);
+              for (final String key : result.extra())
+                logger.warn("Unknown key \"" + key + "\" in " + relative);
+              if (result.dirty())
+                save(file, user);
+            }
+            map.put(name, user);
+          }
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
+        }
+      });
+    } catch (UncheckedIOException e) {
+      throw new FileAccessException("Failed to load files", e);
+    }
+  }
 
   private T read(final Path file) throws IOException {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
