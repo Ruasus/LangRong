@@ -73,7 +73,8 @@ public final class FileDispatcher {
 
   private List<Path> prepare(final Set<String> selected) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final List<String> resources = plugin.provideResources() == null ? List.of() : plugin.provideResources();
+    final List<String> provided = plugin.provideResources();
+    final List<String> resources = provided == null ? List.of() : provided;
     try {
       final Path source = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
       try (FileSystem jar = Files.isDirectory(source) ? null : FileSystems.newFileSystem(source)) {
