@@ -57,9 +57,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     final Yaml yaml = new Yaml(options);
     try {
       for (final Event event : yaml.parse(new StringReader(source))) {
-        if (event instanceof AliasEvent)
-          return null;
-        if (event instanceof NodeEvent node && node.getAnchor() != null)
+        if (event instanceof AliasEvent || event instanceof NodeEvent node && node.getAnchor() != null)
           return null;
       }
       final Iterator<Node> documents = yaml.composeAll(new StringReader(source)).iterator();
