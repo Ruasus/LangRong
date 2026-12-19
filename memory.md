@@ -6,7 +6,7 @@
 - Abstract methods: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`, `extract(T, path)`; private methods: `read(Path)`, `save(Path, T)`.
 - `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, `write`, and `extract`.
 - `get` returns fallback for absent files/keys or type mismatches; type mismatches log severe.
-- `YAMLManager.extract` resolves scalar leaves only; sequences and nested mappings return `null`.
+- `YAMLManager.extract` resolves scalar leaves only through a private nested `ScalarConstructor extends SafeConstructor`, which exposes protected `constructObject`; sequences and nested mappings return `null`.
 - `JSONManager.extract` resolves primitive leaves only; arrays, objects, and JSON null return `null`.
 - `FileAccessException extends IOException` represents file I/O failures.
 
