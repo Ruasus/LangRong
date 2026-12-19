@@ -70,7 +70,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    * @throws IOException if a file cannot be read or parsed
    */
   @SuppressWarnings("unchecked")
-  public void reload(final String... names) throws IOException {
+  public synchronized void reload(final String... names) throws IOException {
     final Set<String> targets = new LinkedHashSet<>(Arrays.asList(names));
     if (targets.isEmpty()) {
       final String suffix = "." + getExtension();
@@ -153,14 +153,14 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
     }
   }
 
-  public void loadAll(final String directory) throws IOException {
+  public synchronized void loadAll(final String directory) throws IOException {
     final String prefix = directory.isEmpty() ? "" : directory + "/";
     final Path base = plugin.getBootstrap().getDataDirectory().resolve(directory);
     final Map<String, Map<String, Object>> loaded = new HashMap<>();
     if (Files.exists(base))
       loadDirectory(base, prefix, loaded);
-    getAll().keySet().removeIf(key -> key.startsWith(prefix) && !loaded.containsKey(key));
     putAll(loaded);
+    removeIf(key -> key.startsWith(prefix) && !loaded.containsKey(key));
   }
 
   /**
@@ -169,7 +169,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    * @param names file names without extensions
    * @throws IOException if a file cannot be written
    */
-  public void save(final String... names) throws IOException {
+  public synchronized void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     for (final String name : names) {
       final Map<String, Object> root = get(name);
