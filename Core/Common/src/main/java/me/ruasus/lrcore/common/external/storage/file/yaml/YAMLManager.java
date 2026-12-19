@@ -5,6 +5,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -29,11 +30,19 @@ import org.yaml.snakeyaml.resolver.Resolver;
 import org.yaml.snakeyaml.serializer.Serializer;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
 public final class YAMLManager extends PureFileManager<MappingNode> {
-  public YAMLManager(LRPlugin plugin) {
-    super(plugin);
+  /**
+   * Creates a manager and loads the discovered files.
+   *
+   * @param plugin the plugin whose files are managed
+   * @param files the files discovered in the plugin data directory
+   * @throws FileAccessException if an I/O error occurs while loading files
+   */
+  public YAMLManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+    super(plugin, files);
   }
 
   @Override
