@@ -1,6 +1,6 @@
 ## Core/Common/external/plugin
 - `PureLRPlugin<B>` no longer owns file managers; `load()` only runs the pre/post-load hooks. Lifecycle enable/disable hooks remain unchanged.
-- `LRPlugin.provideResources()` is removed; resource names are passed to `FileDispatcher` instead.
+- `LRPlugin.provideResources()` declares bundled resource names. `PureLRPlugin` returns `message.yml`; `PureCore` appends `config.yml` to the superclass resources.
 
 ## Core/Common/external/model/manager
 - `MapManager<K, V>.replaceAll(Consumer<Map<K, V>>)` builds a new `ConcurrentHashMap` and swaps the volatile map reference after the builder completes.
