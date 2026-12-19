@@ -19,7 +19,6 @@ import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
-import me.ruasus.lrcore.common.external.storage.file.PureFileManager.SyncResult;
 
 public final class JSONManager extends PureFileManager<JsonObject> {
   protected JSONManager(LRPlugin plugin) {

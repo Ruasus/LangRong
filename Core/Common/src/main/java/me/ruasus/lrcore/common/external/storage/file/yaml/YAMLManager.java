@@ -29,7 +29,6 @@ import org.yaml.snakeyaml.serializer.Serializer;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
-import me.ruasus.lrcore.common.external.storage.file.PureFileManager.SyncResult;
 
 public final class YAMLManager extends PureFileManager<MappingNode> {
   protected YAMLManager(LRPlugin plugin) {
