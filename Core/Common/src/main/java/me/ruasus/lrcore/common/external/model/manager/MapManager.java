@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.model.manager;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * Manages key-value pairs using a concurrent map.
@@ -23,6 +24,10 @@ public class MapManager<K, V> {
     return objects.put(key, value);
   }
 
+  public void putAll(final Map<? extends K, ? extends V> values) {
+    objects.putAll(values);
+  }
+
   /**
    * Removes the mapping for the specified key.
    *
@@ -31,6 +36,10 @@ public class MapManager<K, V> {
    */
   public V remove(K key) {
     return objects.remove(key);
+  }
+
+  public void removeIf(final Predicate<? super K> filter) {
+    objects.keySet().removeIf(filter);
   }
 
   /**
