@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
-import me.ruasus.langrong.common.external.plugin.LRPlugin;
-import me.ruasus.langrong.common.external.plugin.logging.PluginLogger;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
 public abstract class PureFileManager<T> extends MapManager<String, T> implements FileManager {
   private final LRPlugin plugin;
