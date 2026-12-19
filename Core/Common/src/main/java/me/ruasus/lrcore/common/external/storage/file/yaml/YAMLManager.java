@@ -9,13 +9,15 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     super(plugin);
   }
 
+  /** {@inheritDoc} */
   @Override
-  protected String getExtension() {
+  public String getExtension() {
     return ".yml";
   }
 
+  /** {@inheritDoc} */
   @Override
-  protected String[] provideDefaultResources() {
+  public String[] provideDefaultResources() {
     return new String[]{"message"};
   }
 }
