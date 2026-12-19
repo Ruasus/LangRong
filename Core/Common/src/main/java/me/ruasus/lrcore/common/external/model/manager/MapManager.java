@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.external.model.manager;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -12,18 +11,7 @@ import java.util.function.Predicate;
  * @param <V> the value type
  */
 public class MapManager<K, V> {
-  private volatile Map<K, V> objects = new ConcurrentHashMap<>();
-
-  /**
-   * Replaces all mappings with mappings supplied by the builder.
-   *
-   * @param builder the consumer that populates the replacement map
-   */
-  public synchronized void replaceAll(final Consumer<Map<K, V>> builder) {
-    final Map<K, V> next = new ConcurrentHashMap<>();
-    builder.accept(next);
-    this.objects = next;
-  }
+  private final Map<K, V> objects = new ConcurrentHashMap<>();
 
   /**
    * Associates the specified value with the specified key.
