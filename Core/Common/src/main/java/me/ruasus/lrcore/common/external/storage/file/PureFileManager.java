@@ -7,8 +7,6 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
@@ -209,3 +207,9 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
     }
   }
 }
+
+// Nếu path là file, load file, nếu là dir, duyệt vào trong (có đệ quy)
+// Nếu file hỏng, backup, template mới
+// Nếu type sai, invalid để runtime nơi dùng nó raise lỗi (hoặc severe rồi dùng default), bắt user tự vào yml|json sửa (vì hầu hết case là do nó nghịch ngu)
+// Nếu thừa key, warn (không tự xóa)
+// Nếu thiếu key, dump lại vào đúng vị trí theo template (ví dụ key a b c mà bất key b thì dump vào a b c chứ không phải a c b, nếu giữ được comment nhưu dump thì càng tốt)
