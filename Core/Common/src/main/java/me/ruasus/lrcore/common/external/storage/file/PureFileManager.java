@@ -142,10 +142,11 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
           @SuppressWarnings("unchecked")
           final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
           final Map<String, Object> nestedUser = new java.util.LinkedHashMap<>();
-          if (merge(path, nestedDefault, nestedUser, dynamicKeys))
+          merge(path, nestedDefault, nestedUser, dynamicKeys);
+          if (!nestedUser.isEmpty() || nestedDefault.isEmpty()) {
+            user.put(entry.getKey(), nestedUser);
             changed = true;
-          user.put(entry.getKey(), nestedUser);
-          changed = true;
+          }
         } else {
           user.put(entry.getKey(), defaultValue);
         }
