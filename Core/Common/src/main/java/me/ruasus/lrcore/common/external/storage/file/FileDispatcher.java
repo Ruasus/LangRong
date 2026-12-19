@@ -6,7 +6,6 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -30,8 +29,9 @@ public final class FileDispatcher {
    */
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
+    final String[] provided = plugin.provideResources();
+    final String[] resources = provided == null ? new String[0] : provided;
     List<Path> files = List.of();
-    resources = Stream.concat(Arrays.stream(resources), Stream.of("message.yml")).distinct().toArray(String[]::new);
     try {
       final Path source = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
       try (FileSystem jar = Files.isDirectory(source) ? null : FileSystems.newFileSystem(source)) {
