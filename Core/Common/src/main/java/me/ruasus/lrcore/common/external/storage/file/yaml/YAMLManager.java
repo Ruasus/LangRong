@@ -17,7 +17,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
 
   /** {@inheritDoc} */
   @Override
-  protected String[] provideDefaultResources() {
+  public String[] provideDefaultResources() {
     return new String[]{"message"};
   }
 }
