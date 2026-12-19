@@ -47,11 +47,11 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    */
   @Override
   public final void load() {
-    this.jsonManager = new JSONManager(this);
-    this.yamlManager = new YAMLManager(this);
+    jsonManager = new JSONManager(this);
+    yamlManager = new YAMLManager(this);
     try {
-      this.jsonManager.reload();
-      this.yamlManager.reload();
+      jsonManager.reload();
+      yamlManager.reload();
     } catch (FileAccessException e) {
       throw new UncheckedIOException(e);
     }
