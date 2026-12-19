@@ -5,7 +5,12 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -17,36 +22,30 @@ import org.yaml.snakeyaml.events.NodeEvent;
 import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.resolver.Resolver;
 import org.yaml.snakeyaml.serializer.Serializer;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
+import me.ruasus.lrcore.common.external.storage.file.PureFileManager.SyncResult;
 
 public final class YAMLManager extends PureFileManager<MappingNode> {
   protected YAMLManager(LRPlugin plugin) {
     super(plugin);
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public String getExtension() {
     return ".yml";
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public String[] provideDefaultResources() {
     return new String[]{"message"};
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   protected MappingNode parse(final Reader reader) throws IOException {
     final StringWriter content = new StringWriter();
@@ -69,9 +68,14 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     }
   }
 
-  /**
-   * {@inheritDoc}
-   */
+  @Override
+  protected SyncResult sync(final MappingNode template, final MappingNode user, final Set<String> dynamic) {
+    final List<String> added = new ArrayList<>();
+    final List<String> extra = new ArrayList<>();
+    sync("", template, user, dynamic, added, extra);
+    return new SyncResult(added, extra);
+  }
+
   @Override
   protected void write(final Writer writer, final MappingNode root) throws IOException {
     final DumperOptions options = new DumperOptions();
@@ -80,5 +84,44 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     serializer.open();
     serializer.serialize(root);
     serializer.close();
+  }
+
+  private void sync(final String prefix, final MappingNode template, final MappingNode user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
+    final Predicate<String> dynamicPath = path -> dynamic != null && dynamic.stream().anyMatch(item -> item.isEmpty() || path.equals(item) || path.startsWith(item + "."));
+    final List<NodeTuple> merged = new ArrayList<>(user.getValue());
+    final List<String> keys = new ArrayList<>();
+    for (final NodeTuple tuple : merged)
+      keys.add(tuple.getKeyNode() instanceof ScalarNode scalar ? scalar.getValue() : null);
+    final Set<String> defined = new HashSet<>();
+    int anchor = -1;
+    for (final NodeTuple def : template.getValue()) {
+      if (!(def.getKeyNode() instanceof ScalarNode scalar))
+        continue;
+      final String name = scalar.getValue();
+      final String path = prefix.isEmpty() ? name : prefix + "." + name;
+      defined.add(name);
+      final int index = keys.indexOf(name);
+      if (index >= 0) {
+        anchor = index;
+        if (def.getValueNode() instanceof MappingNode child && merged.get(index).getValueNode() instanceof MappingNode target)
+          sync(path, child, target, dynamic, added, extra);
+        continue;
+      }
+      if (dynamicPath.test(path))
+        continue;
+      anchor++;
+      merged.add(anchor, def);
+      keys.add(anchor, name);
+      added.add(path);
+    }
+    for (final String key : keys) {
+      if (key == null || defined.contains(key))
+        continue;
+      final String path = prefix.isEmpty() ? key : prefix + "." + key;
+      if (!dynamicPath.test(path))
+        extra.add(path);
+    }
+    if (merged.size() != user.getValue().size())
+      user.setValue(merged);
   }
 }
