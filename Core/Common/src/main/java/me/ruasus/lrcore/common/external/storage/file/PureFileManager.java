@@ -1,23 +1,77 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
 public abstract class PureFileManager<T> extends MapManager<String, T> implements FileManager {
   private final LRPlugin plugin;
 
   protected PureFileManager(final LRPlugin plugin) {
     this.plugin = plugin;
+  }
+
+  /**
+   * Loads files from the specified path into this manager.
+   *
+   * @param path the file or directory to load
+   * @throws FileAccessException if an I/O error occurs
+   */
+  public void load(final Path path) throws FileAccessException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+    final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
+    final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
+    try {
+      final List<Path> files;
+      try (Stream<Path> stream = Files.walk(path)) {
+        files = stream.filter(file -> Files.isRegularFile(file) && file.toString().endsWith(getExtension())).toList();
+      }
+      for (final Path file : files) {
+        final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+        final String name = relative.substring(0, relative.length() - getExtension().length());
+        final T template;
+        try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
+          template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+        }
+        T user = read(file);
+        if (user == null) {
+          Backup.migrate(file, "broken");
+          if (template == null) {
+            logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
+            continue;
+          }
+          save(file, template);
+          user = template;
+          logger.severe("Corrupted file backed up and restored from template: " + relative);
+        } else if (template != null) {
+          final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
+          for (final String key : result.added())
+            logger.info("Added missing key \"" + key + "\" in " + relative);
+          for (final String key : result.extra())
+            logger.warn("Unknown key \"" + key + "\" in " + relative);
+          if (result.dirty())
+            save(file, user);
+        }
+        put(name, user);
+      }
+    } catch (IOException | UncheckedIOException e) {
+      throw new FileAccessException("Failed to load " + path, e);
+    }
   }
 
   protected abstract T parse(Reader reader) throws IOException;
