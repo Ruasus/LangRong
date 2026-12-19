@@ -108,11 +108,37 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     removeIf(name -> !Files.exists(directory.resolve(name + getExtension())));
   }
 
+  /**
+   * Gets a typed value from the specified file and key path.
+   *
+   * @param file the file name without its extension
+   * @param path the dot-separated key path
+   * @param type the expected value type
+   * @param fallback the value returned when the key is missing or has a different type
+   * @param <V> the expected value type
+   * @return the value, or the fallback when unavailable
+   */
+  public <V> V get(final String file, final String path, final Class<V> type, final V fallback) {
+    final T root = get(file);
+    if (root == null)
+      return fallback;
+    final Object value = extract(root, path);
+    if (value == null)
+      return fallback;
+    if (!type.isInstance(value)) {
+      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + getExtension() + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
+      return fallback;
+    }
+    return type.cast(value);
+  }
+
   protected abstract T parse(Reader reader) throws IOException;
 
   protected abstract SyncResult sync(T template, T user, Set<String> dynamic);
 
   protected abstract void write(Writer writer, T root) throws IOException;
+
+  protected abstract Object extract(T root, String path);
 
   private T read(final Path file) throws IOException {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
