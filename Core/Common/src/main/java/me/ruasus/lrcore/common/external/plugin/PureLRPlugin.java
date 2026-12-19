@@ -43,6 +43,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    *
    * @return resource names, or {@code null} if none are provided
    */
+  @Override
   public String[] provideResources() {
     return null;
   }
@@ -54,6 +55,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    *
    * @return dynamic key paths grouped by file name, or {@code null} if none are provided
    */
+  @Override
   public Map<String, Set<String>> provideDynamicKeys() {
     return null;
   }
