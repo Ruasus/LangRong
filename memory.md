@@ -33,7 +33,7 @@
 - Corrupted files (including empty) are parse corruption: `read` returns `null` and `load` backs up the file as `broken`. If the key already has an in-memory value, that value is written back to disk and retained; otherwise the bundled template is used, or the file is skipped when no template exists. Parse corruption does not disable the plugin.
 - I/O failures (permission, disk-full, file-lock) must raise `FileAccessException` and disable the plugin; the loader wraps `IOException` once as `Failed to load files`.
 - `read` and `save` throw raw `IOException`. `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed. The existing timestamp-based `Backup` is reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
-- Dynamic-key exclusions: `Map<filename, Set|List<path>`, choosing Set or List by the lookup pattern needed.
+- Dynamic-key exclusions: `Map<filename, Set<String>|List<String>>`, choosing Set or List by the lookup pattern needed.
 - No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
 
 ## Open
