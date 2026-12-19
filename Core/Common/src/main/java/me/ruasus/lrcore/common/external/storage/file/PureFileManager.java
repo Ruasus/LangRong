@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,6 +18,8 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
   }
 
   protected abstract T parse(Reader reader) throws IOException;
+
+  protected abstract void write(Writer writer, T root) throws IOException;
 
   private T read(final Path file) throws IOException {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
