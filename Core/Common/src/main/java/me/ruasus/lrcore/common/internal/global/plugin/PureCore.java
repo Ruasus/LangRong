@@ -39,14 +39,6 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    * {@inheritDoc}
    */
   @Override
-  public String[] provideResources() {
-    return new String[]{"config.yml"};
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
   public void onPreEnable() {
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
