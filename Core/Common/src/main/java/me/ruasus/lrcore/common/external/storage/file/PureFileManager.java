@@ -120,16 +120,17 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
         final Map<String, Object> root = parse(reader);
         if (root == null)
           throw new IOException("Invalid file: " + file);
-        if (template != null)
-          merge("", template, root, dynamicKeys == null ? null : dynamicKeys.get(name));
+        if (template != null && merge("", template, root, dynamicKeys == null ? null : dynamicKeys.get(name)))
+          write(file, root);
         loaded.put(name, root);
       }
     }
     loaded.forEach(this::put);
   }
 
-  private static void merge(final String prefix, final Map<String, Object> template,
+  private boolean merge(final String prefix, final Map<String, Object> template,
       final Map<String, Object> user, final Set<String> dynamicKeys) {
+    boolean changed = false;
     for (final Map.Entry<String, Object> entry : template.entrySet()) {
       final String path = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
       final Object defaultValue = entry.getValue();
@@ -141,11 +142,14 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
           @SuppressWarnings("unchecked")
           final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
           final Map<String, Object> nestedUser = new java.util.LinkedHashMap<>();
-          merge(path, nestedDefault, nestedUser, dynamicKeys);
+          if (merge(path, nestedDefault, nestedUser, dynamicKeys))
+            changed = true;
           user.put(entry.getKey(), nestedUser);
+          changed = true;
         } else {
           user.put(entry.getKey(), defaultValue);
         }
+        changed = true;
         continue;
       }
 
@@ -155,9 +159,11 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
         final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
         @SuppressWarnings("unchecked")
         final Map<String, Object> nestedUser = (Map<String, Object>) userMap;
-        merge(path, nestedDefault, nestedUser, dynamicKeys);
+        if (merge(path, nestedDefault, nestedUser, dynamicKeys))
+          changed = true;
       }
     }
+    return changed;
   }
 
   private static boolean isDynamic(final String path, final Set<String> dynamicKeys) {
@@ -174,7 +180,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   public void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     for (final String name : names) {
-      final Path file = directory.resolve(name + getExtension());
+      final Path file = directory.resolve(name + "." + getExtension());
       final Path parent = file.getParent();
       Files.createDirectories(parent);
       final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
