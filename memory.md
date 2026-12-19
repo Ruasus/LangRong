@@ -11,11 +11,20 @@
 - `FileAccessException extends IOException` represents file I/O failures.
 
 ## Decisions
-- Design comments are the spec.
+- Design comments are the spec. Source: commit `41a7610` ("Update"), the most recent trailing-comment design block on `PureFileManager.java`'s history.
+- Loading: a file loads directly; a directory loads recursively. Map keys are data-directory-relative paths without extension (`a/b.yml` → `a/b`); empty directories are not stored; a file and a same-named directory don't collide (`a.yml` → `a`, `a/b.yml` → `a/b`).
+- `sync()` only dumps missing keys (at their template position) and warns on extra keys (never auto-deleted); it does not reorder existing keys or validate/repair other data. Lists are leaf values, never merged by index; an empty list is valid. YAML comments are preserved if the library supports it; JSON comment preservation is not required.
+- Type mismatch: log severe, use the template default for that key; do not disable the plugin, a later reload must pick up the fix.
+- Corrupted files (including empty) are backed up and restored from template.
+- I/O failures (permission, disk-full, file-lock) must raise `FileCorruptException` and disable the plugin — distinct from parse corruption, which does not disable it.
+- Atomic writes (temp file + rename) and the existing timestamp-based `Backup` are to be reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
+- Dynamic-key exclusions: `Map<filename, Set|List<path>>`, choosing Set or List by the lookup pattern needed.
+- `reload()`/`loadAll()` are to be redesigned together rather than porting the old split as-is; prefer swapping the stored map via a volatile reference over copy-on-write machinery.
+- No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
 - `read` and `save` throw raw `IOException`; `load` wraps I/O failures once in `FileAccessException`.
 - `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed.
 - `load(Path)` uses `Files.walk` for files or directories and accepts only files ending in `getExtension()`.
-- File keys use data-directory-relative paths with `/` separators and omit the extension. Bundled resource names include the extension.
+- Bundled resource names include their extension.
 - Files without bundled templates are read without sync. Valid files with templates are synced; added keys log at info, extra keys at warn, and dirty results are saved.
 - Parse corruption, including empty files, returns `null`. `load` backs up the file as `broken`; it restores from the bundled template or skips the file when no template exists.
 - `load` wraps `IOException` and `UncheckedIOException` once in `FileAccessException`.
@@ -24,4 +33,6 @@
 - Resource names in `provideResources()` and `provideDefaultResources()` include their extension. `YAMLManager` provides `message.yml`.
 
 ## Open
+- `FileAccessException` ≠ spec's `FileCorruptException` in name only; parse-corruption handling is already correctly separate (no exception thrown, inline backup+restore). Nothing yet calls `PureFileManager.load()`/`reload()` or catches the exception to disable the plugin — that wiring doesn't exist anywhere in the repo yet.
+- `MapManager` backs its map with a plain `ConcurrentHashMap`; spec prefers a volatile-reference swap over copy-on-write for `reload()`/`loadAll()`.
 - Consider support for YAML sequences and nested mappings, plus JSON arrays and objects, in typed extraction.
