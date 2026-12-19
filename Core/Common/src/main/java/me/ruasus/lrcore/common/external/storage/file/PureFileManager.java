@@ -7,17 +7,16 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public abstract class PureFileManager extends MapManager<String, Map<String, Object>> {
+  private final LRPlugin plugin;
 
-  private final PureLRPlugin<?> plugin;
-
-  protected PureFileManager(final PureLRPlugin<?> plugin) {
+  protected PureFileManager(final LRPlugin plugin) {
     this.plugin = plugin;
   }
 
@@ -54,16 +53,12 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    */
   public void reload(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final Map<String, Map<String, Object>> loaded = new LinkedHashMap<>();
-
+    final Map<String, Map<String, Object>> loaded = new HashMap<>();
     for (final String name : names) {
-      final Path file = directory.resolve(name + getExtension());
-
-      try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+      try (Reader reader = Files.newBufferedReader(directory.resolve(name + getExtension()), StandardCharsets.UTF_8)) {
         loaded.put(name, parse(reader));
       }
     }
-
     loaded.forEach(this::put);
   }
 
@@ -75,26 +70,15 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    */
   public void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-
     for (final String name : names) {
-      final Map<String, Object> root = get(name);
       final Path file = directory.resolve(name + getExtension());
       final Path parent = file.getParent();
-
       Files.createDirectories(parent);
-
-      final Path temporary = Files.createTempFile(parent, "tmp-", ".tmp");
-
+      final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
       try {
-        write(temporary, root);
-
+        write(temporary, get(name));
         try {
-          Files.move(
-              temporary,
-              file,
-              StandardCopyOption.REPLACE_EXISTING,
-              StandardCopyOption.ATOMIC_MOVE
-          );
+          Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException e) {
           Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
         }
