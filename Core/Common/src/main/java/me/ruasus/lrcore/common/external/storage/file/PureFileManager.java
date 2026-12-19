@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -59,8 +58,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     final Path directory = plugin.getBootstrap().getDataDirectory();
     if (Files.isDirectory(directory))
       load(directory);
-    else
-      replaceAll(map -> {});
+    removeIf(name -> !Files.exists(directory.resolve(name + getExtension())));
   }
 
   /**
@@ -100,9 +98,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
     try {
-      replaceAll(map -> {
-        try {
-          for (final Path file : files) {
+      for (final Path file : files) {
             if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
               continue;
             final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
@@ -114,13 +110,14 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
             T user = read(file);
             if (user == null) {
               Backup.migrate(file, "broken");
-              if (template == null) {
+              final T previous = get(name);
+              if (previous == null && template == null) {
                 logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
                 continue;
               }
-              save(file, template);
-              user = template;
-              logger.severe("Corrupted file backed up and restored from template: " + relative);
+              user = previous != null ? previous : template;
+              save(file, user);
+              logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
             } else if (template != null) {
               final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
               for (final String key : result.added())
@@ -130,13 +127,9 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
               if (result.dirty())
                 save(file, user);
             }
-            map.put(name, user);
-          }
-        } catch (IOException e) {
-          throw new UncheckedIOException(e);
-        }
-      });
-    } catch (UncheckedIOException e) {
+            put(name, user);
+      }
+    } catch (IOException e) {
       throw new FileAccessException("Failed to load files", e);
     }
   }
