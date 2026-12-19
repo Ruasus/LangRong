@@ -35,7 +35,7 @@ public interface LRPlugin {
    * Provides bundled resource files to copy into the plugin data directory.
    * Each name must identify an existing resource file.
    *
-   * @return non-overlapping resource names, or an empty list if none are provided
+   * @return resource file names, or an empty list if none are provided
    */
   default List<String> provideResources() {
     return List.of();
