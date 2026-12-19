@@ -3,6 +3,12 @@ package me.ruasus.lrcore.common.external.storage.file.json;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -13,23 +19,18 @@ import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
+import me.ruasus.lrcore.common.external.storage.file.PureFileManager.SyncResult;
 
 public final class JSONManager extends PureFileManager<JsonObject> {
   protected JSONManager(LRPlugin plugin) {
     super(plugin);
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public String getExtension() {
     return ".json";
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   protected JsonObject parse(final Reader reader) throws IOException {
     try {
@@ -42,9 +43,14 @@ public final class JSONManager extends PureFileManager<JsonObject> {
     }
   }
 
-  /**
-   * {@inheritDoc}
-   */
+  @Override
+  protected SyncResult sync(final JsonObject template, final JsonObject user, final Set<String> dynamic) {
+    final List<String> added = new ArrayList<>();
+    final List<String> extra = new ArrayList<>();
+    sync("", template, user, dynamic, added, extra);
+    return new SyncResult(added, extra);
+  }
+
   @Override
   protected void write(final Writer writer, final JsonObject root) throws IOException {
     try {
@@ -52,5 +58,45 @@ public final class JSONManager extends PureFileManager<JsonObject> {
     } catch (JsonIOException e) {
       throw e.getCause() instanceof IOException io ? io : new IOException(e);
     }
+  }
+
+  private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
+    final Predicate<String> dynamicPath = path -> dynamic != null && dynamic.stream().anyMatch(item -> item.isEmpty() || path.equals(item) || path.startsWith(item + "."));
+    final List<String> keys = new ArrayList<>(user.keySet());
+    final Map<String, JsonElement> inserted = new HashMap<>();
+    int anchor = -1;
+    for (final Map.Entry<String, JsonElement> def : template.entrySet()) {
+      final String name = def.getKey();
+      final String path = prefix.isEmpty() ? name : prefix + "." + name;
+      final int index = keys.indexOf(name);
+      if (index >= 0) {
+        anchor = index;
+        if (def.getValue() instanceof JsonObject child && user.get(name) instanceof JsonObject target)
+          sync(path, child, target, dynamic, added, extra);
+        continue;
+      }
+      if (dynamicPath.test(path))
+        continue;
+      anchor++;
+      keys.add(anchor, name);
+      inserted.put(name, def.getValue().deepCopy());
+      added.add(path);
+    }
+    for (final String key : user.keySet()) {
+      if (template.has(key))
+        continue;
+      final String path = prefix.isEmpty() ? key : prefix + "." + key;
+      if (!dynamicPath.test(path))
+        extra.add(path);
+    }
+    if (inserted.isEmpty())
+      return;
+    final Map<String, JsonElement> values = new HashMap<>(inserted);
+    for (final String key : user.keySet())
+      values.put(key, user.get(key));
+    for (final String key : new ArrayList<>(user.keySet()))
+      user.remove(key);
+    for (final String key : keys)
+      user.add(key, values.get(key));
   }
 }
