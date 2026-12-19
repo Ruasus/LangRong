@@ -66,7 +66,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
           save(file, user);
           logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
         } else if (template != null) {
-          final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(relative));
+          final SyncResult result = sync(template, user, dynamicKeys.getOrDefault(relative, Set.of()));
           for (final String key : result.added())
             logger.info("Added missing key \"" + key + "\" in " + relative);
           for (final String key : result.extra())
