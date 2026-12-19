@@ -32,7 +32,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
 public final class YAMLManager extends PureFileManager<MappingNode> {
-  protected YAMLManager(LRPlugin plugin) {
+  public YAMLManager(LRPlugin plugin) {
     super(plugin);
   }
 
