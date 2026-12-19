@@ -1,6 +1,7 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -8,7 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -62,9 +65,35 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    */
   public void reload(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
+    final Set<String> resources = new LinkedHashSet<>();
+    final String[] defaults = provideDefaultResources();
+    if (defaults != null) {
+      for (final String name : defaults) {
+        if (name != null && !name.isBlank())
+          resources.add(name);
+      }
+    }
+    if (names != null) {
+      for (final String name : names) {
+        if (name != null && !name.isBlank())
+          resources.add(name);
+      }
+    }
+
     final Map<String, Map<String, Object>> loaded = new HashMap<>();
-    for (final String name : names) {
-      try (Reader reader = Files.newBufferedReader(directory.resolve(name + getExtension()), StandardCharsets.UTF_8)) {
+    for (final String name : resources) {
+      final Path file = directory.resolve(name + "." + getExtension());
+      if (defaults != null && java.util.Arrays.asList(defaults).contains(name) && !Files.exists(file)) {
+        final Path parent = file.getParent();
+        if (parent != null)
+          Files.createDirectories(parent);
+        try (InputStream resource = plugin.getBootstrap().getResourceStream(name + "." + getExtension())) {
+          if (resource == null)
+            throw new IOException("Missing bundled resource: " + name + "." + getExtension());
+          Files.copy(resource, file);
+        }
+      }
+      try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
         loaded.put(name, parse(reader));
       }
     }
