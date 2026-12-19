@@ -43,41 +43,47 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
       try (Stream<Path> stream = Files.walk(path)) {
         files = stream.filter(file -> Files.isRegularFile(file) && file.toString().endsWith(getExtension())).toList();
       }
-      for (final Path file : files) {
-        final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-        final String name = relative.substring(0, relative.length() - getExtension().length());
-        final T template;
-        try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
-          template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
-        }
-        T user = read(file);
-        if (user == null) {
-          Backup.migrate(file, "broken");
-          if (template == null) {
-            logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
-            continue;
+      replaceAll(map -> {
+        try {
+          for (final Path file : files) {
+            final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+            final String name = relative.substring(0, relative.length() - getExtension().length());
+            final T template;
+            try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
+              template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+            }
+            T user = read(file);
+            if (user == null) {
+              Backup.migrate(file, "broken");
+              if (template == null) {
+                logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
+                continue;
+              }
+              save(file, template);
+              user = template;
+              logger.severe("Corrupted file backed up and restored from template: " + relative);
+            } else if (template != null) {
+              final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
+              for (final String key : result.added())
+                logger.info("Added missing key \"" + key + "\" in " + relative);
+              for (final String key : result.extra())
+                logger.warn("Unknown key \"" + key + "\" in " + relative);
+              if (result.dirty())
+                save(file, user);
+            }
+            map.put(name, user);
           }
-          save(file, template);
-          user = template;
-          logger.severe("Corrupted file backed up and restored from template: " + relative);
-        } else if (template != null) {
-          final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
-          for (final String key : result.added())
-            logger.info("Added missing key \"" + key + "\" in " + relative);
-          for (final String key : result.extra())
-            logger.warn("Unknown key \"" + key + "\" in " + relative);
-          if (result.dirty())
-            save(file, user);
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
         }
-        put(name, user);
-      }
+      });
     } catch (IOException | UncheckedIOException e) {
       throw new FileAccessException("Failed to load " + path, e);
     }
   }
 
   /**
-   * Reloads all configured resources and removes entries whose files no longer exist.
+   * Reloads all configured resources and replaces the loaded file map.
    *
    * @throws FileAccessException if an I/O error occurs while copying or loading resources
    */
@@ -105,7 +111,8 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     }
     if (Files.isDirectory(directory))
       load(directory);
-    removeIf(name -> !Files.exists(directory.resolve(name + getExtension())));
+    else
+      replaceAll(map -> {});
   }
 
   /**
