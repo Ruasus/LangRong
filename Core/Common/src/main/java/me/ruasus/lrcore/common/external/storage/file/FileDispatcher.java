@@ -30,11 +30,7 @@ public final class FileDispatcher {
    */
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
-    final List<Path> files = prepare(null);
-    final JSONManager json = new JSONManager(plugin, files);
-    final YAMLManager yaml = new YAMLManager(plugin, files);
-    jsonManager = json.isEmpty() ? null : json;
-    yamlManager = yaml.isEmpty() ? null : yaml;
+    reload(null);
   }
 
   /**
@@ -81,11 +77,7 @@ public final class FileDispatcher {
     final List<Path> files = new ArrayList<>();
     try {
       if (names != null) {
-        for (final String name : names) {
-          final Path target = directory.resolve(name);
-          if (Files.isRegularFile(target))
-            files.add(target);
-        }
+        files.addAll(names.stream().map(directory::resolve).filter(Files::isRegularFile).toList());
         final List<String> missing = names.stream().filter(name -> !Files.isRegularFile(directory.resolve(name)) && resources.stream().anyMatch(resource -> name.equals(resource) || name.startsWith(resource + "/"))).toList();
         if (missing.isEmpty())
           return files;
