@@ -1,11 +1,14 @@
 # LangRong memory
 
 ## Core/Common/external/storage/file
-- HEAD 2ba8f8c.
+- HEAD 2af07fe.
 - `FileManager`: `getExtension()`, default `provideDefaultResources()`.
-- `PureFileManager<T>` extends `MapManager<String, T>` implements `FileManager`; has abstract `parse(Reader)` and `write(Writer, T)`, private `read(Path)`.
+- `PureFileManager<T>` extends `MapManager<String, T>` implements `FileManager`; abstract `parse(Reader)`, `write(Writer, T)`, and `sync(T, T, Set<String>)`; private `read(Path)`.
 - `YAMLManager` is `PureFileManager<MappingNode>`; `JSONManager` is `PureFileManager<JsonObject>`. Both implement `parse` and `write`.
-- `parse`: corrupt gives `null`, I/O failure throws `IOException`.
+- `SyncResult(List<String> added, List<String> extra)`; `dirty()` checks only `added`.
+- `sync` mutates the user tree, inserts missing non-dynamic keys in template order, and preserves extra user keys. Dynamic paths are excluded from insertion.
+- `parse`: corrupt gives `null`. I/O failure throws `IOException`.
+- `FileAccessException extends IOException` replaces `CorruptedFileException`. Used for I/O failure.
 
 ## Decisions
 - Design comments are the spec.
