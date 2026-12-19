@@ -6,6 +6,7 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -77,7 +78,7 @@ public final class FileDispatcher {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<String> provided = plugin.provideResources();
     final List<String> resources = provided == null ? List.of() : provided;
-    final List<Path> files = new java.util.ArrayList<>();
+    final List<Path> files = new ArrayList<>();
     try {
       if (names != null) {
         for (final String name : names) {
