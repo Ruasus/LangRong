@@ -12,4 +12,9 @@ public final class YAMLManager extends PureFileManager {
   protected String getExtension() {
     return "yml";
   }
+
+  @Override
+  protected String[] provideDefaultResources() {
+    return new String[]{"message.yml"};
+  }
 }
