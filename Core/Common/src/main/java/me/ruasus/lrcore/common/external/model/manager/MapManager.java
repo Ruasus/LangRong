@@ -19,7 +19,7 @@ public class MapManager<K, V> {
    *
    * @param builder the consumer that populates the replacement map
    */
-  public void replaceAll(final Consumer<Map<K, V>> builder) {
+  public synchronized void replaceAll(final Consumer<Map<K, V>> builder) {
     final Map<K, V> next = new ConcurrentHashMap<>();
     builder.accept(next);
     this.objects = next;

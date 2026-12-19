@@ -17,7 +17,7 @@ public class SetManager<I> {
    *
    * @param builder the consumer that populates the replacement set
    */
-  public void replaceAll(final Consumer<Set<I>> builder) {
+  public synchronized void replaceAll(final Consumer<Set<I>> builder) {
     final Set<I> next = ConcurrentHashMap.newKeySet();
     builder.accept(next);
     this.objects = next;
