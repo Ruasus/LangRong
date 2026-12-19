@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <I> the item type
  */
 public class SetManager<I> {
-  private final Set<I> objects = ConcurrentHashMap.newKeySet();
+  private volatile Set<I> objects = ConcurrentHashMap.newKeySet();
 
   /**
    * Adds an item to the set.

@@ -11,7 +11,7 @@ import java.util.function.Predicate;
  * @param <V> the value type
  */
 public class MapManager<K, V> {
-  private final Map<K, V> objects = new ConcurrentHashMap<>();
+  private volatile Map<K, V> objects = new ConcurrentHashMap<>();
 
   /**
    * Associates the specified value with the specified key.
