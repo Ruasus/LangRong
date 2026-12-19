@@ -1,8 +1,9 @@
 package me.ruasus.lrcore.common.external.storage.file.yaml;
 
+import org.yaml.snakeyaml.nodes.MappingNode;
+
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
-import org.yaml.snakeyaml.nodes.MappingNode;
 
 public final class YAMLManager extends PureFileManager<MappingNode> {
   protected YAMLManager(LRPlugin plugin) {
