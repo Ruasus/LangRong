@@ -2,7 +2,9 @@ package me.ruasus.lrcore.common.external.storage.file.json;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.Writer;
 
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
@@ -37,6 +39,18 @@ public final class JSONManager extends PureFileManager<JsonObject> {
       throw e.getCause() instanceof IOException io ? io : new IOException(e);
     } catch (JsonParseException e) {
       return null;
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  protected void write(final Writer writer, final JsonObject root) throws IOException {
+    try {
+      new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root, writer);
+    } catch (JsonIOException e) {
+      throw e.getCause() instanceof IOException io ? io : new IOException(e);
     }
   }
 }
