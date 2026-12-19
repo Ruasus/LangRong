@@ -17,7 +17,7 @@ public class SetManager<I> {
    * @param item the item to add
    * @return true if the set did not already contain the item
    */
-  public boolean add(I item) {
+  public boolean add(final I item) {
     return objects.add(item);
   }
 
@@ -27,7 +27,7 @@ public class SetManager<I> {
    * @param item the item to remove
    * @return true if the set contained the item
    */
-  public boolean remove(I item) {
+  public boolean remove(final I item) {
     return objects.remove(item);
   }
 
@@ -37,7 +37,7 @@ public class SetManager<I> {
    * @param item the item to check
    * @return true if the item is present
    */
-  public boolean contains(I item) {
+  public boolean contains(final I item) {
     return objects.contains(item);
   }
 
