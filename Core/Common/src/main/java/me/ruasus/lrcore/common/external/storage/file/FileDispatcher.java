@@ -6,7 +6,10 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -17,6 +20,7 @@ import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
  * Discovers bundled and user files and creates the corresponding file managers.
  */
 public final class FileDispatcher {
+  private final LRPlugin plugin;
   private final JSONManager jsonManager;
   private final YAMLManager yamlManager;
 
@@ -24,14 +28,53 @@ public final class FileDispatcher {
    * Copies missing bundled resources and creates managers for the available file formats.
    *
    * @param plugin the plugin whose resources and data directory are managed
-   * @param resources resource files or directories bundled with the plugin
    * @throws FileAccessException if resources cannot be copied or files cannot be loaded
    */
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
+    this.plugin = plugin;
+    final List<Path> files = prepare(Set.of());
+    jsonManager = new JSONManager(plugin, files);
+    yamlManager = new YAMLManager(plugin, files);
+  }
+
+  /**
+   * Reloads all files or the specified files without replacing the managers.
+   *
+   * @param names the data-directory-relative file names with extensions, or none to reload all files
+   * @throws FileAccessException if resources cannot be copied or files cannot be loaded
+   */
+  public synchronized void reload(final String... names) throws FileAccessException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+    final Set<String> selected = new HashSet<>(Arrays.asList(names));
+    final List<Path> files = prepare(selected);
+    for (final PureFileManager<?> manager : List.of(jsonManager, yamlManager)) {
+      manager.load(files);
+      manager.removeIf(key -> (selected.isEmpty() || selected.contains(key + manager.getExtension())) && !Files.exists(directory.resolve(key + manager.getExtension())));
+    }
+  }
+
+  /**
+   * Gets the JSON file manager.
+   *
+   * @return the JSON manager, or {@code null} if no JSON files are available
+   */
+  public JSONManager getJSONManager() {
+    return jsonManager.isEmpty() ? null : jsonManager;
+  }
+
+  /**
+   * Gets the YAML file manager.
+   *
+   * @return the YAML manager, or {@code null} if no YAML files are available
+   */
+  public YAMLManager getYAMLManager() {
+    return yamlManager.isEmpty() ? null : yamlManager;
+  }
+
+  private List<Path> prepare(final Set<String> selected) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final String[] provided = plugin.provideResources();
     final String[] resources = provided == null ? new String[0] : provided;
-    List<Path> files = List.of();
     try {
       final Path source = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
       try (FileSystem jar = Files.isDirectory(source) ? null : FileSystems.newFileSystem(source)) {
@@ -42,8 +85,9 @@ public final class FileDispatcher {
             continue;
           try (Stream<Path> stream = Files.walk(from)) {
             for (final Path file : stream.filter(Files::isRegularFile).toList()) {
-              final Path target = directory.resolve(root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/"));
-              if (!Files.exists(target)) {
+              final String name = root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+              final Path target = directory.resolve(name);
+              if ((selected.isEmpty() || selected.contains(name)) && !Files.exists(target)) {
                 Files.createDirectories(target.getParent());
                 Files.copy(file, target);
               }
@@ -51,35 +95,15 @@ public final class FileDispatcher {
           }
         }
       }
-      if (Files.isDirectory(directory)) {
-        try (Stream<Path> stream = Files.walk(directory)) {
-          files = stream.toList();
-        }
+      if (!Files.isDirectory(directory))
+        return List.of();
+      if (!selected.isEmpty())
+        return selected.stream().map(directory::resolve).filter(Files::isRegularFile).toList();
+      try (Stream<Path> stream = Files.walk(directory)) {
+        return stream.toList();
       }
     } catch (IOException | URISyntaxException e) {
       throw new FileAccessException("Failed to copy default resources", e);
     }
-    final JSONManager json = new JSONManager(plugin, files);
-    final YAMLManager yaml = new YAMLManager(plugin, files);
-    jsonManager = json.isEmpty() ? null : json;
-    yamlManager = yaml.isEmpty() ? null : yaml;
-  }
-
-  /**
-   * Gets the JSON file manager.
-   *
-   * @return the JSON manager, or {@code null} if no JSON files are available
-   */
-  public JSONManager getJSONManager() {
-    return jsonManager;
-  }
-
-  /**
-   * Gets the YAML file manager.
-   *
-   * @return the YAML manager, or {@code null} if no YAML files are available
-   */
-  public YAMLManager getYAMLManager() {
-    return yamlManager;
   }
 }
