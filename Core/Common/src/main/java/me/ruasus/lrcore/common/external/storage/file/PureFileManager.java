@@ -14,9 +14,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import me.ruasus.lrcore.common.external.model.manager.MapManager;
-import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
+import me.ruasus.langrong.common.external.model.manager.MapManager;
+import me.ruasus.langrong.common.external.plugin.LRPlugin;
+import me.ruasus.langrong.common.external.plugin.logging.PluginLogger;
 
 public abstract class PureFileManager<T> extends MapManager<String, T> implements FileManager {
   private final LRPlugin plugin;
@@ -43,12 +43,13 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
+    final String extension = getExtension();
     try {
       for (final Path file : files) {
-        if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
+        if (!Files.isRegularFile(file) || !file.toString().endsWith(extension))
           continue;
         final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-        final String name = relative.substring(0, relative.length() - getExtension().length());
+        final String name = relative.substring(0, relative.length() - extension.length());
         final T template;
         try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
           template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
@@ -65,7 +66,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
           save(file, user);
           logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
         } else if (template != null) {
-          final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
+          final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(relative));
           for (final String key : result.added())
             logger.info("Added missing key \"" + key + "\" in " + relative);
           for (final String key : result.extra())
@@ -103,9 +104,10 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
    */
   public void reload() throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
+    final String extension = getExtension();
     if (Files.isDirectory(directory))
       load(directory);
-    removeIf(name -> !Files.exists(directory.resolve(name + getExtension())));
+    removeIf(name -> !Files.exists(directory.resolve(name + extension)));
   }
 
   /**
