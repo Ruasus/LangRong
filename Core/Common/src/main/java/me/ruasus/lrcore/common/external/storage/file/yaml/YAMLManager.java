@@ -19,6 +19,7 @@ import org.yaml.snakeyaml.emitter.Emitter;
 import org.yaml.snakeyaml.events.AliasEvent;
 import org.yaml.snakeyaml.events.Event;
 import org.yaml.snakeyaml.events.NodeEvent;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
@@ -83,6 +84,25 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     serializer.open();
     serializer.serialize(root);
     serializer.close();
+  }
+
+  @Override
+  protected Object extract(final MappingNode root, final String path) {
+    Node node = root;
+    for (final String part : path.split("\\.")) {
+      if (!(node instanceof MappingNode mapping))
+        return null;
+      Node next = null;
+      for (final NodeTuple tuple : mapping.getValue())
+        if (tuple.getKeyNode() instanceof ScalarNode scalar && scalar.getValue().equals(part)) {
+          next = tuple.getValueNode();
+          break;
+        }
+      if (next == null)
+        return null;
+      node = next;
+    }
+    return node instanceof ScalarNode scalar ? new SafeConstructor(new LoaderOptions()).constructObject(scalar) : null;
   }
 
   private void sync(final String prefix, final MappingNode template, final MappingNode user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
