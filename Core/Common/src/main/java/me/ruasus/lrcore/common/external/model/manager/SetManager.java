@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.external.model.manager;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 /**
  * Manages a collection of unique items using a concurrent set.
@@ -10,18 +9,7 @@ import java.util.function.Consumer;
  * @param <I> the item type
  */
 public class SetManager<I> {
-  private volatile Set<I> objects = ConcurrentHashMap.newKeySet();
-
-  /**
-   * Replaces all items with items supplied by the builder.
-   *
-   * @param builder the consumer that populates the replacement set
-   */
-  public synchronized void replaceAll(final Consumer<Set<I>> builder) {
-    final Set<I> next = ConcurrentHashMap.newKeySet();
-    builder.accept(next);
-    this.objects = next;
-  }
+  private final Set<I> objects = ConcurrentHashMap.newKeySet();
 
   /**
    * Adds an item to the set.
