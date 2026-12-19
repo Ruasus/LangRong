@@ -42,7 +42,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
 
   @Override
   public String[] provideDefaultResources() {
-    return new String[]{"message"};
+    return new String[]{"message.yml"};
   }
 
   @Override
