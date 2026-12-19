@@ -102,7 +102,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
         return null;
       node = next;
     }
-    return node instanceof ScalarNode scalar ? new SafeConstructor(new LoaderOptions()).constructObject(scalar) : null;
+    return node instanceof ScalarNode scalar ? new ScalarConstructor(new LoaderOptions()).resolve(scalar) : null;
   }
 
   private void sync(final String prefix, final MappingNode template, final MappingNode user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
@@ -142,5 +142,15 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     }
     if (merged.size() != user.getValue().size())
       user.setValue(merged);
+  }
+
+  private static final class ScalarConstructor extends SafeConstructor {
+    private ScalarConstructor(final LoaderOptions options) {
+      super(options);
+    }
+
+    private Object resolve(final Node node) {
+      return constructObject(node);
+    }
   }
 }
