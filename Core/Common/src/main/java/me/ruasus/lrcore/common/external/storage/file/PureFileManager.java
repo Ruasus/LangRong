@@ -82,7 +82,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
 
     final Map<String, Map<String, Object>> loaded = new HashMap<>();
     for (final String name : resources) {
-      final Path file = directory.resolve(name + "." + getExtension());
+      final Path file = directory.resolve(name + getExtension());
       if (defaults != null && java.util.Arrays.asList(defaults).contains(name) && !Files.exists(file)) {
         final Path parent = file.getParent();
         if (parent != null)
