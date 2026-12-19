@@ -10,11 +10,6 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     this.plugin = plugin;
   }
 
-  protected abstract String getExtension();
-
-  protected String[] provideDefaultResources() {
-    return null;
-  }
 }
 
 // Update design decisions:
