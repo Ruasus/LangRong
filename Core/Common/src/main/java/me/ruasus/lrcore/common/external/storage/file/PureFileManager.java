@@ -1,5 +1,8 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
+import java.io.IOException;
+import java.io.Reader;
+
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
@@ -9,6 +12,8 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
   protected PureFileManager(final LRPlugin plugin) {
     this.plugin = plugin;
   }
+
+  protected abstract T parse(Reader reader) throws IOException;
 }
 
 // Update design decisions:
