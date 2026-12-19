@@ -1,7 +1,6 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -9,9 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -24,7 +21,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   }
 
   /**
-   * Returns the file extension handled by this manager, without a leading dot.
+   * Returns the file extension handled by this manager.
    *
    * @return the file extension
    */
@@ -58,35 +55,6 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   }
 
   /**
-   * Loads all resources provided by the plugin and this manager.
-   * Missing files are created from their bundled resources before loading.
-   *
-   * @throws IOException if a resource cannot be copied or a file cannot be read or parsed
-   */
-  public void reloadAll() throws IOException {
-    final Set<String> names = new LinkedHashSet<>();
-    addResourceNames(names, plugin.provideResources());
-    addResourceNames(names, provideDefaultResources());
-
-    final Path directory = plugin.getBootstrap().getDataDirectory();
-    for (final String name : names) {
-      final Path file = resolveFile(directory, name);
-      if (Files.exists(file))
-        continue;
-      final Path parent = file.getParent();
-      if (parent != null)
-        Files.createDirectories(parent);
-      final String resourceName = name + "." + getExtension();
-      try (InputStream resource = plugin.getBootstrap().getResourceStream(resourceName)) {
-        if (resource == null)
-          throw new IllegalStateException("Missing bundled resource: " + resourceName);
-        Files.copy(resource, file);
-      }
-    }
-    reload(names.toArray(String[]::new));
-  }
-
-  /**
    * Loads or reloads the specified files from the plugin data directory.
    *
    * @param names file names without extensions
@@ -96,7 +64,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final Map<String, Map<String, Object>> loaded = new HashMap<>();
     for (final String name : names) {
-      try (Reader reader = Files.newBufferedReader(resolveFile(directory, name), StandardCharsets.UTF_8)) {
+      try (Reader reader = Files.newBufferedReader(directory.resolve(name + getExtension()), StandardCharsets.UTF_8)) {
         loaded.put(name, parse(reader));
       }
     }
@@ -112,10 +80,9 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   public void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     for (final String name : names) {
-      final Path file = resolveFile(directory, name);
+      final Path file = directory.resolve(name + getExtension());
       final Path parent = file.getParent();
-      if (parent != null)
-        Files.createDirectories(parent);
+      Files.createDirectories(parent);
       final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
       try {
         write(temporary, get(name));
@@ -128,26 +95,5 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
         Files.deleteIfExists(temporary);
       }
     }
-  }
-
-  private void addResourceNames(final Set<String> names, final String[] resources) {
-    if (resources == null)
-      return;
-    final String extension = "." + getExtension();
-    for (final String resource : resources) {
-      if (resource == null || resource.isBlank())
-        continue;
-      if (resource.endsWith(extension)) {
-        names.add(resource.substring(0, resource.length() - extension.length()));
-      } else if (resource.lastIndexOf('/') < resource.lastIndexOf('.')) {
-        continue;
-      } else {
-        names.add(resource);
-      }
-    }
-  }
-
-  private Path resolveFile(final Path directory, final String name) {
-    return directory.resolve(name + "." + getExtension());
   }
 }
