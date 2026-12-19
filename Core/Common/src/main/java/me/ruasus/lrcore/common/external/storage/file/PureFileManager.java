@@ -1,6 +1,5 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,22 +37,21 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    * longer matches the template are reset to the template default, and keys present
    * in {@code user} but absent from {@code template} are left untouched and reported.
    *
-   * @param name     the file name without extension, used to resolve dynamic key exemptions
+   * @param name the file name without extension, used to resolve dynamic key exemptions
    * @param fileName the full file name, used only for log messages
    * @param template the bundled template structure
-   * @param user     the user-provided structure, reconciled in place
-   * @return the added and reset key paths
+   * @param user the user-provided structure, reconciled in place
+   * @return {@code true} if any key was added or reset
    */
-  protected final SyncResult sync(final String name, final String fileName, final Map<String, Object> template, final Map<String, Object> user) {
-    final Set<String> dynamic = plugin.provideDynamicKeys() == null ? null : plugin.provideDynamicKeys().get(name);
-    final List<String> added = new ArrayList<>();
-    final List<String> resets = new ArrayList<>();
-    sync("", template, user, dynamic, fileName, added, resets);
-    return new SyncResult(added, resets);
+  protected final boolean sync(final String name, final String fileName, final Map<String, Object> template, final Map<String, Object> user) {
+    final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
+    final Set<String> dynamic = dynamicKeys == null ? null : dynamicKeys.get(name);
+    return sync("", template, user, dynamic, fileName);
   }
 
   @SuppressWarnings("unchecked")
-  private void sync(final String prefix, final Map<String, Object> template, final Map<String, Object> user, final Set<String> dynamic, final String fileName, final List<String> added, final List<String> resets) {
+  private boolean sync(final String prefix, final Map<String, Object> template, final Map<String, Object> user, final Set<String> dynamic, final String fileName) {
+    boolean dirty = false;
     final Map<String, Object> merged = new LinkedHashMap<>();
     for (final Map.Entry<String, Object> entry : template.entrySet()) {
       final String key = entry.getKey();
@@ -63,20 +61,20 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
         if (skipped(dynamic, path))
           continue;
         merged.put(key, expected);
-        added.add(path);
+        dirty = true;
         plugin.getBootstrap().getPluginLogger().info("Added missing key \"" + path + "\" in " + fileName);
         continue;
       }
       final Object actual = user.get(key);
       if (expected instanceof Map<?, ?> && actual instanceof Map<?, ?>) {
         final Map<String, Object> child = (Map<String, Object>) actual;
-        sync(path, (Map<String, Object>) expected, child, dynamic, fileName, added, resets);
+        dirty |= sync(path, (Map<String, Object>) expected, child, dynamic, fileName);
         merged.put(key, child);
         continue;
       }
       if (!compatible(expected, actual)) {
         merged.put(key, expected);
-        resets.add(path);
+        dirty = true;
         plugin.getBootstrap().getPluginLogger().severe("Reset invalid key \"" + path + "\" in " + fileName);
         continue;
       }
@@ -93,6 +91,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
     }
     user.clear();
     user.putAll(merged);
+    return dirty;
   }
 
   private static boolean skipped(final Set<String> dynamic, final String path) {
