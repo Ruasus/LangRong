@@ -1,7 +1,7 @@
 # LangRong memory
 
 ## Core/Common/external/storage/file
-- HEAD 798b7f6.
+- YAML and JSON `sync` implementations committed.
 - `FileManager`: `getExtension()`, default `provideDefaultResources()`.
 - `PureFileManager<T>` extends `MapManager<String, T>` implements `FileManager`. Abstract: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`. Private `read(Path)`. Nested `public record SyncResult(added, extra)`; `dirty()` checks `added` only.
 - `YAMLManager` is `PureFileManager<MappingNode>`; `JSONManager` is `PureFileManager<JsonObject>`.
