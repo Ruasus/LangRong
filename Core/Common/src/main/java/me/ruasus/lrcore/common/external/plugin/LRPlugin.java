@@ -46,10 +46,10 @@ public interface LRPlugin {
    * File names are relative to the plugin data directory and include their extensions.
    * Key paths use {@code .} as the separator.
    *
-   * @return dynamic key paths grouped by file name, or {@code null} if none are provided
+   * @return dynamic key paths grouped by file name, or an empty map if none are provided
    */
   default Map<String, Set<String>> provideDynamicKeys() {
-    return null;
+    return Map.of();
   }
 
   /**
