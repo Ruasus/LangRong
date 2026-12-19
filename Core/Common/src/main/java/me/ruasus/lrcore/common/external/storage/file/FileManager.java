@@ -11,4 +11,13 @@ public interface FileManager {
    * @return the file extension, including its leading dot
    */
   String getExtension();
+
+  /**
+   * Provides the bundled resource names to load by default.
+   *
+   * @return resource names, or {@code null} if none are provided
+   */
+  default String[] provideDefaultResources() {
+    return null;
+  }
 }
