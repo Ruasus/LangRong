@@ -121,35 +121,48 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
         if (root == null)
           throw new IOException("Invalid file: " + file);
         if (template != null)
-          merge(name, "", template, root, dynamicKeys == null ? null : dynamicKeys.get(name));
+          merge("", template, root, dynamicKeys == null ? null : dynamicKeys.get(name));
         loaded.put(name, root);
       }
     }
     loaded.forEach(this::put);
   }
 
-  private static void merge(final String name, final String prefix,
-      final Map<String, Object> template, final Map<String, Object> user,
-      final Set<String> dynamicKeys) {
+  private static void merge(final String prefix, final Map<String, Object> template,
+      final Map<String, Object> user, final Set<String> dynamicKeys) {
     for (final Map.Entry<String, Object> entry : template.entrySet()) {
       final String path = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
+      final Object defaultValue = entry.getValue();
+      if (isDynamic(path, dynamicKeys))
+        continue;
+
       if (!user.containsKey(entry.getKey())) {
-        if (dynamicKeys != null && dynamicKeys.stream().anyMatch(key ->
-            key.isEmpty() || path.equals(key) || path.startsWith(key + ".")))
-          continue;
-        user.put(entry.getKey(), entry.getValue());
+        if (defaultValue instanceof Map<?, ?> defaultMap) {
+          @SuppressWarnings("unchecked")
+          final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
+          final Map<String, Object> nestedUser = new java.util.LinkedHashMap<>();
+          merge(path, nestedDefault, nestedUser, dynamicKeys);
+          user.put(entry.getKey(), nestedUser);
+        } else {
+          user.put(entry.getKey(), defaultValue);
+        }
         continue;
       }
-      final Object defaultValue = entry.getValue();
+
       final Object userValue = user.get(entry.getKey());
       if (defaultValue instanceof Map<?, ?> defaultMap && userValue instanceof Map<?, ?> userMap) {
         @SuppressWarnings("unchecked")
         final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
         @SuppressWarnings("unchecked")
         final Map<String, Object> nestedUser = (Map<String, Object>) userMap;
-        merge(name, path, nestedDefault, nestedUser, dynamicKeys);
+        merge(path, nestedDefault, nestedUser, dynamicKeys);
       }
     }
+  }
+
+  private static boolean isDynamic(final String path, final Set<String> dynamicKeys) {
+    return dynamicKeys != null && dynamicKeys.stream().anyMatch(key ->
+        key.isEmpty() || path.equals(key) || path.startsWith(key + "."));
   }
 
   /**
