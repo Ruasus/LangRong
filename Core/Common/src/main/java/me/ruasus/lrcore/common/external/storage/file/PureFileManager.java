@@ -25,7 +25,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
    *
    * @return the file extension
    */
-  public abstract String getExtension();
+  protected abstract String getExtension();
 
   /**
    * Parses file contents into the common nested map representation.
