@@ -1,5 +1,12 @@
 package me.ruasus.lrcore.common.external.storage.file.json;
 
+import java.io.IOException;
+import java.io.Reader;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonObject;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -14,5 +21,18 @@ public final class JSONManager extends PureFileManager<JsonObject> {
   @Override
   public String getExtension() {
     return ".json";
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  protected JsonObject parse(final Reader reader) throws IOException {
+    try {
+      final JsonElement root = JsonParser.parseReader(reader);
+      return root.isJsonObject() ? root.getAsJsonObject() : null;
+    } catch (JsonIOException e) {
+      throw e.getCause() instanceof IOException io ? io : new IOException(e);
+    } catch (JsonParseException e) {
+      return null;
+    }
   }
 }
