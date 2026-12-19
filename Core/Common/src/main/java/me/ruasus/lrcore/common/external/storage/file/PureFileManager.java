@@ -1,8 +1,6 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -10,13 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 
 public abstract class PureFileManager extends MapManager<String, Map<String, Object>> {
   private final LRPlugin plugin;
@@ -60,30 +55,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   }
 
   /**
-   * Loads all resources declared by the plugin and this manager.
-   *
-   * @throws IOException if a resource cannot be loaded or parsed
-   */
-  public void reloadAll() throws IOException {
-    if (!(plugin instanceof PureLRPlugin<?> purePlugin))
-      throw new IllegalStateException("The plugin must extend PureLRPlugin to provide resources.");
-
-    final Set<String> resources = new LinkedHashSet<>();
-    final String[] pluginResources = purePlugin.provideResources();
-    if (pluginResources != null)
-      java.util.Collections.addAll(resources, pluginResources);
-    final String[] defaultResources = provideDefaultResources();
-    if (defaultResources != null)
-      java.util.Collections.addAll(resources, defaultResources);
-
-    final String suffix = "." + getExtension();
-    for (final String resource : resources)
-      if (resource.endsWith(suffix))
-        reload(resource.substring(0, resource.length() - suffix.length()));
-  }
-
-  /**
-   * Loads or reloads the specified files from bundled resources and the plugin data directory.
+   * Loads or reloads the specified files from the plugin data directory.
    *
    * @param names file names without extensions
    * @throws IOException if a file cannot be read or parsed
@@ -91,85 +63,12 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   public void reload(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final Map<String, Map<String, Object>> loaded = new HashMap<>();
-    final Map<String, Set<String>> dynamicKeys =
-        plugin instanceof PureLRPlugin<?> purePlugin ? purePlugin.provideDynamicKeys() : null;
-
     for (final String name : names) {
-      final String fileName = name + "." + getExtension();
-      final Path file = directory.resolve(fileName);
-      final Path parent = file.getParent();
-      Map<String, Object> template = null;
-
-      try (InputStream resource = plugin.getBootstrap().getResourceStream(fileName)) {
-        if (!Files.exists(file)) {
-          if (resource == null)
-            throw new IOException("Missing file and bundled resource: " + fileName);
-          if (parent != null)
-            Files.createDirectories(parent);
-          Files.copy(resource, file);
-        } else if (resource != null) {
-          try (Reader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
-            template = parse(reader);
-          }
-          if (template == null)
-            throw new IOException("Invalid bundled resource: " + fileName);
-        }
-      }
-
-      try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-        final Map<String, Object> root = parse(reader);
-        if (root == null)
-          throw new IOException("Invalid file: " + file);
-        if (template != null && merge("", template, root, dynamicKeys == null ? null : dynamicKeys.get(name)))
-          write(file, root);
-        loaded.put(name, root);
+      try (Reader reader = Files.newBufferedReader(directory.resolve(name + getExtension()), StandardCharsets.UTF_8)) {
+        loaded.put(name, parse(reader));
       }
     }
     loaded.forEach(this::put);
-  }
-
-  private boolean merge(final String prefix, final Map<String, Object> template,
-      final Map<String, Object> user, final Set<String> dynamicKeys) {
-    boolean changed = false;
-    for (final Map.Entry<String, Object> entry : template.entrySet()) {
-      final String path = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
-      final Object defaultValue = entry.getValue();
-      if (isDynamic(path, dynamicKeys))
-        continue;
-
-      if (!user.containsKey(entry.getKey())) {
-        if (defaultValue instanceof Map<?, ?> defaultMap) {
-          @SuppressWarnings("unchecked")
-          final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
-          final Map<String, Object> nestedUser = new java.util.LinkedHashMap<>();
-          merge(path, nestedDefault, nestedUser, dynamicKeys);
-          if (!nestedUser.isEmpty() || nestedDefault.isEmpty()) {
-            user.put(entry.getKey(), nestedUser);
-            changed = true;
-          }
-        } else {
-          user.put(entry.getKey(), defaultValue);
-        }
-        changed = true;
-        continue;
-      }
-
-      final Object userValue = user.get(entry.getKey());
-      if (defaultValue instanceof Map<?, ?> defaultMap && userValue instanceof Map<?, ?> userMap) {
-        @SuppressWarnings("unchecked")
-        final Map<String, Object> nestedDefault = (Map<String, Object>) defaultMap;
-        @SuppressWarnings("unchecked")
-        final Map<String, Object> nestedUser = (Map<String, Object>) userMap;
-        if (merge(path, nestedDefault, nestedUser, dynamicKeys))
-          changed = true;
-      }
-    }
-    return changed;
-  }
-
-  private static boolean isDynamic(final String path, final Set<String> dynamicKeys) {
-    return dynamicKeys != null && dynamicKeys.stream().anyMatch(key ->
-        key.isEmpty() || path.equals(key) || path.startsWith(key + "."));
   }
 
   /**
@@ -181,7 +80,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   public void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     for (final String name : names) {
-      final Path file = directory.resolve(name + "." + getExtension());
+      final Path file = directory.resolve(name + getExtension());
       final Path parent = file.getParent();
       Files.createDirectories(parent);
       final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
