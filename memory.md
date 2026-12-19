@@ -1,5 +1,9 @@
 # LangRong memory
 
+## Core/Common/external/model/manager
+- `MapManager<K, V>.replaceAll(Consumer<Map<K, V>>)` builds a new `ConcurrentHashMap` and swaps the volatile map reference after the builder completes.
+- `SetManager<I>.replaceAll(Consumer<Set<I>>)` builds a new concurrent key set and swaps the volatile set reference after the builder completes.
+
 ## Core/Common/external/storage/file
 - `PureFileManager<T>` extends `MapManager<String, T>` and implements `FileManager`.
 - Public methods: `load(Path)`, `reload()`, `get(file, path, type, fallback)`; nested `public record SyncResult(added, extra)`, where `dirty()` checks `added` only.
