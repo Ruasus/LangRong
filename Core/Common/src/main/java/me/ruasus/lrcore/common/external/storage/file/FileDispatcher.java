@@ -45,9 +45,9 @@ public final class FileDispatcher {
    * @param names the data-directory-relative file names with extensions, or none to reload all files
    * @throws FileAccessException if resources cannot be copied or files cannot be loaded
    */
-  public synchronized void reload(final String... names) throws FileAccessException {
+  public synchronized void reload(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final Set<String> selected = new HashSet<>(Arrays.asList(names));
+    final Set<String> selected = names == null ? Set.of() : new HashSet<>(names);
     final List<Path> files = prepare(selected);
     final JSONManager json = jsonManager == null ? new JSONManager(plugin, List.of()) : jsonManager;
     final YAMLManager yaml = yamlManager == null ? new YAMLManager(plugin, List.of()) : yamlManager;
