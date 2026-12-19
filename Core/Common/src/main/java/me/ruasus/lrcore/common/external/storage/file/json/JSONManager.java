@@ -9,8 +9,9 @@ public final class JSONManager extends PureFileManager<Map<String, Object>> {
     super(plugin);
   }
 
+  /** {@inheritDoc} */
   @Override
-  protected String getExtension() {
+  public String getExtension() {
     return ".json";
   }
 }
