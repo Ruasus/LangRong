@@ -5,9 +5,9 @@ import java.io.Reader;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
@@ -17,13 +17,17 @@ public final class JSONManager extends PureFileManager<JsonObject> {
     super(plugin);
   }
 
-  /** {@inheritDoc} */
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getExtension() {
     return ".json";
   }
 
-  /** {@inheritDoc} */
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected JsonObject parse(final Reader reader) throws IOException {
     try {
