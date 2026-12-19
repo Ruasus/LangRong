@@ -33,7 +33,8 @@
 - Parse corruption, including empty files, returns `null`. `load` backs up the file as `broken`; it restores from the bundled template or skips the file when no template exists.
 - `load` wraps `IOException` and `UncheckedIOException` once in `FileAccessException`.
 - `sync` keeps user key order, inserts missing keys after the preceding template key, warns on extra keys, and skips dynamic paths for both.
-- `reload()` copies missing configured resources from the jar, creates parent directories, calls `load(directory)` when the data directory exists, and removes map entries whose files no longer exist.
+- `load(Path)` collects matching files first, then uses `MapManager.replaceAll` to build and atomically swap the complete loaded-file map; checked I/O failures inside the builder are rethrown as `UncheckedIOException` and wrapped once in `FileAccessException`.
+- `reload()` copies missing configured resources from the jar, creates parent directories, then calls `load(directory)` when the data directory exists; otherwise it swaps in an empty map with `replaceAll`. Stale entries disappear through map replacement; no post-load `removeIf` scan is used.
 - Resource names in `provideResources()` and `provideDefaultResources()` include their extension. `YAMLManager` provides `message.yml`.
 
 ## Open
