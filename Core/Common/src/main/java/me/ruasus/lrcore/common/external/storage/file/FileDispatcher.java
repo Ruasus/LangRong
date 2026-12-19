@@ -86,9 +86,7 @@ public final class FileDispatcher {
           if (Files.isRegularFile(target))
             files.add(target);
         }
-        final List<String> missing = names.stream()
-          .filter(name -> !Files.isRegularFile(directory.resolve(name)) && resources.stream().anyMatch(resource -> name.equals(resource) || name.startsWith(resource + "/")))
-          .toList();
+        final List<String> missing = names.stream().filter(name -> !Files.isRegularFile(directory.resolve(name)) && resources.stream().anyMatch(resource -> name.equals(resource) || name.startsWith(resource + "/"))).toList();
         if (missing.isEmpty())
           return files;
         final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
