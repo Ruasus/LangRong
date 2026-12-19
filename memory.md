@@ -1,5 +1,3 @@
-# LangRong memory
-
 ## Core/Common/external/model/manager
 - `MapManager<K, V>.replaceAll(Consumer<Map<K, V>>)` builds a new `ConcurrentHashMap` and swaps the volatile map reference after the builder completes.
 - `SetManager<I>.replaceAll(Consumer<Set<I>>)` builds a new concurrent key set and swaps the volatile set reference after the builder completes.
@@ -38,6 +36,5 @@
 - Resource names in `provideResources()` and `provideDefaultResources()` include their extension. `YAMLManager` provides `message.yml`.
 
 ## Open
-- `FileAccessException` ≠ spec's `FileCorruptException` in name only; parse-corruption handling is already correctly separate (no exception thrown, inline backup+restore). Nothing yet calls `PureFileManager.load()`/`reload()` or catches the exception to disable the plugin — that wiring doesn't exist anywhere in the repo yet.
-- `MapManager` backs its map with a plain `ConcurrentHashMap`; spec prefers a volatile-reference swap over copy-on-write for `reload()`/`loadAll()`.
-- Consider support for YAML sequences and nested mappings, plus JSON arrays and objects, in typed extraction.
+- Disabling the plugin on a real `FileAccessException` (permission, disk-full, file-lock) is unimplemented — nothing calls `load()`/`reload()` or catches the exception anywhere yet.
+- `extract()` only resolves scalar/primitive leaves; YAML sequences/nested mappings and JSON arrays/objects are unsupported in typed `get()`.
