@@ -72,8 +72,7 @@ public final class FileDispatcher {
 
   private List<Path> prepare(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final List<String> provided = plugin.provideResources();
-    final List<String> resources = provided == null ? List.of() : provided;
+    final List<String> resources = plugin.provideResources();
     final List<Path> files = new ArrayList<>();
     try {
       if (names != null) {
