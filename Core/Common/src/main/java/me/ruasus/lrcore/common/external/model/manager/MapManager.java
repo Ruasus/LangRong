@@ -20,10 +20,15 @@ public class MapManager<K, V> {
    * @param value the value to associate with the key
    * @return the previous value associated with the key, or null if there was no mapping
    */
-  public V put(K key, V value) {
+  public V put(final K key, final V value) {
     return objects.put(key, value);
   }
 
+  /**
+   * Associates all specified mappings with this map.
+   *
+   * @param values the mappings to add
+   */
   public void putAll(final Map<? extends K, ? extends V> values) {
     objects.putAll(values);
   }
@@ -34,10 +39,15 @@ public class MapManager<K, V> {
    * @param key the key whose mapping is to be removed
    * @return the value previously associated with the key, or null if there was no mapping
    */
-  public V remove(K key) {
+  public V remove(final K key) {
     return objects.remove(key);
   }
 
+  /**
+   * Removes all mappings whose keys match the specified predicate.
+   *
+   * @param filter the predicate used to identify keys to remove
+   */
   public void removeIf(final Predicate<? super K> filter) {
     objects.keySet().removeIf(filter);
   }
@@ -48,7 +58,7 @@ public class MapManager<K, V> {
    * @param key the key whose value is to be retrieved
    * @return the associated value, or null if no mapping exists
    */
-  public V get(K key) {
+  public V get(final K key) {
     return objects.get(key);
   }
 
@@ -58,7 +68,7 @@ public class MapManager<K, V> {
    * @param key the key to check
    * @return true if the key is present
    */
-  public boolean contains(K key) {
+  public boolean contains(final K key) {
     return objects.containsKey(key);
   }
 
