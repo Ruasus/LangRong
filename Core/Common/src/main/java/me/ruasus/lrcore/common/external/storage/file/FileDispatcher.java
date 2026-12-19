@@ -1,14 +1,11 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.json.JSONManager;
@@ -75,61 +72,25 @@ public final class FileDispatcher {
     final List<String> resources = plugin.provideResources();
     final List<Path> files = new ArrayList<>();
     try {
-      if (names != null) {
-        files.addAll(names.stream().map(directory::resolve).filter(Files::isRegularFile).toList());
-        final List<String> missing = names.stream().filter(name -> !Files.isRegularFile(directory.resolve(name)) && resources.stream().anyMatch(resource -> name.equals(resource) || name.startsWith(resource + "/"))).toList();
-        if (missing.isEmpty())
-          return files;
-        final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
-        try (FileSystem jar = Files.isDirectory(archivePath) ? null : FileSystems.newFileSystem(archivePath)) {
-          final Path root = jar == null ? archivePath : jar.getPath("/");
-          for (final String name : missing) {
-            final Path from = root.resolve(name);
-            final Path target = directory.resolve(name);
-            if (Files.isRegularFile(from)) {
-              Files.createDirectories(target.getParent());
-              Files.copy(from, target);
-              files.add(target);
-            }
-          }
-        }
-        return files;
-      }
       for (final String resource : resources) {
+        if (names != null && !names.contains(resource))
+          continue;
         final Path target = directory.resolve(resource);
-        if (Files.isDirectory(target)) {
-          try (Stream<Path> stream = Files.walk(target)) {
-            files.addAll(stream.filter(Files::isRegularFile).toList());
+        if (!Files.isRegularFile(target)) {
+          try (InputStream stream = plugin.getBootstrap().getResourceStream(resource)) {
+            if (stream == null)
+              continue;
+            Files.createDirectories(target.getParent());
+            Files.copy(stream, target);
           }
-        } else if (Files.isRegularFile(target)) {
+        }
+        if (Files.isRegularFile(target))
           files.add(target);
-        }
       }
-      if (resources.isEmpty())
-        return files;
-      final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
-      try (FileSystem jar = Files.isDirectory(archivePath) ? null : FileSystems.newFileSystem(archivePath)) {
-        final Path root = jar == null ? archivePath : jar.getPath("/");
-        for (final String resource : resources) {
-          final Path from = root.resolve(resource);
-          if (!Files.exists(from))
-            continue;
-          try (Stream<Path> stream = Files.walk(from)) {
-            for (final Path file : stream.filter(Files::isRegularFile).toList()) {
-              final String name = root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-              final Path target = directory.resolve(name);
-              if (!Files.exists(target)) {
-                Files.createDirectories(target.getParent());
-                Files.copy(file, target);
-              }
-              if (!files.contains(target))
-                files.add(target);
-            }
-          }
-        }
-      }
+      if (names != null)
+        files.addAll(names.stream().map(directory::resolve).filter(Files::isRegularFile).filter(file -> !files.contains(file)).toList());
       return files;
-    } catch (IOException | URISyntaxException e) {
+    } catch (IOException e) {
       throw new FileAccessException("Failed to copy default resources", e);
     }
   }
