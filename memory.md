@@ -9,7 +9,7 @@
 
 ## Core/Common/external/storage/file
 - `FileManager` declares only `getExtension()`. `provideDefaultResources()` is removed from the interface and from `YAMLManager`.
-- `PureFileManager<T>` extends `MapManager<String, T>` and implements `FileManager`. Constructor `(LRPlugin, List<Path> files)` loads the supplied files directly. `JSONManager` and `YAMLManager` have the same constructor and delegate to `super`.
+- `PureFileManager<T>` extends `MapManager<String, T>` and implements `FileManager`. Constructor `(LRPlugin, List<Path> files)` loads the supplied files directly. `JSONManager` and `YAMLManager` have the same constructor and delegate to `super`. `load(List<Path>)` caches the extension per call and looks up dynamic exclusions by the normalized data-directory-relative file path including its extension.
 - Public methods: `load(Path)` (walks the path, then loads the result), `load(List<Path>)` (final), `reload()`, `get(file, path, type, fallback)`; nested `public record SyncResult(added, extra)`, where `dirty()` checks `added` only.
 - Abstract methods: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`, `extract(T, path)`; private methods: `read(Path)`, `save(Path, T)`.
 - `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, `write`, and `extract`.
@@ -32,7 +32,7 @@
 - Corrupted files (including empty) are parse corruption: `read` returns `null` and `load` backs up the file as `broken`. If the key already has an in-memory value, that value is written back to disk and retained; otherwise the bundled template is used, or the file is skipped when no template exists. Parse corruption does not disable the plugin.
 - I/O failures (permission, disk-full, file-lock) must raise `FileAccessException` and disable the plugin; the loader wraps `IOException` once as `Failed to load files`.
 - `read` and `save` throw raw `IOException`. `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed. The existing timestamp-based `Backup` is reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
-- Dynamic-key exclusions: `Map<filename, Set<String>|List<String>>`, choosing Set or List by the lookup pattern needed.
+- Dynamic-key exclusions: `Map<String, Set<String>>`; each map key is the unique data-directory-relative file path including its extension (for example, `config.yml`), while each set contains dot-separated key paths. Dynamic path checks test the exact path and its ancestors with direct Set lookups rather than scanning the Set for every key.
 - No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
 
 ## Open
