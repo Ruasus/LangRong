@@ -42,11 +42,6 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
   }
 
   @Override
-  public String[] provideDefaultResources() {
-    return new String[]{"message.yml"};
-  }
-
-  @Override
   protected MappingNode parse(final Reader reader) throws IOException {
     final StringWriter content = new StringWriter();
     reader.transferTo(content);
