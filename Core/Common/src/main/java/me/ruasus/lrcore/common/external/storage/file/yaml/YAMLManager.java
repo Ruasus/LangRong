@@ -13,7 +13,7 @@ public final class YAMLManager extends PureFileManager {
    */
   @Override
   protected String getExtension() {
-    return "yml";
+    return ".yml";
   }
 
   /**

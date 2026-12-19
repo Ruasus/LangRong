@@ -13,6 +13,6 @@ public final class JSONManager extends PureFileManager {
    */
   @Override
   protected String getExtension() {
-    return "json";
+    return ".json";
   }
 }
