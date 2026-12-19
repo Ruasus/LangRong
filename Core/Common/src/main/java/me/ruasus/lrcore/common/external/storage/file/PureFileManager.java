@@ -99,13 +99,13 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
     try {
       for (final Path file : files) {
-      if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
-        continue;
-      final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-      final String name = relative.substring(0, relative.length() - getExtension().length());
-      final T template;
-      try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
-        template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+        if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
+          continue;
+        final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+        final String name = relative.substring(0, relative.length() - getExtension().length());
+        final T template;
+        try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
+          template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
       }
       T user = read(file);
       if (user == null) {
