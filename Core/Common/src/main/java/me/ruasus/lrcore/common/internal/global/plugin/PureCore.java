@@ -1,7 +1,5 @@
 package me.ruasus.lrcore.common.internal.global.plugin;
 
-import java.util.Arrays;
-
 import me.ruasus.lrcore.api.LRCore;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
@@ -10,6 +8,7 @@ import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.hook.HookManager;
 import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
+import me.ruasus.lrcore.common.external.utils.Strings;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
@@ -42,10 +41,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public String[] provideResources() {
-    final String[] resources = super.provideResources();
-    final String[] result = Arrays.copyOf(resources, resources.length + 1);
-    result[resources.length] = "config.yml";
-    return result;
+    return Strings.concat(super.provideResources(), "config.yml");
   }
 
   /**
