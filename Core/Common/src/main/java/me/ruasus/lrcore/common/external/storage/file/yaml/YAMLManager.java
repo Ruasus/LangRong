@@ -79,8 +79,13 @@ public final class YAMLManager extends PureFileManager {
   }
 
   private static Object convert(final Object value) throws IOException {
-    if (value == null || value instanceof String || value instanceof Boolean || value instanceof Number)
+    if (value == null || value instanceof String || value instanceof Boolean)
       return value;
+    if (value instanceof Number number) {
+      if ((number instanceof Double || number instanceof Float) && !Double.isFinite(number.doubleValue()))
+        throw new IOException("YAML numbers must be finite.");
+      return number;
+    }
 
     if (value instanceof Map<?, ?> mapping)
       return toMap(mapping);
