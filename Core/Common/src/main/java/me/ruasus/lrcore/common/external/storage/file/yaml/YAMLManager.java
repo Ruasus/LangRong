@@ -23,19 +23,25 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
     super(plugin);
   }
 
-  /** {@inheritDoc} */
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getExtension() {
     return ".yml";
   }
 
-  /** {@inheritDoc} */
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String[] provideDefaultResources() {
     return new String[]{"message"};
   }
 
-  /** {@inheritDoc} */
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected MappingNode parse(final Reader reader) throws IOException {
     final StringWriter content = new StringWriter();
