@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.external.plugin;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,7 +36,7 @@ public interface LRPlugin {
    *
    * @return resource names, or {@code null} if none are provided
    */
-  String[] provideResources();
+  List<String> provideResources();
 
   /**
    * Provides paths whose missing keys must not be copied from bundled defaults.
