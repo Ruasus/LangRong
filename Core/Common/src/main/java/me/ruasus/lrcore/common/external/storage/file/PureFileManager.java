@@ -99,35 +99,35 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
     try {
       for (final Path file : files) {
-            if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
-              continue;
-            final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-            final String name = relative.substring(0, relative.length() - getExtension().length());
-            final T template;
-            try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
-              template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
-            }
-            T user = read(file);
-            if (user == null) {
-              Backup.migrate(file, "broken");
-              final T previous = get(name);
-              if (previous == null && template == null) {
-                logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
-                continue;
-              }
-              user = previous != null ? previous : template;
-              save(file, user);
-              logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
-            } else if (template != null) {
-              final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
-              for (final String key : result.added())
-                logger.info("Added missing key \"" + key + "\" in " + relative);
-              for (final String key : result.extra())
-                logger.warn("Unknown key \"" + key + "\" in " + relative);
-              if (result.dirty())
-                save(file, user);
-            }
-            put(name, user);
+      if (!Files.isRegularFile(file) || !file.toString().endsWith(getExtension()))
+        continue;
+      final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+      final String name = relative.substring(0, relative.length() - getExtension().length());
+      final T template;
+      try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
+        template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+      }
+      T user = read(file);
+      if (user == null) {
+        Backup.migrate(file, "broken");
+        final T previous = get(name);
+        if (previous == null && template == null) {
+          logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
+          continue;
+        }
+        user = previous != null ? previous : template;
+        save(file, user);
+        logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
+      } else if (template != null) {
+        final SyncResult result = sync(template, user, dynamicKeys == null ? null : dynamicKeys.get(name));
+        for (final String key : result.added())
+          logger.info("Added missing key \"" + key + "\" in " + relative);
+        for (final String key : result.extra())
+          logger.warn("Unknown key \"" + key + "\" in " + relative);
+        if (result.dirty())
+          save(file, user);
+      }
+      put(name, user);
       }
     } catch (IOException e) {
       throw new FileAccessException("Failed to load files", e);
