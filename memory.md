@@ -3,9 +3,8 @@
 - `LRPlugin.provideResources()` returns `List<String>` of bundled resource names. `PureLRPlugin` returns `List.of("message.yml")`; `PureCore` appends `config.yml` with `Strings.concat(List<String>, String...)`. `FileDispatcher` consumes the list directly.
 
 ## Core/Common/external/model/manager
-- `MapManager<K, V>.replaceAll(Consumer<Map<K, V>>)` builds a new `ConcurrentHashMap` and swaps the volatile map reference after the builder completes.
-- `MapManager<K, V>.removeIf(Predicate<? super K>)` removes mappings whose keys match the predicate.
-- `SetManager<I>.replaceAll(Consumer<Set<I>>)` builds a new concurrent key set and swaps the volatile set reference after the builder completes.
+- `MapManager<K, V>` stores its objects in a `final` map backed by `ConcurrentHashMap`; `removeIf(Predicate<? super K>)` removes mappings whose keys match the predicate.
+- `SetManager<I>` stores its objects in a `final` concurrent key set. Neither manager has a `replaceAll` method.
 
 ## Core/Common/external/storage/file
 - `FileManager` declares only `getExtension()`. `provideDefaultResources()` is removed from the interface and from `YAMLManager`.
@@ -25,13 +24,13 @@
 - Loading: a file loads directly; a directory loads recursively. Map keys are data-directory-relative paths without extension (`a/b.yml` → `a/b`); empty directories are not stored; a file and a same-named directory don't collide (`a.yml` → `a`, `a/b.yml` → `a/b`).
 - Hot-swap per key: `load(List<Path>)` never replaces the whole map. Each loaded file is `put` under its own key. Keys are applied in file order; if a later file fails with an I/O error, earlier keys stay updated.
 - `PureFileManager.reload()` calls `load(directory)` only when the data directory exists, then removes entries whose corresponding data files no longer exist using `removeIf`. It does not copy resources. Existing in-memory entries remain available during loading so corrupted files can be restored from memory.
-- Bundled template names are data-directory-relative and include their extension. Files without bundled templates are read without sync. Valid files with templates are synced; added keys log at info, extra keys at warn, and dirty results are saved.
+- Bundled template names are data-dir-relative and include their extension. Files without bundled templates are read without sync. Valid files with templates are synced; added keys log at info, extra keys at warn, and dirty results are saved.
 - `sync()` keeps user key order, inserts missing keys after the preceding template key, warns on extra keys (never auto-deleted), and skips dynamic paths for both. It does not reorder existing keys or validate/repair other data. Lists are leaf values, never merged by index; an empty list is valid. YAML comments are preserved if the library supports it; JSON comment preservation is not required.
 - Type mismatch: log severe, use the template default for that key; do not disable the plugin, a later reload must pick up the fix.
 - Corrupted files (including empty) are parse corruption: `read` returns `null` and `load` backs up the file as `broken`. If the key already has an in-memory value, that value is written back to disk and retained; otherwise the bundled template is used, or the file is skipped when no template exists. Parse corruption does not disable the plugin.
 - I/O failures (permission, disk-full, file-lock) must raise `FileAccessException` and disable the plugin; the loader wraps `IOException` once as `Failed to load files`.
 - `read` and `save` throw raw `IOException`. `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed. The existing timestamp-based `Backup` is reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
-- Dynamic-key exclusions: `Map<String, Set<String>>`; each map key is the unique data-directory-relative file path including its extension (for example, `config.yml`), while each set contains dot-separated key paths. Dynamic path checks test the exact path and its ancestors with direct Set lookups rather than scanning the Set for every key.
+- Dynamic-key exclusions: `Map<String, Set<String>>`; each map key is the unique data-dir-relative file path including its extension (for example, `config.yml`), while each set contains dot-separated key paths. Dynamic path checks test the exact path and its ancestors with direct Set lookups rather than scanning the Set for every key.
 - No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
 
 ## Open
