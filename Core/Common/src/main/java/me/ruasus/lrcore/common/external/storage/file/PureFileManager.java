@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import me.ruasus.langrong.common.external.model.manager.MapManager;
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.langrong.common.external.plugin.LRPlugin;
 import me.ruasus.langrong.common.external.plugin.logging.PluginLogger;
 
