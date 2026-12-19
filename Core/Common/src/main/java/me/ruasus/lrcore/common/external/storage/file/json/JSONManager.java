@@ -89,8 +89,6 @@ public final class JSONManager extends PureFileManager<JsonObject> {
 
   private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
     final Predicate<String> dynamicPath = path -> {
-      if (dynamic == null)
-        return false;
       if (dynamic.contains(""))
         return true;
       int index = path.indexOf('.');
