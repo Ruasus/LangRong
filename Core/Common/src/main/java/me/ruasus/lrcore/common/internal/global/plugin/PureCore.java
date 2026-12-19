@@ -1,5 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.plugin;
 
+import java.util.Arrays;
+
 import me.ruasus.lrcore.api.LRCore;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
@@ -33,6 +35,17 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   @Override
   public final String getPluginName() {
     return "LRCore";
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public String[] provideResources() {
+    final String[] resources = super.provideResources();
+    final String[] result = Arrays.copyOf(resources, resources.length + 1);
+    result[resources.length] = "config.yml";
+    return result;
   }
 
   /**
