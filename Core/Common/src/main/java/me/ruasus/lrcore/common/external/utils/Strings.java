@@ -1,6 +1,5 @@
 package me.ruasus.lrcore.common.external.utils;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,9 +29,8 @@ public final class Strings {
    * @return the combined list
    */
   public static List<String> concat(final List<String> values, final String... additions) {
-    final List<String> result = new ArrayList<>(values);
-    result.addAll(List.of(additions));
-    return result;
+    values.addAll(List.of(additions));
+    return values;
   }
 
   /**

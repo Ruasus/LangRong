@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.external.plugin;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
@@ -40,9 +41,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   /**
    * {@inheritDoc}
    */
-  @Override
   public List<String> provideResources() {
-    return List.of("message.yml");
+    return new ArrayList<>(List.of("message.yml"));
   }
 
   /**
