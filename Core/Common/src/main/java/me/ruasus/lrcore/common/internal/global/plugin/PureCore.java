@@ -40,7 +40,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public String[] provideResources() {
-    return new String[]{"config"};
+    return new String[]{"config.yml"};
   }
 
   /**
