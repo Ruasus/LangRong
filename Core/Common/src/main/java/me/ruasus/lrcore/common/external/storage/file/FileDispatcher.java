@@ -21,8 +21,8 @@ import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
  */
 public final class FileDispatcher {
   private final LRPlugin plugin;
-  private final JSONManager jsonManager;
-  private final YAMLManager yamlManager;
+  private volatile JSONManager jsonManager;
+  private volatile YAMLManager yamlManager;
 
   /**
    * Copies missing bundled resources and creates managers for the available file formats.
@@ -33,12 +33,14 @@ public final class FileDispatcher {
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
     final List<Path> files = prepare(Set.of());
-    jsonManager = new JSONManager(plugin, files);
-    yamlManager = new YAMLManager(plugin, files);
+    final JSONManager json = new JSONManager(plugin, files);
+    final YAMLManager yaml = new YAMLManager(plugin, files);
+    jsonManager = json.isEmpty() ? null : json;
+    yamlManager = yaml.isEmpty() ? null : yaml;
   }
 
   /**
-   * Reloads all files or the specified files without replacing the managers.
+   * Reloads all files or the specified files, creating managers when files become available.
    *
    * @param names the data-directory-relative file names with extensions, or none to reload all files
    * @throws FileAccessException if resources cannot be copied or files cannot be loaded
@@ -47,10 +49,14 @@ public final class FileDispatcher {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final Set<String> selected = new HashSet<>(Arrays.asList(names));
     final List<Path> files = prepare(selected);
-    for (final PureFileManager<?> manager : List.of(jsonManager, yamlManager)) {
+    final JSONManager json = jsonManager == null ? new JSONManager(plugin, List.of()) : jsonManager;
+    final YAMLManager yaml = yamlManager == null ? new YAMLManager(plugin, List.of()) : yamlManager;
+    for (final PureFileManager<?> manager : List.of(json, yaml)) {
       manager.load(files);
       manager.removeIf(key -> (selected.isEmpty() || selected.contains(key + manager.getExtension())) && !Files.exists(directory.resolve(key + manager.getExtension())));
     }
+    jsonManager = json.isEmpty() ? null : json;
+    yamlManager = yaml.isEmpty() ? null : yaml;
   }
 
   /**
@@ -59,7 +65,7 @@ public final class FileDispatcher {
    * @return the JSON manager, or {@code null} if no JSON files are available
    */
   public JSONManager getJSONManager() {
-    return jsonManager.isEmpty() ? null : jsonManager;
+    return jsonManager;
   }
 
   /**
@@ -68,7 +74,7 @@ public final class FileDispatcher {
    * @return the YAML manager, or {@code null} if no YAML files are available
    */
   public YAMLManager getYAMLManager() {
-    return yamlManager.isEmpty() ? null : yamlManager;
+    return yamlManager;
   }
 
   private List<Path> prepare(final Set<String> selected) throws FileAccessException {
