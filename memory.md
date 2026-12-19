@@ -1,3 +1,7 @@
+## Core/Common/external/plugin
+- `PureLRPlugin<B>` owns `JSONManager` and `YAMLManager`; `load()` initializes both, reloads JSON then YAML, wraps `FileAccessException` in `UncheckedIOException`, then runs pre/post-load hooks.
+- Final getters expose both managers. Lifecycle enable/disable hooks remain unchanged.
+
 ## Core/Common/external/model/manager
 - `MapManager<K, V>.replaceAll(Consumer<Map<K, V>>)` builds a new `ConcurrentHashMap` and swaps the volatile map reference after the builder completes.
 - `SetManager<I>.replaceAll(Consumer<Set<I>>)` builds a new concurrent key set and swaps the volatile set reference after the builder completes.
