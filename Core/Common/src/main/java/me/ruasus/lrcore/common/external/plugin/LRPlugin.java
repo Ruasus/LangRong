@@ -32,9 +32,8 @@ public interface LRPlugin {
   LRPluginBootstrap getBootstrap();
 
   /**
-   * Provides bundled resource files or directories to copy into the plugin data directory.
-   * Each name must identify an existing resource, and the provided paths must not overlap:
-   * no path may be a parent directory of another provided path.
+   * Provides bundled resource files to copy into the plugin data directory.
+   * Each name must identify an existing resource file.
    *
    * @return non-overlapping resource names, or an empty list if none are provided
    */
