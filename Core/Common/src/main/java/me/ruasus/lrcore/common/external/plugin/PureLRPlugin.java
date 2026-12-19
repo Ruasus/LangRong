@@ -39,6 +39,14 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
+  public String[] provideResources() {
+    return new String[]{"message.yml"};
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public final void load() {
     onPreLoad();
     onPostLoad();
