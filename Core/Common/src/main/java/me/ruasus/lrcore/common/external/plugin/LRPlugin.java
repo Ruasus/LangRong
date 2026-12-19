@@ -36,9 +36,11 @@ public interface LRPlugin {
    * Each name must identify an existing resource, and the provided paths must not overlap:
    * no path may be a parent directory of another provided path.
    *
-   * @return non-overlapping resource names, or {@code null} if none are provided
+   * @return non-overlapping resource names, or an empty list if none are provided
    */
-  List<String> provideResources();
+  default List<String> provideResources() {
+    return List.of();
+  }
 
   /**
    * Provides paths whose missing keys must not be copied from bundled defaults.
