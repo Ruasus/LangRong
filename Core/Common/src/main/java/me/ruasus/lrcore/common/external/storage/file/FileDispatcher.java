@@ -79,22 +79,22 @@ public final class FileDispatcher {
     final List<String> provided = plugin.provideResources();
     final List<String> resources = provided == null ? List.of() : provided;
     try {
-      final Path source = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
-      try (FileSystem jar = Files.isDirectory(source) ? null : FileSystems.newFileSystem(source)) {
-        final Path root = jar == null ? source : jar.getPath("/");
+      final Path archivePath = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+      try (FileSystem jar = Files.isDirectory(archivePath) ? null : FileSystems.newFileSystem(archivePath)) {
+        final Path root = jar == null ? archivePath : jar.getPath("/");
         final List<Path> sources = new ArrayList<>();
         for (final String resource : resources) {
           final Path from = root.resolve(resource);
           if (!Files.exists(from))
             continue;
           boolean covered = false;
-          for (final Path source : sources)
-            if (from.startsWith(source)) {
+          for (final Path existingSource : sources)
+            if (from.startsWith(existingSource)) {
               covered = true;
               break;
             }
           if (!covered) {
-            sources.removeIf(source -> source.startsWith(from));
+            sources.removeIf(existingSource -> existingSource.startsWith(from));
             sources.add(from);
           }
         }
