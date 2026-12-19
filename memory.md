@@ -17,8 +17,8 @@
 - `get` returns fallback for absent files/keys or type mismatches; type mismatches log severe.
 - `FileAccessException extends IOException` represents file I/O failures.
 - `FileDispatcher(LRPlugin)` holds the JSON and YAML managers in non-final volatile fields. A field is `null` whenever its manager holds no entries. A manager is created when its format goes from zero files to one or more, and the field is set back to `null` when its last entry disappears. Callers must read the getter each time; a reference held across a reload can be stale.
-- `FileDispatcher.reload(String... names)` is synchronized. No names reloads all files; names are data-directory-relative file paths with extensions (for example, `config.yml`), not directories. It copies missing bundled resources (only the named files for selective reload), loads the selected files into both managers (an empty manager is created first for a `null` field), then removes entries whose corresponding files no longer exist (all entries for full reload; only selected entries for selective reload), then nulls any manager left empty.
-- `FileDispatcher.prepare(Set<String>)` copies only missing bundled resources into the data directory. Full preparation walks the data directory recursively; selective preparation resolves only the named files that exist. The same file list is passed to both managers.
+- `FileDispatcher.reload(List<String> names)` is synchronized. `null` reloads all files; an empty list reloads nothing. Names are unique data-directory-relative file paths with extensions (for example, `config.yml`), not directories, so a `List` is used without conversion to a `Set`. It copies missing bundled resources (only the named files for selective reload), loads the selected files into both managers (an empty manager is created first for a `null` field), then removes entries whose corresponding files no longer exist (all entries for full reload; only selected entries for selective reload), then nulls any manager left empty.
+- `FileDispatcher.prepare(List<String>)` copies only missing bundled resources into the data directory. `null` walks the data directory recursively; otherwise it resolves every named file without checking existence, because `PureFileManager.load(List<Path>)` skips anything that is not a regular file. The same file list is passed to both managers.
 - The jar is read through `plugin.getClass().getProtectionDomain().getCodeSource()` because `LRPluginBootstrap` has no directory-listing API; this is correct only when the plugin class and its resources share one jar.
 
 ## Decisions
@@ -33,7 +33,7 @@
 - I/O failures (permission, disk-full, file-lock) must raise `FileAccessException` and disable the plugin; the loader wraps `IOException` once as `Failed to load files`.
 - `read` and `save` throw raw `IOException`. `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed. The existing timestamp-based `Backup` is reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
 - Dynamic-key exclusions: `Map<filename, Set<String>|List<String>>`, choosing Set or List by the lookup pattern needed.
-- No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save dirs, null values, or bundled-template defects — user's responsibility.
+- No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
 
 ## Open
 - Nothing uses `FileDispatcher` yet; no plugin class owns it and no reload command exists.
