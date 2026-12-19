@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.external.storage.file.json;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,11 +20,19 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
 public final class JSONManager extends PureFileManager<JsonObject> {
-  public JSONManager(LRPlugin plugin) {
-    super(plugin);
+  /**
+   * Creates a manager and loads the discovered files.
+   *
+   * @param plugin the plugin whose files are managed
+   * @param files the files discovered in the plugin data directory
+   * @throws FileAccessException if an I/O error occurs while loading files
+   */
+  public JSONManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+    super(plugin, files);
   }
 
   @Override
