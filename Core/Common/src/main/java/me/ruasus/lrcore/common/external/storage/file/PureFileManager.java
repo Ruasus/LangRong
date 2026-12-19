@@ -10,6 +10,14 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     this.plugin = plugin;
   }
 
+  /**
+   * Provides the bundled resource names to load by default.
+   *
+   * @return resource names, or {@code null} if none are provided
+   */
+  protected String[] provideDefaultResources() {
+    return null;
+  }
 }
 
 // Update design decisions:
