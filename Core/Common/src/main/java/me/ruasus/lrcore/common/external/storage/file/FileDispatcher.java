@@ -6,6 +6,7 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -81,10 +82,23 @@ public final class FileDispatcher {
       final Path source = Path.of(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
       try (FileSystem jar = Files.isDirectory(source) ? null : FileSystems.newFileSystem(source)) {
         final Path root = jar == null ? source : jar.getPath("/");
+        final List<Path> sources = new ArrayList<>();
         for (final String resource : resources) {
           final Path from = root.resolve(resource);
           if (!Files.exists(from))
             continue;
+          boolean covered = false;
+          for (final Path source : sources)
+            if (from.startsWith(source)) {
+              covered = true;
+              break;
+            }
+          if (!covered) {
+            sources.removeIf(source -> source.startsWith(from));
+            sources.add(from);
+          }
+        }
+        for (final Path from : sources) {
           try (Stream<Path> stream = Files.walk(from)) {
             for (final Path file : stream.filter(Files::isRegularFile).toList()) {
               final String name = root.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
