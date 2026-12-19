@@ -1,5 +1,14 @@
 package me.ruasus.lrcore.common.external.storage.file;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.stream.Stream;
+
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.json.JSONManager;
 import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
@@ -11,13 +20,10 @@ public final class FileDispatcher {
   private volatile JSONManager jsonManager;
   private volatile YAMLManager yamlManager;
 
-  /**
-   * Creates managers for the file formats used by the plugin.
-   *
-   * @param plugin the plugin whose resources and data directory are managed
-   * @throws FileAccessException if the data directory cannot be scanned
-   */
-  public FileDispatcher(final LRPlugin plugin) throws FileAccessException {}
+  public FileDispatcher(final LRPlugin plugin, String... resources) throws FileAccessException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+    resources = Stream.concat(Arrays.stream(resources), Stream.of("message.yml")).distinct().toArray(String[]::new);
+  }
 
   /**
    * Gets the JSON file manager.

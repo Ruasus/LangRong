@@ -31,15 +31,6 @@ public interface LRPlugin {
   LRPluginBootstrap getBootstrap();
 
   /**
-   * Provides bundled resource names to load for this plugin.
-   *
-   * @return resource names, or {@code null} if none are provided
-   */
-  default String[] provideResources() {
-    return null;
-  }
-
-  /**
    * Provides paths whose missing keys must not be copied from bundled defaults.
    * File names are relative to the plugin data directory and omit their extensions.
    * Key paths use {@code .} as the separator.

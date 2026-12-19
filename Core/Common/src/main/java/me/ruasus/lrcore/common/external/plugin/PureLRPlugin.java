@@ -1,11 +1,6 @@
 package me.ruasus.lrcore.common.external.plugin;
 
-import java.io.UncheckedIOException;
-
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
-import me.ruasus.lrcore.common.external.storage.file.json.JSONManager;
-import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
 
 /**
  * Provides the shared plugin implementation and lifecycle hooks for all platforms.
@@ -14,8 +9,6 @@ import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
  */
 public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin {
   private final B bootstrap;
-  private JSONManager jsonManager;
-  private YAMLManager yamlManager;
 
   /**
    * Creates a plugin bound to the supplied platform bootstrap.
@@ -47,14 +40,6 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    */
   @Override
   public final void load() {
-    jsonManager = new JSONManager(this);
-    yamlManager = new YAMLManager(this);
-    try {
-      jsonManager.reload();
-      yamlManager.reload();
-    } catch (FileAccessException e) {
-      throw new UncheckedIOException(e);
-    }
     onPreLoad();
     onPostLoad();
   }
@@ -106,12 +91,4 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * Called after the plugin's pre-disable hook.
    */
   public void onPostDisable() {}
-
-  public final JSONManager getJSONManager() {
-    return jsonManager;
-  }
-
-  public final YAMLManager getYAMLManager() {
-    return yamlManager;
-  }
 }
