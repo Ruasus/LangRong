@@ -15,6 +15,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -57,6 +58,24 @@ public final class JSONManager extends PureFileManager<JsonObject> {
     } catch (JsonIOException e) {
       throw e.getCause() instanceof IOException io ? io : new IOException(e);
     }
+  }
+
+  @Override
+  protected Object extract(final JsonObject root, final String path) {
+    JsonElement element = root;
+    for (final String part : path.split("\\.")) {
+      if (!(element instanceof JsonObject object) || !object.has(part))
+        return null;
+      element = object.get(part);
+    }
+    if (element == null || element.isJsonNull() || !element.isJsonPrimitive())
+      return null;
+    final JsonPrimitive primitive = element.getAsJsonPrimitive();
+    if (primitive.isBoolean())
+      return primitive.getAsBoolean();
+    if (primitive.isNumber())
+      return primitive.getAsNumber();
+    return primitive.getAsString();
   }
 
   private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
