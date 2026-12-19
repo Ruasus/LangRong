@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -72,6 +74,38 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
     } catch (IOException | UncheckedIOException e) {
       throw new FileAccessException("Failed to load " + path, e);
     }
+  }
+
+  /**
+   * Reloads all configured resources and removes entries whose files no longer exist.
+   *
+   * @throws FileAccessException if an I/O error occurs while copying or loading resources
+   */
+  public void reload() throws FileAccessException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+    final Set<String> resources = new LinkedHashSet<>();
+    if (plugin.provideResources() != null)
+      resources.addAll(Arrays.asList(plugin.provideResources()));
+    if (provideDefaultResources() != null)
+      resources.addAll(Arrays.asList(provideDefaultResources()));
+    try {
+      for (final String resource : resources) {
+        final Path file = directory.resolve(resource);
+        if (!resource.endsWith(getExtension()) || Files.exists(file))
+          continue;
+        try (InputStream stream = plugin.getBootstrap().getResourceStream(resource)) {
+          if (stream == null)
+            continue;
+          Files.createDirectories(file.getParent());
+          Files.copy(stream, file);
+        }
+      }
+    } catch (IOException e) {
+      throw new FileAccessException("Failed to copy default resources", e);
+    }
+    if (Files.isDirectory(directory))
+      load(directory);
+    removeIf(name -> !Files.exists(directory.resolve(name + getExtension())));
   }
 
   protected abstract T parse(Reader reader) throws IOException;
