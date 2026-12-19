@@ -88,7 +88,19 @@ public final class JSONManager extends PureFileManager<JsonObject> {
   }
 
   private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
-    final Predicate<String> dynamicPath = path -> dynamic != null && dynamic.stream().anyMatch(item -> item.isEmpty() || path.equals(item) || path.startsWith(item + "."));
+    final Predicate<String> dynamicPath = path -> {
+      if (dynamic == null)
+        return false;
+      if (dynamic.contains(""))
+        return true;
+      int index = path.indexOf('.');
+      while (index >= 0) {
+        if (dynamic.contains(path.substring(0, index)))
+          return true;
+        index = path.indexOf('.', index + 1);
+      }
+      return dynamic.contains(path);
+    };
     final List<String> keys = new ArrayList<>(user.keySet());
     final Map<String, JsonElement> inserted = new HashMap<>();
     int anchor = -1;
