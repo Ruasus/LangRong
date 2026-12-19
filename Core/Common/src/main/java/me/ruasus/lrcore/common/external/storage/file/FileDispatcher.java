@@ -28,7 +28,7 @@ public final class FileDispatcher {
    * @param resources resource files or directories bundled with the plugin
    * @throws FileAccessException if resources cannot be copied or files cannot be loaded
    */
-  public FileDispatcher(final LRPlugin plugin, String... resources) throws FileAccessException {
+  public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     List<Path> files = List.of();
     resources = Stream.concat(Arrays.stream(resources), Stream.of("message.yml")).distinct().toArray(String[]::new);
