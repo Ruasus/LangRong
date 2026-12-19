@@ -13,7 +13,6 @@ public final class Backup {
   }
 
   public static Path migrate(final Path file, final String type) throws IOException {
-    final Path to = file.resolveSibling(file.getFileName() + "." + type + "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS")));
-    return Files.move(file, to, StandardCopyOption.REPLACE_EXISTING);
+    return Files.move(file, file.resolveSibling(file.getFileName() + "." + type + "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS"))), StandardCopyOption.REPLACE_EXISTING);
   }
 }
