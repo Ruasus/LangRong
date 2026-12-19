@@ -2,9 +2,12 @@
 
 ## Core/Common/external/storage/file
 - `PureFileManager<T>` extends `MapManager<String, T>` and implements `FileManager`.
-- Public methods: `load(Path)`, `reload()`; nested `public record SyncResult(added, extra)`, where `dirty()` checks `added` only.
-- Abstract methods: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`; private methods: `read(Path)`, `save(Path, T)`.
-- `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, and `write`.
+- Public methods: `load(Path)`, `reload()`, `get(file, path, type, fallback)`; nested `public record SyncResult(added, extra)`, where `dirty()` checks `added` only.
+- Abstract methods: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`, `extract(T, path)`; private methods: `read(Path)`, `save(Path, T)`.
+- `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, `write`, and `extract`.
+- `get` returns fallback for absent files/keys or type mismatches; type mismatches log severe.
+- `YAMLManager.extract` resolves scalar leaves only; sequences and nested mappings return `null`.
+- `JSONManager.extract` resolves primitive leaves only; arrays, objects, and JSON null return `null`.
 - `FileAccessException extends IOException` represents file I/O failures.
 
 ## Decisions
@@ -21,4 +24,4 @@
 - Resource names in `provideResources()` and `provideDefaultResources()` include their extension. `YAMLManager` provides `message.yml`.
 
 ## Open
-- Type mismatch handling is not in `sync` or `load`; decide at key access or `reload`.
+- Consider support for YAML sequences and nested mappings, plus JSON arrays and objects, in typed extraction.
