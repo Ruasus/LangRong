@@ -80,7 +80,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   public void save(final String... names) throws IOException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     for (final String name : names) {
-      final Path file = directory.resolve(name + getExtension());
+      final Path file = directory.resolve(name + "." + getExtension());
       final Path parent = file.getParent();
       Files.createDirectories(parent);
       final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");

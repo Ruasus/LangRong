@@ -8,6 +8,9 @@ import java.util.Map;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
 public final class JSONManager extends PureFileManager {
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected String getExtension() {
     return "json";

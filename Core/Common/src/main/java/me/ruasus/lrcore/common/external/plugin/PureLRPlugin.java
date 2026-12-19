@@ -1,8 +1,5 @@
 package me.ruasus.lrcore.common.external.plugin;
 
-import java.util.Map;
-import java.util.Set;
-
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 
 /**
@@ -39,29 +36,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   /**
-   * Provides bundled resource names to load for this plugin.
-   *
-   * @return resource names, or {@code null} if none are provided
-   */
-  @Override
-  public String[] provideResources() {
-    return null;
-  }
-
-  /**
-   * Provides paths whose missing keys must not be copied from bundled defaults.
-   * File names are relative to the plugin data directory and omit their extensions.
-   * Key paths use {@code .} as the separator.
-   *
-   * @return dynamic key paths grouped by file name, or {@code null} if none are provided
-   */
-  @Override
-  public Map<String, Set<String>> provideDynamicKeys() {
-    return null;
-  }
-
-  /**
-   * Runs the plugin load lifecycle hooks in order.
+   * {@inheritDoc}
    */
   @Override
   public final void load() {
@@ -80,7 +55,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPostLoad() {}
 
   /**
-   * Runs the plugin enable lifecycle hooks in order.
+   * {@inheritDoc}
    */
   @Override
   public final void enable() {
@@ -99,7 +74,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPostEnable() {}
 
   /**
-   * Runs the plugin disable lifecycle hooks in order.
+   * {@inheritDoc}
    */
   @Override
   public final void disable() {

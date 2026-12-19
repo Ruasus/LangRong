@@ -27,11 +27,25 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     hookManager.register(new LuckPermsHook(this));
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public final String getPluginName() {
     return "LRCore";
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public String[] provideResources() {
+    return new String[]{"config"};
+  }
+
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPreEnable() {
     eventBus = provideEventBus();
@@ -39,11 +53,17 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     ApiRegistrationUtil.register(apiProvider);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPostEnable() {
     hookManager.enable();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPreDisable() {
     hookManager.disable();
