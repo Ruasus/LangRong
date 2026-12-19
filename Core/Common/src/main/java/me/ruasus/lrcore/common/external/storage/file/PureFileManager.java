@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.external.storage.file;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -10,13 +11,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
+import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 
 public abstract class PureFileManager extends MapManager<String, Map<String, Object>> {
 
-  private final Path directory;
+  private final PureLRPlugin<?> plugin;
 
-  protected PureFileManager(final Path directory) {
-    this.directory = directory;
+  protected PureFileManager(final PureLRPlugin<?> plugin) {
+    this.plugin = plugin;
   }
 
   /**
@@ -45,12 +47,13 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   protected abstract void write(Path file, Map<String, Object> root) throws IOException;
 
   /**
-   * Loads or reloads the specified files from disk into the manager.
+   * Loads or reloads the specified files from the plugin data directory.
    *
    * @param names file names without extensions
    * @throws IOException if a file cannot be read or parsed
    */
   public void reload(final String... names) throws IOException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
     final Map<String, Map<String, Object>> loaded = new LinkedHashMap<>();
 
     for (final String name : names) {
@@ -65,12 +68,14 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
   }
 
   /**
-   * Saves the cached contents of the specified files to disk.
+   * Saves the cached contents of the specified files to the plugin data directory.
    *
    * @param names file names without extensions
    * @throws IOException if a file cannot be written
    */
   public void save(final String... names) throws IOException {
+    final Path directory = plugin.getBootstrap().getDataDirectory();
+
     for (final String name : names) {
       final Map<String, Object> root = get(name);
       final Path file = directory.resolve(name + getExtension());
@@ -78,7 +83,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
 
       Files.createDirectories(parent);
 
-      final Path temporary = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
+      final Path temporary = Files.createTempFile(parent, "tmp-", ".tmp");
 
       try {
         write(temporary, root);
@@ -90,7 +95,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
               StandardCopyOption.REPLACE_EXISTING,
               StandardCopyOption.ATOMIC_MOVE
           );
-        } catch (IOException e) {
+        } catch (AtomicMoveNotSupportedException e) {
           Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
         }
       } finally {
