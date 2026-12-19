@@ -7,15 +7,17 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -104,8 +106,7 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
           user = null;
         }
         if (user == null) {
-          final Path broken = file.resolveSibling(file.getFileName() + ".broken-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS")));
-          Files.move(file, broken, StandardCopyOption.REPLACE_EXISTING);
+          final Path broken = Backup.migrate(file, "broken");
           plugin.getBootstrap().getPluginLogger().severe("Corrupted " + fileName + " backed up and reset: " + broken);
         }
       }
@@ -152,6 +153,16 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
     }
   }
 
+  public void loadAll(final String directory) throws IOException {
+    final String prefix = directory.isEmpty() ? "" : directory + "/";
+    final Path base = plugin.getBootstrap().getDataDirectory().resolve(directory);
+    final Map<String, Map<String, Object>> loaded = new HashMap<>();
+    if (Files.exists(base))
+      loadDirectory(base, prefix, loaded);
+    getAll().keySet().removeIf(key -> key.startsWith(prefix) && !loaded.containsKey(key));
+    putAll(loaded);
+  }
+
   /**
    * Saves the cached contents of the specified files to the plugin data directory.
    *
@@ -165,6 +176,36 @@ public abstract class PureFileManager extends MapManager<String, Map<String, Obj
       if (root == null)
         throw new IllegalStateException("Not loaded: " + name);
       write(directory.resolve(name + "." + getExtension()), root);
+    }
+  }
+
+  private void loadDirectory(final Path directory, final String prefix, final Map<String, Map<String, Object>> loaded) throws IOException {
+    final String suffix = "." + getExtension();
+    final List<Path> children;
+    try (Stream<Path> stream = Files.list(directory)) {
+      children = stream.toList();
+    }
+    for (final Path child : children) {
+      final String name = prefix + child.getFileName();
+      if (Files.isDirectory(child)) {
+        loadDirectory(child, name + "/", loaded);
+        continue;
+      }
+      if (!name.endsWith(suffix))
+        continue;
+      final String content = new String(Files.readAllBytes(child), StandardCharsets.UTF_8);
+      Map<String, Object> node;
+      try {
+        node = parse(new StringReader(content));
+      } catch (IOException e) {
+        node = null;
+      }
+      if (node == null) {
+        final Path broken = Backup.migrate(child, "broken");
+        plugin.getBootstrap().getPluginLogger().severe("Corrupted " + name + " backed up and skipped: " + broken);
+        continue;
+      }
+      loaded.put(name.substring(0, name.length() - suffix.length()), node);
     }
   }
 }
