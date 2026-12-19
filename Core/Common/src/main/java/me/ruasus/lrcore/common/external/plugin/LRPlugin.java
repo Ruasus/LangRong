@@ -40,7 +40,7 @@ public interface LRPlugin {
 
   /**
    * Provides paths whose missing keys must not be copied from bundled defaults.
-   * File names are relative to the plugin data directory.
+   * File names are relative to the plugin data directory and include their extensions.
    * Key paths use {@code .} as the separator.
    *
    * @return dynamic key paths grouped by file name, or {@code null} if none are provided
