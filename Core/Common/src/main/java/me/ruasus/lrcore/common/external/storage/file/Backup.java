@@ -12,20 +12,12 @@ public final class Backup {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static Path export(final Path directory, final String name, final String extension) throws IOException {
-    return create(directory, name, extension, "export");
-  }
-
-  public static Path backup(final Path directory, final String name, final String extension) throws IOException {
-    return create(directory, name, extension, "broken");
+  public static Path migrate(final Path directory, final String file, final String type) throws IOException {
+    return Files.createFile(directory.resolve(file + "-" + type + "-" + timestamp()));
   }
 
   public static Path migrate(final Path file, final String type) throws IOException {
     return Files.move(file, file.resolveSibling(file.getFileName() + "-" + type + "-" + timestamp()), StandardCopyOption.REPLACE_EXISTING);
-  }
-
-  private static Path create(final Path directory, final String name, final String extension, final String state) throws IOException {
-    return Files.createFile(directory.resolve(name + extension + "-" + state + "-" + timestamp()));
   }
 
   private static String timestamp() {
