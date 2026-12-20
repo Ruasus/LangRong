@@ -4,7 +4,7 @@ import java.sql.SQLException;
 
 import org.postgresql.Driver;
 
-public final class PostgreSQL extends PureSQL {
+public final class PostgreSQL extends Dialect {
   @Override
   public java.sql.Driver provideDriver() throws SQLException {
     return new Driver();

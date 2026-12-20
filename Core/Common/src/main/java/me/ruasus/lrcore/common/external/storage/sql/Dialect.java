@@ -4,8 +4,8 @@ import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public abstract class PureSQL {
-  public PureSQL() {
+public abstract class Dialect {
+  public Dialect() {
     try {
       DriverManager.registerDriver(provideDriver());
     } catch (SQLException e) {

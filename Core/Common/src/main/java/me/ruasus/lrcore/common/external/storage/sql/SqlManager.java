@@ -10,11 +10,11 @@ import java.util.UUID;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
-public final class SqlManager {
-  private final PureSQL dialect;
+public final class SQLManager {
+  private final Dialect dialect;
   private final HikariDataSource source;
 
-  public SqlManager(final PureSQL dialect, final Config config) {
+  public SQLManager(final Dialect dialect, final Config config) {
     this.dialect = dialect;
     final String url = dialect.url(config.host(), config.port(), config.params());
     final int split = url.indexOf('?');
@@ -32,7 +32,7 @@ public final class SqlManager {
     this.source = new HikariDataSource(hc);
   }
 
-  public PureSQL dialect() {
+  public Dialect dialect() {
     return dialect;
   }
 

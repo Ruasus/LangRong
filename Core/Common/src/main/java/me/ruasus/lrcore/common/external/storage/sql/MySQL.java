@@ -4,7 +4,7 @@ import java.sql.SQLException;
 
 import com.mysql.cj.jdbc.Driver;
 
-public class MySQL extends PureSQL {
+public class MySQL extends Dialect {
   @Override
   public java.sql.Driver provideDriver() throws SQLException {
     return new Driver();
