@@ -7,8 +7,10 @@ dependencies {
   compileOnly(libs.log4j.api)
   compileOnly(libs.slf4j.api)
   implementation(libs.hikari)
+  implementation(libs.h2)
   implementation(libs.mariadb)
   implementation(libs.mysql)
   implementation(libs.postgresql)
+  implementation(libs.sqlite)
   implementation(libs.snakeyaml)
 }

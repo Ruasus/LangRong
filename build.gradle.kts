@@ -20,7 +20,9 @@ val relocateMap = mapOf(
   "snakeyaml" to "org.yaml.snakeyaml",
   "mariadb" to "org.mariadb.jdbc",
   "mysql" to "com.mysql.cj",
-  "postgresql" to "org.postgresql"
+  "postgresql" to "org.postgresql",
+  "h2" to "org.h2",
+  "sqlite" to "org.sqlite"
 )
 
 val mavenRepos = mapOf(

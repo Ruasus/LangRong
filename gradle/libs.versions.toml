@@ -1,5 +1,5 @@
 # Ignore finding about "+"
-
+ 
 [versions]
 # Platforms & Proxies
 bukkit = "+"
@@ -18,10 +18,12 @@ skinsrestorer = "+"
 # Database & Caching
 caffeine = "+"
 hikari = "+"
+h2 = "+"
 mariadb = "+"
 mysql = "+"
 postgresql = "+"
 redis = "+"
+sqlite = "+"
 
 # Serialization & Config
 gson = "+"
@@ -54,10 +56,12 @@ skinsrestorer-api = { module = "net.skinsrestorer:skinsrestorer-api", version.re
 # Database & Caching
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
 hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+h2 = { module = "com.h2database:h2", version.ref = "h2" }
 mariadb = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadb" }
 mysql = { module = "com.mysql:mysql-connector-j", version.ref = "mysql" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 redis = { module = "redis.clients:jedis", version.ref = "redis" }
+sqlite = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 
 # Serialization & Config
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
