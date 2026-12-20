@@ -16,6 +16,16 @@ public class MySQL extends Dialect {
   }
 
   @Override
+  public String createDatabase(String name) {
+    return "CREATE DATABASE IF NOT EXISTS " + quote(name) + " CHARACTER SET utf8mb4 COLLATE utf8mb4_bin";
+  }
+
+  @Override
+  public String dropPrimaryKey(String table) {
+    return "DROP PRIMARY KEY";
+  }
+
+  @Override
   public final String quote(String identifier) {
     return "`" + identifier.replace("`", "``") + "`";
   }
@@ -23,5 +33,10 @@ public class MySQL extends Dialect {
   @Override
   public String scheme() {
     return "mysql";
+  }
+
+  @Override
+  public String tableOptions() {
+    return "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin";
   }
 }
