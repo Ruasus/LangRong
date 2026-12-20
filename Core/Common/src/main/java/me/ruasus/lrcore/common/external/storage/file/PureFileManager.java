@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
-public abstract class PureFileManager<T> extends MapManager<String, T> implements FileManager {
+public abstract class PureFileManager<T> extends MapManager<String, PureFileManager.Snapshot<T>> implements FileManager {
   private final LRPlugin plugin;
 
   /**
@@ -57,12 +57,12 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
         T user = read(file);
         if (user == null) {
           Backup.migrate(file, "broken");
-          final T previous = get(name);
+          final Snapshot<T> previous = get(name);
           if (previous == null && template == null) {
             logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
             continue;
           }
-          user = previous != null ? previous : template;
+          user = previous != null ? previous.root() : template;
           save(file, user);
           logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
         } else if (template != null) {
@@ -74,7 +74,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
           if (result.dirty())
             save(file, user);
         }
-        put(name, user);
+        put(name, new Snapshot<>(user, leaves(user)));
       }
     } catch (IOException e) {
       throw new FileAccessException("Failed to load files", e);
@@ -121,10 +121,10 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
    * @return the value, or the fallback when unavailable
    */
   public <V> V get(final String file, final String path, final Class<V> type, final V fallback) {
-    final T root = get(file);
-    if (root == null)
+    final Snapshot<T> snapshot = get(file);
+    if (snapshot == null)
       return fallback;
-    final Object value = extract(root, path);
+    final Object value = snapshot.leaves().get(path);
     if (value == null)
       return fallback;
     if (!type.isInstance(value)) {
@@ -140,7 +140,7 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
 
   protected abstract void write(Writer writer, T root) throws IOException;
 
-  protected abstract Object extract(T root, String path);
+  protected abstract Map<String, Object> leaves(T root);
 
   protected static boolean isDynamic(final Set<String> dynamic, final String path) {
     if (dynamic.isEmpty())
@@ -177,6 +177,9 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
       }
       throw e;
     }
+  }
+
+  public record Snapshot<R>(R root, Map<String, Object> leaves) {
   }
 
   public record SyncResult(List<String> added, List<String> extra) {
