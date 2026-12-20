@@ -7,9 +7,11 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.yaml.snakeyaml.DumperOptions;
@@ -90,22 +92,31 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
   }
 
   @Override
-  protected Object extract(final MappingNode root, final String path) {
-    Node node = root;
-    for (final String part : path.split("\\.")) {
-      if (!(node instanceof MappingNode mapping))
-        return null;
-      Node next = null;
-      for (final NodeTuple tuple : mapping.getValue())
-        if (tuple.getKeyNode() instanceof ScalarNode scalar && scalar.getValue().equals(part)) {
-          next = tuple.getValueNode();
-          break;
-        }
-      if (next == null)
-        return null;
-      node = next;
+  protected Map<String, Object> leaves(final MappingNode root) {
+    final Map<String, Object> result = new HashMap<>();
+    collect("", root, new ScalarConstructor(new LoaderOptions()), result);
+    return Map.copyOf(result);
+  }
+
+  private void collect(final String prefix, final MappingNode mapping, final ScalarConstructor constructor, final Map<String, Object> result) {
+    for (final NodeTuple tuple : mapping.getValue()) {
+      if (!(tuple.getKeyNode() instanceof ScalarNode key))
+        continue;
+      final String path = prefix.isEmpty() ? key.getValue() : prefix + "." + key.getValue();
+      if (tuple.getValueNode() instanceof MappingNode child) {
+        collect(path, child, constructor, result);
+        continue;
+      }
+      if (!(tuple.getValueNode() instanceof ScalarNode scalar))
+        continue;
+      try {
+        final Object value = constructor.resolve(scalar);
+        if (value != null)
+          result.putIfAbsent(path, value);
+      } catch (YAMLException | IllegalArgumentException e) {
+        continue;
+      }
     }
-    return node instanceof ScalarNode scalar ? new ScalarConstructor(new LoaderOptions()).resolve(scalar) : null;
   }
 
   private void sync(final String prefix, final MappingNode template, final MappingNode user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
