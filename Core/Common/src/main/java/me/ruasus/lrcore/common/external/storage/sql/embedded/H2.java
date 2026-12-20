@@ -5,7 +5,6 @@ import java.sql.SQLException;
 
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.sql.Dialect;
-import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class H2 extends Dialect {
   /**
@@ -30,13 +29,5 @@ public final class H2 extends Dialect {
   @Override
   public String quote(String identifier) {
     return "\"" + identifier.replace("\"", "\"\"") + "\"";
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public String url(String host, int port, String database, String params) {
-    return "jdbc:" + Strings.lower(getType().name()) + ":" + (params.isBlank() ? "" : ";" + params);
   }
 }
