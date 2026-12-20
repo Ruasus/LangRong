@@ -16,6 +16,16 @@ public final class PostgreSQL extends Dialect {
   }
 
   @Override
+  public String createDatabase(String name) {
+    return "CREATE DATABASE " + quote(name) + " ENCODING 'UTF8'";
+  }
+
+  @Override
+  public String dropPrimaryKey(String table) {
+    return "DROP CONSTRAINT " + quote(table + "_pkey");
+  }
+
+  @Override
   public String quote(String identifier) {
     return "\"" + identifier.replace("\"", "\"\"") + "\"";
   }
@@ -23,5 +33,10 @@ public final class PostgreSQL extends Dialect {
   @Override
   public String scheme() {
     return "postgresql";
+  }
+
+  @Override
+  public String tableOptions() {
+    return "";
   }
 }
