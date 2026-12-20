@@ -16,12 +16,8 @@ public final class SQLManager {
 
   public SQLManager(final Dialect dialect, final Config config) {
     this.dialect = dialect;
-    final String url = dialect.url(config.host(), config.port(), config.params());
-    final int split = url.indexOf('?');
-    final String base = split < 0 ? url : url.substring(0, split);
-    final String query = split < 0 ? "" : url.substring(split);
     final HikariConfig hc = new HikariConfig();
-    hc.setJdbcUrl(base + config.database() + query);
+    hc.setJdbcUrl(dialect.url(config.host(), config.port(), config.database(), config.params()));
     hc.setUsername(config.username());
     hc.setPassword(config.password());
     hc.setMaximumPoolSize(config.maximumPoolSize());
