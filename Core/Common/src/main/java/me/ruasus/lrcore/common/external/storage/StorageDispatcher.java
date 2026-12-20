@@ -2,10 +2,10 @@ package me.ruasus.lrcore.common.external.storage;
 
 import me.ruasus.lrcore.common.external.storage.Method.Type;
 import me.ruasus.lrcore.common.external.storage.sql.Dialect;
-import me.ruasus.lrcore.common.external.storage.sql.MariaDB;
-import me.ruasus.lrcore.common.external.storage.sql.MySQL;
-import me.ruasus.lrcore.common.external.storage.sql.PostgreSQL;
 import me.ruasus.lrcore.common.external.storage.sql.SQLManager;
+import me.ruasus.lrcore.common.external.storage.sql.relational.MariaDB;
+import me.ruasus.lrcore.common.external.storage.sql.relational.MySQL;
+import me.ruasus.lrcore.common.external.storage.sql.relational.PostgreSQL;
 import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class StorageDispatcher {

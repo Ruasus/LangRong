@@ -21,17 +21,9 @@ public abstract class Dialect {
 
   public abstract Driver provideDriver() throws SQLException;
 
-  public abstract String autoIncrement();
-
-  public abstract String createDatabase(String name);
-
-  public abstract String dropPrimaryKey(String table);
-
   public abstract String quote(String identifier);
 
   public abstract String scheme();
-
-  public abstract String tableOptions();
 
   public String url(String host, int port, String database, String params) {
     return "jdbc:" + scheme() + "://" + host + ":" + port + "/" + database + "?" + params;
