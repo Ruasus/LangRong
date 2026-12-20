@@ -6,7 +6,9 @@ import java.sql.SQLException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class Dialect {
+import me.ruasus.lrcore.common.external.storage.Method;
+
+public abstract class Dialect implements Method {
   private static final Set<Class<? extends Dialect>> REGISTERED = ConcurrentHashMap.newKeySet();
 
   public Dialect() {
