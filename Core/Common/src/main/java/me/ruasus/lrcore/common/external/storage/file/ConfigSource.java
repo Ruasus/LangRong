@@ -33,6 +33,61 @@ public interface ConfigSource {
   }
 
   /**
+   * Gets a required boolean configuration value.
+   *
+   * @param path the configuration path
+   * @return the configuration value
+   * @throws IllegalStateException if the value is missing or has a different type
+   */
+  default boolean getBoolean(final String path) {
+    return get(path, Boolean.class);
+  }
+
+  /**
+   * Gets a required double configuration value.
+   *
+   * @param path the configuration path
+   * @return the configuration value converted to a {@code double}
+   * @throws IllegalStateException if the value is missing or has a different type
+   */
+  default double getDouble(final String path) {
+    return get(path, Number.class).doubleValue();
+  }
+
+  /**
+   * Gets a required integer configuration value.
+   *
+   * @param path the configuration path
+   * @return the configuration value converted to an {@code int}
+   * @throws IllegalStateException if the value is missing or has a different type
+   */
+  default int getInt(final String path) {
+    return get(path, Number.class).intValue();
+  }
+
+  /**
+   * Gets a required long configuration value.
+   *
+   * @param path the configuration path
+   * @return the configuration value converted to a {@code long}
+   * @throws IllegalStateException if the value is missing or has a different type
+   */
+  default long getLong(final String path) {
+    return get(path, Number.class).longValue();
+  }
+
+  /**
+   * Gets a required string configuration value.
+   *
+   * @param path the configuration path
+   * @return the configuration value
+   * @throws IllegalStateException if the value is missing or has a different type
+   */
+  default String getString(final String path) {
+    return get(path, String.class);
+  }
+
+  /**
    * Gets a boolean configuration value.
    *
    * @param path the configuration path
