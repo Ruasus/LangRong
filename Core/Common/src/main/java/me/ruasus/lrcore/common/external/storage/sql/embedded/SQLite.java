@@ -23,6 +23,6 @@ public final class SQLite extends Dialect {
 
   @Override
   public String url(String host, int port, String database, String params) {
-    return "jdbc:sqlite:" + database + (params.isBlank() ? "" : "?" + params);
+    return "jdbc:" + scheme() + ":" + database + (params.isBlank() ? "" : "?" + params);
   }
 }

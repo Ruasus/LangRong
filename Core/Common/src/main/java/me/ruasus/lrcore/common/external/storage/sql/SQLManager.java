@@ -56,7 +56,6 @@ public final class SQLManager {
       String esc = meta.getSearchStringEscape();
       String pattern = name.replace(esc, esc + esc).replace("_", esc + "_").replace("%", esc + "%");
       String quotedName = dialect.quote(name);
-      String keys = primaryKeys.stream().map(dialect::quote).collect(Collectors.joining(", "));
       boolean exists;
       try (ResultSet rs = meta.getTables(catalog, null, pattern, null)) {
         exists = rs.next();
@@ -66,10 +65,10 @@ public final class SQLManager {
         for (var col : columns.entrySet())
           sb.append(dialect.quote(col.getKey())).append(" ").append(col.getValue()).append(", ");
         if (!primaryKeys.isEmpty())
-          sb.append("PRIMARY KEY (").append(keys).append(")");
+          sb.append("PRIMARY KEY (").append(primaryKeys.stream().map(dialect::quote).collect(Collectors.joining(", "))).append(")");
         else
           sb.setLength(sb.length() - 2);
-        sb.append(") ").append(dialect.tableOptions());
+        sb.append(")");
         s.execute(sb.toString());
         return;
       }
@@ -81,15 +80,6 @@ public final class SQLManager {
       for (var col : columns.entrySet())
         if (!existing.contains(col.getKey()))
           s.execute("ALTER TABLE " + quotedName + " ADD COLUMN " + dialect.quote(col.getKey()) + " " + col.getValue());
-      if (!primaryKeys.isEmpty()) {
-        Set<String> existingPKs = new HashSet<>();
-        try (ResultSet rs = meta.getPrimaryKeys(catalog, null, name)) {
-          while (rs.next())
-            existingPKs.add(rs.getString("COLUMN_NAME"));
-        }
-        if (!existingPKs.equals(primaryKeys))
-          s.execute("ALTER TABLE " + quotedName + (existingPKs.isEmpty() ? "" : " " + dialect.dropPrimaryKey(name) + ",") + " ADD PRIMARY KEY (" + keys + ")");
-      }
     } catch (SQLException e) {
       throw new RuntimeException("Table update failed: " + e.getMessage(), e);
     }

@@ -23,6 +23,6 @@ public final class H2 extends Dialect {
 
   @Override
   public String url(String host, int port, String database, String params) {
-    return "jdbc:h2:" + database + (params.isBlank() ? "" : ";" + params);
+    return "jdbc:" + scheme() + ":" + (params.isBlank() ? "" : ";" + params);
   }
 }
