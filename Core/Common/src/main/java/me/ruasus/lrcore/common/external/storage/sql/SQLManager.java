@@ -16,11 +16,15 @@ import java.util.stream.Collectors;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+
 public final class SQLManager {
+  private final LRPlugin plugin;
   private final Dialect dialect;
   private final HikariDataSource source;
 
-  public SQLManager(final Dialect dialect, final Config config) {
+  public SQLManager(final LRPlugin plugin, final Dialect dialect, final Config config) {
+    this.plugin = plugin;
     this.dialect = dialect;
     final HikariConfig hc = new HikariConfig();
     hc.setJdbcUrl(dialect.url(config.host(), config.port(), config.database(), config.params()));

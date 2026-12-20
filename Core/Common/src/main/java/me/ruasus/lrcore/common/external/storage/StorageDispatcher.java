@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.external.storage;
 
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.Method.Type;
 import me.ruasus.lrcore.common.external.storage.sql.Dialect;
 import me.ruasus.lrcore.common.external.storage.sql.SQLManager;
@@ -13,7 +14,7 @@ public final class StorageDispatcher {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static Object create(String method, final SQLManager.Config sqlConfig) {
+  public static Object create(final LRPlugin plugin, String method, final SQLManager.Config sqlConfig) {
     method = Strings.upper(method);
     try {
       final Method.Type type = Method.Type.valueOf(method);
@@ -21,7 +22,7 @@ public final class StorageDispatcher {
         case DOCUMENT -> throw new UnsupportedOperationException(type + " storage is not implemented.");
         case EMBEDDED -> throw new UnsupportedOperationException(type + " storage is not implemented.");
         case FILE -> throw new UnsupportedOperationException(type + " as a data store is not implemented; FileManager/FileDispatcher only cover bundled config/message resources, not record storage.");
-        case RELATIONAL -> new SQLManager(provideDialect(type), sqlConfig);
+        case RELATIONAL -> new SQLManager(plugin, provideDialect(type), sqlConfig);
       };
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Unknown storage_method: " + method, e);
