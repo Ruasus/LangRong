@@ -13,11 +13,11 @@ public final class Backup {
   }
 
   public static Path export(final Path directory, final String name, final String extension) throws IOException {
-    return Files.createFile(directory.resolve(name + ".export-" + timestamp() + extension));
+    return Files.createFile(directory.resolve(name + extension + "-" + timestamp()));
   }
 
   public static Path backup(final Path directory, final String name, final String extension) throws IOException {
-    return Files.createFile(directory.resolve(name + ".broken-" + timestamp() + extension));
+    return Files.createFile(directory.resolve(name + ".broken" + extension + "-" + timestamp()));
   }
 
   public static Path migrate(final Path file, final String type) throws IOException {
@@ -25,7 +25,7 @@ public final class Backup {
     final int extensionIndex = name.lastIndexOf('.');
     final String filename = extensionIndex < 0 ? name : name.substring(0, extensionIndex);
     final String extension = extensionIndex < 0 ? "" : name.substring(extensionIndex);
-    return Files.move(file, file.resolveSibling(filename + "." + type + "-" + timestamp() + extension), StandardCopyOption.REPLACE_EXISTING);
+    return Files.move(file, file.resolveSibling(filename + "." + type + extension + "-" + timestamp()), StandardCopyOption.REPLACE_EXISTING);
   }
 
   private static String timestamp() {
