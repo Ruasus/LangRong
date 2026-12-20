@@ -27,9 +27,9 @@ public interface ConfigSource {
    */
   default <V> V get(final String path, final Class<V> type) {
     final V value = get(path, type, null);
-    if (value == null)
-      throw new IllegalStateException("Missing or invalid configuration value: " + path);
-    return value;
+    if (value != null)
+      return value;
+    throw new IllegalStateException("Missing or invalid configuration value: " + path);
   }
 
   /**
