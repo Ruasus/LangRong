@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import me.ruasus.lrcore.common.external.storage.Method;
+import me.ruasus.lrcore.common.external.utils.Strings;
 
 public abstract class Dialect implements Method {
   private static final Set<Class<? extends Dialect>> REGISTERED = ConcurrentHashMap.newKeySet();
@@ -21,13 +22,13 @@ public abstract class Dialect implements Method {
     }
   }
 
+  public abstract Method.Type getType();
+
   public abstract Driver provideDriver() throws SQLException;
 
   public abstract String quote(String identifier);
 
-  public abstract String scheme();
-
   public String url(String host, int port, String database, String params) {
-    return "jdbc:" + scheme() + "://" + host + ":" + port + "/" + database + (params.isBlank() ? "" : "?" + params);
+    return "jdbc:" + Strings.lower(getType().name()) + "://" + host + ":" + port + "/" + database + (params.isBlank() ? "" : "?" + params);
   }
 }

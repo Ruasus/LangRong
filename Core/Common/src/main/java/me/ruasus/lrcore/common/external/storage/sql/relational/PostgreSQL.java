@@ -30,12 +30,4 @@ public final class PostgreSQL extends Dialect {
   public String quote(String identifier) {
     return "\"" + identifier.replace("\"", "\"\"") + "\"";
   }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public String scheme() {
-    return "postgresql";
-  }
 }

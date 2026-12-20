@@ -5,6 +5,7 @@ import java.sql.SQLException;
 
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.sql.Dialect;
+import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class SQLite extends Dialect {
   /**
@@ -35,15 +36,7 @@ public final class SQLite extends Dialect {
    * {@inheritDoc}
    */
   @Override
-  public String scheme() {
-    return "sqlite";
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
   public String url(String host, int port, String database, String params) {
-    return "jdbc:" + scheme() + ":" + database + (params.isBlank() ? "" : "?" + params);
+    return "jdbc:" + Strings.lower(getType().name()) + ":" + database + (params.isBlank() ? "" : "?" + params);
   }
 }

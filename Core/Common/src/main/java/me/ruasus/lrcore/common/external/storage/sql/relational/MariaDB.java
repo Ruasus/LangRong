@@ -21,12 +21,4 @@ public final class MariaDB extends MySQL {
   public Driver provideDriver() throws SQLException {
     return new org.mariadb.jdbc.Driver();
   }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public String scheme() {
-    return "mariadb";
-  }
 }

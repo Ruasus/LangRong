@@ -30,12 +30,4 @@ public class MySQL extends Dialect {
   public final String quote(String identifier) {
     return "`" + identifier.replace("`", "``") + "`";
   }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public String scheme() {
-    return "mysql";
-  }
 }
