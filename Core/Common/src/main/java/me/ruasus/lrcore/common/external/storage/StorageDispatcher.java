@@ -12,13 +12,18 @@ public final class StorageDispatcher {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static Object create(final Type type, final SQLManager.Config sqlConfig) {
-    return switch (type.getCategory()) {
-      case RELATIONAL -> new SQLManager(provideDialect(type), sqlConfig);
-      case FILE -> throw new UnsupportedOperationException(type + " as a data store is not implemented; FileManager/FileDispatcher only cover bundled config/message resources, not record storage.");
-      case EMBEDDED -> throw new UnsupportedOperationException(type + " storage is not implemented.");
-      case DOCUMENT -> throw new UnsupportedOperationException(type + " storage is not implemented.");
-    };
+  public static Object create(final String method, final SQLManager.Config sqlConfig) {
+    try {
+      final Method.Type type = Method.Type.valueOf(method);
+      return switch (type.getCategory()) {
+        case DOCUMENT -> throw new UnsupportedOperationException(type + " storage is not implemented.");
+        case EMBEDDED -> throw new UnsupportedOperationException(type + " storage is not implemented.");
+        case FILE -> throw new UnsupportedOperationException(type + " as a data store is not implemented; FileManager/FileDispatcher only cover bundled config/message resources, not record storage.");
+        case RELATIONAL -> new SQLManager(provideDialect(type), sqlConfig);
+      };
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Unknown storage_method: " + method, e);
+    }
   }
 
   private static Dialect provideDialect(final Type type) {
