@@ -1,7 +1,6 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
 import java.sql.SQLException;
-import java.util.Set;
 
 import org.postgresql.Driver;
 
@@ -22,7 +21,7 @@ public final class PostgreSQL extends PureSQL {
   }
 
   @Override
-  public Set<String> provideSSLModes() {
-    return Set.of("disable", "allow", "prefer", "require", "verify-ca", "verify-full");
+  public String scheme() {
+    return "postgresql";
   }
 }

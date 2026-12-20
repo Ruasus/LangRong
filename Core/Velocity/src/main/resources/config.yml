@@ -5,7 +5,7 @@ data:
   username: "root"
   password: ""
   database: "minecraft"
-  ssl_mode: "disable"
+  params: "sslmode=trust"
   pool:
     maximum_pool_size: 10
     minimum_idle: 2
