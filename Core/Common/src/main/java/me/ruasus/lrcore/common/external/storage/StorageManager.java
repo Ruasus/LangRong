@@ -5,7 +5,7 @@ import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
 
 public final class StorageManager {
   private final LRPlugin plugin;
-  private volatile Object storage;
+  private volatile Storage storage;
 
   public StorageManager(final LRPlugin plugin) throws Exception {
     this.plugin = plugin;
