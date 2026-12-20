@@ -19,9 +19,9 @@ public final class StorageDispatcher {
     try {
       final Method.Type type = Method.Type.valueOf(method);
       return switch (type.getCategory()) {
-        case DOCUMENT -> throw new UnsupportedOperationException(type + " storage is not implemented.");
-        case EMBEDDED -> throw new UnsupportedOperationException(type + " storage is not implemented.");
-        case FILE -> throw new UnsupportedOperationException(type + " as a data store is not implemented; FileManager/FileDispatcher only cover bundled config/message resources, not record storage.");
+        case DOCUMENT -> throw new UnsupportedOperationException("Undeveloped operation.");
+        case EMBEDDED -> throw new UnsupportedOperationException("Undeveloped operation.");
+        case FILE -> throw new UnsupportedOperationException("Undeveloped operation.");
         case RELATIONAL -> new SQLManager(plugin, provideDialect(type), sqlConfig);
       };
     } catch (IllegalArgumentException e) {
