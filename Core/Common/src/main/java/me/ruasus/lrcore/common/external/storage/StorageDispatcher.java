@@ -1,0 +1,32 @@
+package me.ruasus.lrcore.common.external.storage;
+
+import me.ruasus.lrcore.common.external.storage.Method.Type;
+import me.ruasus.lrcore.common.external.storage.sql.Dialect;
+import me.ruasus.lrcore.common.external.storage.sql.MariaDB;
+import me.ruasus.lrcore.common.external.storage.sql.MySQL;
+import me.ruasus.lrcore.common.external.storage.sql.PostgreSQL;
+import me.ruasus.lrcore.common.external.storage.sql.SQLManager;
+
+public final class StorageDispatcher {
+  private StorageDispatcher() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
+
+  public static Object create(final Type type, final SQLManager.Config sqlConfig) {
+    return switch (type.getCategory()) {
+      case RELATIONAL -> new SQLManager(provideDialect(type), sqlConfig);
+      case FILE -> throw new UnsupportedOperationException(type + " as a data store is not implemented; FileManager/FileDispatcher only cover bundled config/message resources, not record storage.");
+      case EMBEDDED -> throw new UnsupportedOperationException(type + " storage is not implemented.");
+      case DOCUMENT -> throw new UnsupportedOperationException(type + " storage is not implemented.");
+    };
+  }
+
+  private static Dialect provideDialect(final Type type) {
+    return switch (type) {
+      case MARIADB -> new MariaDB();
+      case MYSQL -> new MySQL();
+      case POSTGRESQL -> new PostgreSQL();
+      default -> throw new IllegalArgumentException(type + " is not a relational storage type.");
+    };
+  }
+}
