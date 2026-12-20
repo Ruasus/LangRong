@@ -6,13 +6,15 @@ import me.ruasus.lrcore.common.external.storage.sql.MariaDB;
 import me.ruasus.lrcore.common.external.storage.sql.MySQL;
 import me.ruasus.lrcore.common.external.storage.sql.PostgreSQL;
 import me.ruasus.lrcore.common.external.storage.sql.SQLManager;
+import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class StorageDispatcher {
   private StorageDispatcher() {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static Object create(final String method, final SQLManager.Config sqlConfig) {
+  public static Object create(String method, final SQLManager.Config sqlConfig) {
+    method = Strings.upper(method);
     try {
       final Method.Type type = Method.Type.valueOf(method);
       return switch (type.getCategory()) {
