@@ -11,7 +11,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -110,17 +109,6 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
   }
 
   private void sync(final String prefix, final MappingNode template, final MappingNode user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
-    final Predicate<String> dynamicPath = path -> {
-      if (dynamic.contains(""))
-        return true;
-      int index = path.indexOf('.');
-      while (index >= 0) {
-        if (dynamic.contains(path.substring(0, index)))
-          return true;
-        index = path.indexOf('.', index + 1);
-      }
-      return dynamic.contains(path);
-    };
     final List<NodeTuple> merged = new ArrayList<>(user.getValue());
     final List<String> keys = new ArrayList<>();
     for (final NodeTuple tuple : merged)
@@ -140,7 +128,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
           sync(path, child, target, dynamic, added, extra);
         continue;
       }
-      if (dynamicPath.test(path))
+      if (isDynamic(dynamic, path))
         continue;
       anchor++;
       merged.add(anchor, def);
@@ -151,7 +139,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
       if (key == null || defined.contains(key))
         continue;
       final String path = prefix.isEmpty() ? key : prefix + "." + key;
-      if (!dynamicPath.test(path))
+      if (!isDynamic(dynamic, path))
         extra.add(path);
     }
     if (merged.size() != user.getValue().size())
