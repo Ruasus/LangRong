@@ -25,20 +25,26 @@ val relocateMap = mapOf(
   "sqlite" to "org.sqlite"
 )
 
-val mavenRepos = mapOf(
-  "Sonatype" to "oss.sonatype.org/content/repositories/snapshots",
-  "CodeMC" to "repo.codemc.org/repository/maven-public",
-  "Spigot" to "hub.spigotmc.org/nexus/content/repositories/snapshots",
-  "PaperMC" to "repo.papermc.io/repository/maven-public",
-  "Purpur" to "repo.purpurmc.org/snapshots",
-  "PlaceholderAPI" to "repo.extendedclip.com/content/repositories/placeholderapi"
+val mavenRepos = listOf(
+  "oss.sonatype.org/content/repositories/snapshots" to null,
+  "repo.codemc.org/repository/maven-public" to null,
+  "hub.spigotmc.org/nexus/content/repositories/snapshots" to null,
+  "repo.papermc.io/repository/maven-public" to null,
+  "repo.purpurmc.org/snapshots" to null,
+  "repo.extendedclip.com/content/repositories/placeholderapi" to "me.clip"
 )
 
 allprojects {
   repositories {
     mavenCentral()
-    mavenRepos.values.forEach {
-      url -> maven("https://$url")
+    mavenRepos.forEach {
+      repo -> maven("https://${repo.first}") {
+        repo.second?.let {
+          group -> content {
+            includeGroup(group)
+          }
+        }
+      }
     }
   }
 }
