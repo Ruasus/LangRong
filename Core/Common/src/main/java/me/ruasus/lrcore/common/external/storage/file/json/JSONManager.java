@@ -69,21 +69,30 @@ public final class JSONManager extends PureFileManager<JsonObject> {
   }
 
   @Override
-  protected Object extract(final JsonObject root, final String path) {
-    JsonElement element = root;
-    for (final String part : path.split("\\.")) {
-      if (!(element instanceof JsonObject object) || !object.has(part))
-        return null;
-      element = object.get(part);
+  protected Map<String, Object> leaves(final JsonObject root) {
+    final Map<String, Object> result = new HashMap<>();
+    collect("", root, result);
+    return Map.copyOf(result);
+  }
+
+  private void collect(final String prefix, final JsonObject object, final Map<String, Object> result) {
+    for (final Map.Entry<String, JsonElement> entry : object.entrySet()) {
+      final String path = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
+      final JsonElement element = entry.getValue();
+      if (element instanceof JsonObject child) {
+        collect(path, child, result);
+        continue;
+      }
+      if (!element.isJsonPrimitive())
+        continue;
+      final JsonPrimitive primitive = element.getAsJsonPrimitive();
+      if (primitive.isBoolean())
+        result.put(path, primitive.getAsBoolean());
+      else if (primitive.isNumber())
+        result.put(path, primitive.getAsNumber());
+      else
+        result.put(path, primitive.getAsString());
     }
-    if (element == null || element.isJsonNull() || !element.isJsonPrimitive())
-      return null;
-    final JsonPrimitive primitive = element.getAsJsonPrimitive();
-    if (primitive.isBoolean())
-      return primitive.getAsBoolean();
-    if (primitive.isNumber())
-      return primitive.getAsNumber();
-    return primitive.getAsString();
   }
 
   private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
