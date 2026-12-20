@@ -21,7 +21,7 @@ public abstract class Dialect {
 
   public abstract String scheme();
 
-  public String url(String host, int port, String params) {
-    return "jdbc:" + scheme() + "://" + host + ":" + port + "/?" + params;
+  public String url(String host, int port, String database, String params) {
+    return "jdbc:" + scheme() + "://" + host + ":" + port + "/" + database + "?" + params;
   }
 }
