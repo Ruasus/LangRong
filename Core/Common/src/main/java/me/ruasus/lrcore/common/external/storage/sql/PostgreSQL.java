@@ -1,18 +1,14 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Set;
 
 import org.postgresql.Driver;
 
-public final class PostgreSQL implements Dialect {
-  static {
-    try {
-      DriverManager.registerDriver(new Driver());
-    } catch (SQLException e) {
-      throw new ExceptionInInitializerError(e);
-    }
+public final class PostgreSQL extends PureSQL {
+  @Override
+  public java.sql.Driver provideDriver() throws SQLException {
+    return new Driver();
   }
 
   @Override

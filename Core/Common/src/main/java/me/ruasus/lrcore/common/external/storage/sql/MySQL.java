@@ -1,22 +1,23 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
+import java.sql.SQLException;
 import java.util.Set;
 
 import com.mysql.cj.jdbc.Driver;
 
-public final class MySQL extends PureSQL {
+public class MySQL extends PureSQL {
   @Override
-  public Driver provideDriver() {
+  public java.sql.Driver provideDriver() throws SQLException {
     return new Driver();
   }
 
   @Override
-  public String autoIncrement() {
+  public final String autoIncrement() {
     return "BIGINT AUTO_INCREMENT";
   }
 
   @Override
-  public String quote(String identifier) {
+  public final String quote(String identifier) {
     return "`" + identifier.replace("`", "``") + "`";
   }
 

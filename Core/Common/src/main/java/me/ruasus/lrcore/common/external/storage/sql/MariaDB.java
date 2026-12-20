@@ -1,28 +1,14 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Set;
 
 import org.mariadb.jdbc.Driver;
 
-public final class MariaDB implements Dialect {
-  static {
-    try {
-      DriverManager.registerDriver(new Driver());
-    } catch (SQLException e) {
-      throw new ExceptionInInitializerError(e);
-    }
-  }
-
+public final class MariaDB extends MySQL {
   @Override
-  public String autoIncrement() {
-    return "BIGINT AUTO_INCREMENT";
-  }
-
-  @Override
-  public String quote(String identifier) {
-    return "`" + identifier.replace("`", "``") + "`";
+  public java.sql.Driver provideDriver() throws SQLException {
+    return new Driver();
   }
 
   @Override

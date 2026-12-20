@@ -14,7 +14,7 @@ public abstract class PureSQL {
     }
   }
 
-  public abstract Driver provideDriver();
+  public abstract Driver provideDriver() throws SQLException;
   
   public abstract String autoIncrement();
 
