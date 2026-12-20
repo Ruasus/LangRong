@@ -25,10 +25,10 @@ public final class SQLManager {
     hc.setConnectionTimeout(config.connectionTimeout());
     hc.setIdleTimeout(config.idleTimeout());
     hc.setMaxLifetime(config.maxLifetime());
-    this.source = new HikariDataSource(hc);
+    source = new HikariDataSource(hc);
   }
 
-  public Dialect dialect() {
+  public Dialect getDialect() {
     return dialect;
   }
 

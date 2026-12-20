@@ -3,9 +3,15 @@ package me.ruasus.lrcore.common.external.storage.sql;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class Dialect {
+  private static final Set<Class<? extends Dialect>> REGISTERED = ConcurrentHashMap.newKeySet();
+
   public Dialect() {
+    if (!REGISTERED.add(getClass()))
+      return;
     try {
       DriverManager.registerDriver(provideDriver());
     } catch (SQLException e) {
