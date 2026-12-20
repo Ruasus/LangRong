@@ -43,9 +43,7 @@ public interface Platform {
      * Categorizes platforms by their server architecture.
      */
     public enum Category {
-      /** A platform running a game server. */
       BACKEND,
-      /** A platform running a proxy server. */
       PROXY
     }
   }
