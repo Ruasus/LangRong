@@ -6,13 +6,16 @@
 - `MapManager<K, V>` stores its objects in a `final` map backed by `ConcurrentHashMap`; `removeIf(Predicate<? super K>)` removes mappings whose keys match the predicate.
 - `SetManager<I>` stores its objects in a `final` concurrent key set. Neither manager has a `replaceAll` method.
 
+## Core/Common/external/storage
+- `Database` is an empty marker interface; nothing implements it yet. `LangRong-old/another` has the earlier `storage/sql` classes (`SQL`, `MySQL`, `MariaDB`, `Dialect`) as reference for the storage-method abstraction.
+
 ## Core/Common/external/storage/file
 - `FileManager` declares only `getExtension()`. `provideDefaultResources()` is removed from the interface and from `YAMLManager`.
 - `PureFileManager<T>` extends `MapManager<String, PureFileManager.Snapshot<T>>` and implements `FileManager`. Constructor `(LRPlugin, List<Path> files)` loads the supplied files directly. `JSONManager` and `YAMLManager` have the same constructor and delegate to `super`. `load(List<Path>)` caches the extension per call and looks up dynamic exclusions by the normalized data-directory-relative file path including its extension.
 - `PureFileManager.Snapshot<R>(R root, Map<String, Object> leaves)` is the stored value per file: `root` is the parsed tree, `leaves` is an immutable (`Map.copyOf`) map of dot-separated paths to scalar/primitive values, built once by `leaves(T)` after `sync` so it matches the saved file. Root and leaves are replaced together by a single `put`, so no override of `put`, `putAll`, `remove`, or `removeIf` is needed. `get(file)` returns the `Snapshot`.
 - Public methods: `load(Path)` (walks the path, then loads the result), `load(List<Path>)` (final), `reload()`, `get(file, path, type, fallback)`, which reads only `snapshot.leaves()` and never traverses nodes or builds constructors; nested `public record Snapshot<R>(root, leaves)` and `public record SyncResult(added, extra)`, where `dirty()` checks `added` only.
 - Abstract methods: `parse(Reader)`, `sync(T, T, Set<String>)`, `write(Writer, T)`, `leaves(T)`; protected static helper: `isDynamic(Set<String> dynamic, String path)`, shared by `JSONManager` and `YAMLManager` `sync`; private methods: `read(Path)`, `save(Path, T)`.
-- `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, `write`, and `extract`.
+- `YAMLManager` uses `MappingNode`; `JSONManager` uses `JsonObject`. Both implement `parse`, `sync`, `write`, and `leaves`.
 - `leaves` flattens nested mappings and objects into dot-separated paths holding scalar/primitive values only. `YAMLManager.leaves` resolves scalars through one private nested `ScalarConstructor extends SafeConstructor` (exposing protected `constructObject`) created per call and discarded afterwards; null results and scalars that fail to construct (`YAMLException`, `IllegalArgumentException`) are skipped, and the first duplicate key wins. `JSONManager.leaves` skips arrays and JSON null.
 - `get` returns fallback for absent files/keys or type mismatches; type mismatches log severe.
 - `FileAccessException extends IOException` represents file I/O failures.
@@ -22,6 +25,7 @@
 
 ## Decisions
 - Design comments are the spec. Source: commit `41a7610` ("Update"), the most recent trailing-comment design block on `PureFileManager.java`'s history.
+- Scope of the current file-manager design: bundled config and message resource files (eager whole-directory load, template sync, comment-preserving YAML nodes, corruption restore from memory or template, scalar-only typed `get`). It is not a storage engine. Do not tune it so tightly to config files that JSON/YAML storage (see Open) becomes hard to add; keep format codec work (`parse`, `write`, atomic `save`, `Backup`) separable from config-specific policy (template `sync`, dynamic keys, restore on corruption, whole-directory load).
 - Loading: a file loads directly; a directory loads recursively. Map keys are data-directory-relative paths without extension (`a/b.yml` → `a/b`); empty directories are not stored; a file and a same-named directory don't collide (`a.yml` → `a`, `a/b.yml` → `a/b`).
 - Hot-swap per key: `load(List<Path>)` never replaces the whole map. Each loaded file is `put` under its own key as a new `Snapshot`. Keys are applied in file order; if a later file fails with an I/O error, earlier keys stay updated.
 - `PureFileManager.reload()` calls `load(directory)` only when the data directory exists, then removes entries whose corresponding data files no longer exist using `removeIf`. It does not copy resources. Existing in-memory entries remain available during loading so corrupted files can be restored from memory (from `previous.root()`).
@@ -33,9 +37,4 @@
 - `read` and `save` throw raw `IOException`. `save` writes sibling `<file>.tmp`, then uses `ATOMIC_MOVE`; it does not create parent directories. On failure, it deletes the temp file and rethrows the original exception; cleanup failures are suppressed. The existing timestamp-based `Backup` is reused; no separate key-rename migration (renames surface naturally as one extra + one missing key).
 - Dynamic-key exclusions: `Map<String, Set<String>>`; each map key is the unique data-dir-relative file path including its extension (for example, `config.yml`), while each set contains dot-separated key paths. `PureFileManager.isDynamic(Set<String>, String)` is the single check used by both `sync` implementations: it returns `false` at once for an empty set, `true` for a set containing `""`, and otherwise tests the exact path and its ancestors with direct Set lookups rather than scanning the Set for every key.
 - Derived data (leaf snapshots) is built eagerly at `put` time, not lazily, and is kept in the same immutable record as its source tree. Caffeine is not used for it: the data is a complete index of each file, with no eviction, TTL, or loader. A shared cached-property abstraction is deferred until a second or third derived-data use exists.
-- No special handling for encoding variants, symlinks, non-regular files, recursion limits, missing save directories, null values, or bundled-template defects — user's responsibility.
-
-## Open
-- Nothing uses `FileDispatcher` yet; no plugin class owns it and no reload command exists.
-- Disabling the plugin on a real `FileAccessException` (permission, disk-full, file-lock) is unimplemented.
-- `leaves()` only captures scalar/primitive leaves; YAML sequences and JSON arrays are unsupported in typed `get()`.
+- No special handling for encoding variants, symlinks, non-regular
