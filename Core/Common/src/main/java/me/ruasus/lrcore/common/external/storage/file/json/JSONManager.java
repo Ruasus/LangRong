@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -88,17 +87,6 @@ public final class JSONManager extends PureFileManager<JsonObject> {
   }
 
   private void sync(final String prefix, final JsonObject template, final JsonObject user, final Set<String> dynamic, final List<String> added, final List<String> extra) {
-    final Predicate<String> dynamicPath = path -> {
-      if (dynamic.contains(""))
-        return true;
-      int index = path.indexOf('.');
-      while (index >= 0) {
-        if (dynamic.contains(path.substring(0, index)))
-          return true;
-        index = path.indexOf('.', index + 1);
-      }
-      return dynamic.contains(path);
-    };
     final List<String> keys = new ArrayList<>(user.keySet());
     final Map<String, JsonElement> inserted = new HashMap<>();
     int anchor = -1;
@@ -112,7 +100,7 @@ public final class JSONManager extends PureFileManager<JsonObject> {
           sync(path, child, target, dynamic, added, extra);
         continue;
       }
-      if (dynamicPath.test(path))
+      if (isDynamic(dynamic, path))
         continue;
       anchor++;
       keys.add(anchor, name);
@@ -123,7 +111,7 @@ public final class JSONManager extends PureFileManager<JsonObject> {
       if (template.has(key))
         continue;
       final String path = prefix.isEmpty() ? key : prefix + "." + key;
-      if (!dynamicPath.test(path))
+      if (!isDynamic(dynamic, path))
         extra.add(path);
     }
     if (inserted.isEmpty())
