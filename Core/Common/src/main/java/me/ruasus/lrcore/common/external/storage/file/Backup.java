@@ -12,7 +12,19 @@ public final class Backup {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
+  public static Path export(final Path directory, final String name, final String extension) throws IOException {
+    return Files.createFile(directory.resolve(name + "-" + timestamp() + extension));
+  }
+
+  public static Path backup(final Path directory, final String name, final String extension) throws IOException {
+    return Files.createFile(directory.resolve(name + "-broken-" + timestamp() + extension));
+  }
+
   public static Path migrate(final Path file, final String type) throws IOException {
-    return Files.move(file, file.resolveSibling(file.getFileName() + "." + type + "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS"))), StandardCopyOption.REPLACE_EXISTING);
+    return Files.move(file, file.resolveSibling(file.getFileName() + "." + type + "-" + timestamp()), StandardCopyOption.REPLACE_EXISTING);
+  }
+
+  private static String timestamp() {
+    return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss-SSS"));
   }
 }
