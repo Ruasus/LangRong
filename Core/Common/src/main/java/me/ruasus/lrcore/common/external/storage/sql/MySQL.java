@@ -1,18 +1,13 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.Set;
 
 import com.mysql.cj.jdbc.Driver;
 
-public final class MySQL implements Dialect {
-  static {
-    try {
-      DriverManager.registerDriver(new Driver());
-    } catch (SQLException e) {
-      throw new ExceptionInInitializerError(e);
-    }
+public final class MySQL extends PureSQL {
+  @Override
+  public Driver provideDriver() {
+    return new Driver();
   }
 
   @Override
