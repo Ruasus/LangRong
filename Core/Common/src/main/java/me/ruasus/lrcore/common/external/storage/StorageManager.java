@@ -13,10 +13,10 @@ public final class StorageManager {
   }
 
   public boolean makeIfChanged() {
-    final String method = config.get("storage.method", String.class);
+    final String method = Strings.upper(config.getString("storage.method", "H2"));
     final Method.Type type;
     try {
-      type = Method.Type.valueOf(Strings.upper(method));
+      type = Method.Type.valueOf(method);
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Unknown storage.method: " + method, e);
     }
