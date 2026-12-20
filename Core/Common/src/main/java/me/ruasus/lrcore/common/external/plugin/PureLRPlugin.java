@@ -49,6 +49,15 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   /**
+   * Gets the file dispatcher.
+   *
+   * @return the file dispatcher, or {@code null} if the plugin has not been loaded
+   */
+  public final FileDispatcher getFileDispatcher() {
+    return fileDispatcher;
+  }
+
+  /**
    * {@inheritDoc}
    */
   @Override
