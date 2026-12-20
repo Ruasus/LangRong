@@ -142,6 +142,20 @@ public abstract class PureFileManager<T> extends MapManager<String, T> implement
 
   protected abstract Object extract(T root, String path);
 
+  protected static boolean isDynamic(final Set<String> dynamic, final String path) {
+    if (dynamic.isEmpty())
+      return false;
+    if (dynamic.contains(""))
+      return true;
+    int index = path.indexOf('.');
+    while (index >= 0) {
+      if (dynamic.contains(path.substring(0, index)))
+        return true;
+      index = path.indexOf('.', index + 1);
+    }
+    return dynamic.contains(path);
+  }
+
   private T read(final Path file) throws IOException {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
       return parse(reader);
