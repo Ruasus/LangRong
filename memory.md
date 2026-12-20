@@ -9,6 +9,11 @@
 ## Core/Common/external/storage
 - `Database` is an empty marker interface; nothing implements it yet. `LangRong-old/another` has the earlier `storage/sql` classes (`SQL`, `MySQL`, `MariaDB`, `Dialect`) as reference for the storage-method abstraction.
 
+## Core/Common/external/storage/sql (in progress, nothing committed)
+- `Dialect` interface, held to 3 methods for now: `autoIncrement()`, `quote(String)`, `provideSSLModes()` (returns `Set<String>`). `createDatabase`, `dropPrimaryKey`, `insertIgnore`, `tableOptions`, `url` are deferred: in `LangRong-old/another`, MariaDB and MySQL share near-identical bodies for most of these (same `autoIncrement`, same `quote`, same `tableOptions`, same `createDatabase`), so fixing them per-dialect now would duplicate text before it's settled whether they stay per-dialect methods or collapse into shared defaults.
+- SSL modes are not a shared `int sslLevel` 1–5 scale anymore (that was `LangRong-old/another`'s `Dialect.sslMode(int)` / `SQL.url`). That scale capped every dialect to the narrowest one and silently made PostgreSQL's `allow` mode unreachable. Each dialect now reports its own `Set<String>` of valid mode names via `provideSSLModes()`; callers check membership directly (`contains`), since the operation is "is this mode valid," not "which mode sits at this position" — a `List` would imply an ordering nothing reads.
+- Not yet designed: `SqlManager` (would replace the old static `SQL` singleton with an instance-scoped Hikari pool, mirroring how `PureFileManager` is instance-scoped) and a `RelationalDispatcher` (one active manager at a time, unlike `FileDispatcher`'s multi-format fan-out).
+
 ## Core/Common/external/storage/file
 - `FileManager` declares only `getExtension()`. `provideDefaultResources()` is removed from the interface and from `YAMLManager`.
 - `PureFileManager<T>` extends `MapManager<String, PureFileManager.Snapshot<T>>` and implements `FileManager`. Constructor `(LRPlugin, List<Path> files)` loads the supplied files directly. `JSONManager` and `YAMLManager` have the same constructor and delegate to `super`. `load(List<Path>)` caches the extension per call and looks up dynamic exclusions by the normalized data-directory-relative file path including its extension.
