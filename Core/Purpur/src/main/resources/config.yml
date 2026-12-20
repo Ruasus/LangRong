@@ -1,18 +1,20 @@
 id: "purpur"
-storage_method: "MARIADB"
-data:
-  host: "localhost"
-  port: 3306
-  username: "root"
-  password: ""
-  database: "minecraft"
-  params: "sslMode=trust"
-  pool:
-    maximum_pool_size: 10
-    minimum_idle: 2
-    connection_timeout: 5000
-    idle_timeout: 600000
-    max_lifetime: 1800000
+storage:
+  method: "MARIADB"
+  data:
+    host: "localhost"
+    port: 3306
+    username: "root"
+    password: ""
+    database: "minecraft"
+    table_prefix: "lr_"
+    params: "sslMode=trust"
+    pool:
+      maximum_pool_size: 10
+      minimum_idle: 2
+      connection_timeout: 5000
+      idle_timeout: 600000
+      max_lifetime: 1800000
 proxy:
   enable: true
 messaging_service:
