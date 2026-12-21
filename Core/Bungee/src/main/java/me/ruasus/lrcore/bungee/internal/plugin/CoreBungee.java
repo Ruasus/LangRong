@@ -13,6 +13,9 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
     super(bootstrap);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPostEnable() {
     super.onPostEnable();
@@ -22,6 +25,9 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
     }
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected PureEventBus<?> provideEventBus() {
     return new BungeeEventBus(this);

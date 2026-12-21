@@ -13,6 +13,9 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
     super(bootstrap);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPostEnable() {
     super.onPostEnable();
@@ -22,6 +25,9 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
     }
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected PureEventBus<?> provideEventBus() {
     return new VelocityEventBus(this);

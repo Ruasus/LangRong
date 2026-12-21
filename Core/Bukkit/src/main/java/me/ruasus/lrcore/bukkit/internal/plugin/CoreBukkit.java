@@ -13,6 +13,9 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
     super(bootstrap);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPostEnable() {
     super.onPostEnable();
@@ -20,6 +23,9 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
     getServerManager().putServer(server.getId(), server);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected PureEventBus<?> provideEventBus() {
     return new BukkitEventBus(this);
