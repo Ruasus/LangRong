@@ -10,7 +10,6 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +20,7 @@ import javax.sql.DataSource;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.StorageException;
+import me.ruasus.lrcore.common.external.utils.Strings;
 
 /**
  * SQL-backed repository for a domain schema.
@@ -167,10 +167,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       List<String> existing = new ArrayList<>();
       try (ResultSet result = metadata.getColumns(connection.getCatalog(), null, table, null)) {
         while (result.next())
-          existing.add(result.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+          existing.add(Strings.lower(result.getString("COLUMN_NAME")));
       }
       for (Map.Entry<String, String> column : columns.entrySet()) {
-        if (!existing.contains(column.getKey().toLowerCase(Locale.ROOT)))
+        if (!existing.contains(Strings.lower(column.getKey())))
           statement.executeUpdate("ALTER TABLE " + dialect.quote(table) + " ADD COLUMN " + dialect.quote(column.getKey()) + " " + column.getValue());
       }
     }
