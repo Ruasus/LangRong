@@ -32,20 +32,4 @@ public abstract class Dialect implements Method {
   public abstract Driver provideDriver() throws SQLException;
 
   public abstract String quote(String identifier);
-
-  public abstract String columnType(final Schema.Type type);
-
-  public abstract String insertIfAbsent(final String table, final List<String> keys, final List<String> values);
-
-  public abstract String upsert(final String table, final List<String> keys, final List<String> values);
-
-  public abstract String url(final Settings.Embedded settings, final Path directory);
-
-  protected final String join(final List<String> identifiers) {
-    return identifiers.stream().map(this::quote).collect(Collectors.joining(", "));
-  }
-
-  protected static String placeholders(final int count) {
-    return String.join(", ", Collections.nCopies(count, "?"));
-  }
 }
