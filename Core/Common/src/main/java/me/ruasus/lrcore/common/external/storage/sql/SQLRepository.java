@@ -54,7 +54,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
-    try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("DELETE FROM " + dialect.quote(table) + " WHERE " + where)) {
+    try (
+      Connection connection = source.getConnection();
+      PreparedStatement statement = connection.prepareStatement("DELETE FROM " + dialect.quote(table) + " WHERE " + where)
+    ) {
       bind(statement, 1, type, key);
       return statement.executeUpdate() > 0;
     } catch (SQLException e) {
@@ -70,7 +73,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
-    try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("SELECT * FROM " + dialect.quote(table) + " WHERE " + where)) {
+    try (
+      Connection connection = source.getConnection();
+      PreparedStatement statement = connection.prepareStatement("SELECT * FROM " + dialect.quote(table) + " WHERE " + where)
+    ) {
       bind(statement, 1, type, key);
       try (ResultSet result = statement.executeQuery()) {
         return result.next() ? Optional.ofNullable(schema.codec().decode(read(result))) : Optional.empty();
@@ -86,7 +92,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public Map<K, V> findAll() {
     Map<K, V> records = new LinkedHashMap<>();
-    try (Connection connection = source.getConnection(); Statement statement = connection.createStatement(); ResultSet result = statement.executeQuery("SELECT * FROM " + dialect.quote(table))) {
+    try (
+      Connection connection = source.getConnection();
+      Statement statement = connection.createStatement();
+      ResultSet result = statement.executeQuery("SELECT * FROM " + dialect.quote(table))
+    ) {
       while (result.next()) {
         Map<String, Object> row = read(result);
         records.put(schema.keyType().cast(row.get(schema.keyName())), schema.codec().decode(row));
@@ -111,7 +121,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.upsert(table, keys, columns);
-    try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+    try (
+      Connection connection = source.getConnection();
+      PreparedStatement statement = connection.prepareStatement(sql)
+    ) {
       bind(statement, 1, keyType, key);
       int index = 2;
       for (Schema.Field field : schema.fields()) {
@@ -138,7 +151,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.insertIfAbsent(table, keys, columns);
-    try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+    try (
+      Connection connection = source.getConnection();
+      PreparedStatement statement = connection.prepareStatement(sql)
+    ) {
       bind(statement, 1, keyType, key);
       int index = 2;
       for (Schema.Field field : schema.fields()) {
@@ -161,7 +177,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       columns.put(field.name(), dialect.columnType(field.type()));
     }
     String definitions = columns.entrySet().stream().map(entry -> dialect.quote(entry.getKey()) + " " + entry.getValue()).collect(Collectors.joining(", "));
-    try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
+    try (
+      Connection connection = source.getConnection();
+      Statement statement = connection.createStatement()
+    ) {
       statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + dialect.quote(table) + " (" + definitions + ", PRIMARY KEY (" + dialect.join(keys) + "))");
       DatabaseMetaData metadata = connection.getMetaData();
       List<String> existing = new ArrayList<>();
