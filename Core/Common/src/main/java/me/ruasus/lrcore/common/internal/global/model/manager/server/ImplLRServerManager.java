@@ -29,6 +29,55 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
   }
 
   /**
+   * Creates a server record if one does not already exist.
+   *
+   * @param repository the server repository
+   * @param id the server identifier
+   * @return {@code true} if the record was created
+   */
+  public boolean create(final Repository<String, CoreServerRecord> repository, final String id) {
+    LRServer server = getServer(id);
+    int maxPlayers = server != null ? server.getMaxPlayers() : 0;
+    return repository.saveIfAbsent(id, new CoreServerRecord(id, null, maxPlayers));
+  }
+
+  /**
+   * Deletes a server record and resets its live display and proxy player limit.
+   *
+   * @param repository the server repository
+   * @param id the server identifier
+   * @return {@code true} if a record was deleted
+   */
+  public boolean delete(final Repository<String, CoreServerRecord> repository, final String id) {
+    if (!repository.delete(id))
+      return false;
+    if (getServer(id) instanceof PureServer server) {
+      server.setDisplay(null);
+      if (server instanceof AbsServer proxy)
+        proxy.setMaxPlayers(0);
+    }
+    return true;
+  }
+
+  /**
+   * Saves a server's display name and updates its live representation.
+   *
+   * @param repository the server repository
+   * @param id the server identifier
+   * @param display the display name
+   * @return {@code true} if the record exists and was updated
+   */
+  public boolean setDisplay(final Repository<String, CoreServerRecord> repository, final String id, final String display) {
+    CoreServerRecord record = repository.find(id).orElse(null);
+    if (record == null)
+      return false;
+    repository.save(id, new CoreServerRecord(record.id(), display, record.maxPlayers()));
+    if (getServer(id) instanceof PureServer server)
+      server.setDisplay(display);
+    return true;
+  }
+
+  /**
    * Saves the backend's maximum player count while preserving its stored display name.
    */
   public void save(final Repository<String, CoreServerRecord> repository, final LRServer server) {
