@@ -10,10 +10,10 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
@@ -145,7 +145,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
         columns.add(field.name());
       }
     }
-    Map<String, Object> row = schema.codec().encode(value);
+    Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.insertIfAbsent(table, keys, columns);
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
