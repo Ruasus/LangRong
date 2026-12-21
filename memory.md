@@ -2,7 +2,6 @@
 
 ## 1. Design latitude specific to this project
 
-- The user is not asking the assistant to blindly follow the user's proposed architecture. Treat user proposals as ideas to evaluate, not binding design constraints, unless the user explicitly makes a particular constraint mandatory.
 - Legacy code is evidence of behavior and requirements, not a blueprint. Extract useful ideas; do not port its architecture or code wholesale.
 - Keep a distinction between an architecture recommendation and an accepted decision. The table-ownership and cross-plugin query questions below are still open.
 
@@ -10,11 +9,9 @@
 
 ### Core lifecycle and services
 
-- Core is the runtime owner for services shared by first-party plugins.
 - `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. The intended implementation used `ImplLRPlayerManager` and `ImplLRServerManager`, with `PureAPIProvider<?> apiProvider` and `PureEventBus<?, B> eventBus`. Keep manager fields together with the API/event infrastructure.
 - `LRPluginBootstrap` is the platform-facing bootstrap contract. Known members include `getType`, `getVersion`, `getDataDirectory`, `getPluginLogger`, `getResourceStream`, and the required `isPluginEnabled(String)`.
 - Plugin disable should be idempotent. Avoid introducing a universal `shutdown()` method into a cross-platform contract without a concrete need; platform lifecycle differences (notably Bungee/Velocity) made that questionable.
-- Core should coordinate shutdown of its child plugins. Do not assign that responsibility to a plugin-specific manager such as an Auth manager.
 - Hub's `Common` layer was justified by genuinely shared behavior, including `getPluginName()` returning `LRHub`. Do not force Paper/Purpur through Bukkit when they need distinct overrides.
 
 ### Events, hooks, and integrations
@@ -35,8 +32,6 @@ These are design directions, not proof that each type exists in the current sour
 - PlaceholderAPI's `%lr_player_name%` has a Bukkit Player limitation; platform-neutral audience/context design must account for this rather than assume Bukkit. MiniMessage contexts also need to fit the audience model.
 
 ## 3. Configuration resources and file managers
-
-Configuration/template management and persistent application data are separate domains. Do not reuse config managers as the data-storage backend.
 
 ### Resource declaration
 
@@ -201,9 +196,6 @@ At source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
 - `FileDispatcher`, `PureFileManager`, `JSONManager`, and `YAMLManager` were config/template managers, not data repositories.
 
 
-## 7. Java preferences not already in `.md`
+## 7. Small code-style details
 
-- Use 2-space indentation.
-- Align continuation lines in multiline calls/constructors to the user's examples.
-- Put a three-line Javadoc containing `{@inheritDoc}` before every Java `@Override`, unless it already exists or the user explicitly directs otherwise.
 - Avoid unnecessary blank lines; keep closely related fields together.
