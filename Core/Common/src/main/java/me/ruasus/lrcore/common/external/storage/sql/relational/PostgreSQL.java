@@ -5,9 +5,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import me.ruasus.langrong.common.external.storage.Method;
-import me.ruasus.langrong.common.external.storage.Schema;
-import me.ruasus.langrong.common.external.storage.sql.Dialect;
+import me.ruasus.lrcore.common.external.storage.Method;
+import me.ruasus.lrcore.common.external.storage.Schema;
+import me.ruasus.lrcore.common.external.storage.sql.Dialect;
 
 public final class PostgreSQL extends Dialect {
   /**
