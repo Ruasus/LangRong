@@ -11,9 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import me.ruasus.lrcore.common.external.storage.Method;
-import me.ruasus.lrcore.common.external.storage.Schema;
-import me.ruasus.lrcore.common.external.storage.Settings;
-
 public abstract class Dialect implements Method {
   private static final Set<Class<? extends Dialect>> REGISTERED = ConcurrentHashMap.newKeySet();
 
