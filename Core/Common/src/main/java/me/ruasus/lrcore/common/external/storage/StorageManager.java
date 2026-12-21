@@ -68,32 +68,17 @@ public final class StorageManager {
       throw new IllegalArgumentException("Unknown storage.method: " + method, e);
     }
     return switch (type.getCategory()) {
-      case DOCUMENT -> new Document(type, config.getString("storage.data.address", "localhost"), config.getString("storage.data.username", ""), config.getString("storage.data.password", ""), config.getString("storage.data.database", "minecraft"), config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""));
-      case EMBEDDED -> new Embedded(type, config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""));
-      case FILE -> new Local(type);
-      case RELATIONAL -> new Relational(type, config.getString("storage.data.address", "localhost"), config.getString("storage.data.username", ""), config.getString("storage.data.password", ""), config.getString("storage.data.database", "minecraft"), config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""), config.getInt("storage.data.pool.maximum_pool_size", 10), config.getInt("storage.data.pool.minimum_idle", 2), config.getLong("storage.data.pool.connection_timeout", 5000), config.getLong("storage.data.pool.idle_timeout", 600000), config.getLong("storage.data.pool.max_lifetime", 1800000));
+      case DOCUMENT -> new Settings.Document(type, config.getString("storage.data.address", "localhost"), config.getString("storage.data.username", ""), config.getString("storage.data.password", ""), config.getString("storage.data.database", "minecraft"), config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""));
+      case EMBEDDED -> new Settings.Embedded(type, config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""));
+      case FILE -> new Settings.Local(type);
+      case RELATIONAL -> new Settings.Relational(type, config.getString("storage.data.address", "localhost"), config.getString("storage.data.username", ""), config.getString("storage.data.password", ""), config.getString("storage.data.database", "minecraft"), config.getString("storage.data.table_prefix", "lr_"), config.getString("storage.data.params", ""), config.getInt("storage.data.pool.maximum_pool_size", 10), config.getInt("storage.data.pool.minimum_idle", 2), config.getLong("storage.data.pool.connection_timeout", 5000), config.getLong("storage.data.pool.idle_timeout", 600000), config.getLong("storage.data.pool.max_lifetime", 1800000));
     };
-  }
-
-  private sealed interface Settings permits Document, Embedded, Local, Relational {
   }
 
   private record Active(Storage storage, Map<String, Repository<?, ?>> repositories) {
     private Active(final Storage storage) {
       this(storage, new ConcurrentHashMap<>());
     }
-  }
-
-  private record Document(Method.Type type, String address, String username, String password, String database, String prefix, String params) implements Settings {
-  }
-
-  private record Embedded(Method.Type type, String prefix, String params) implements Settings {
-  }
-
-  private record Local(Method.Type type) implements Settings {
-  }
-
-  private record Relational(Method.Type type, String address, String username, String password, String database, String prefix, String params, int maximumPoolSize, int minimumIdle, long connectionTimeout, long idleTimeout, long maxLifetime) implements Settings {
   }
 
   private final class Handle<K, V> implements Repository<K, V> {
