@@ -1,16 +1,13 @@
 package me.ruasus.lrcore.common.external.storage.sql;
 
-import java.nio.file.Path;
 import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 import me.ruasus.lrcore.common.external.storage.Method;
+
 public abstract class Dialect implements Method {
   private static final Set<Class<? extends Dialect>> REGISTERED = ConcurrentHashMap.newKeySet();
 
