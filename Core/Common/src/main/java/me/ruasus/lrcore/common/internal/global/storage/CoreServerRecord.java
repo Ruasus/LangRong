@@ -15,21 +15,24 @@ import me.ruasus.lrcore.common.external.storage.Schema;
  */
 public record CoreServerRecord(String id, String display, int maxPlayers) {
   public static final Schema<String, CoreServerRecord> SCHEMA = new Schema<>(
-      "servers",
-      "id",
-      String.class,
-      List.of(
-          new Schema.Field("display", Schema.Type.STRING),
-          new Schema.Field("max_players", Schema.Type.INT)),
-      new Codec());
+    "servers",
+    "id",
+    String.class,
+    List.of(
+      new Schema.Field("display", Schema.Type.STRING),
+      new Schema.Field("max_players", Schema.Type.INT)
+    ),
+    new Codec()
+  );
 
   private static final class Codec implements Schema.Codec<CoreServerRecord> {
     @Override
     public CoreServerRecord decode(final Map<String, Object> row) {
       return new CoreServerRecord(
-          (String) row.get("id"),
-          (String) row.get("display"),
-          ((Number) row.get("max_players")).intValue());
+        (String) row.get("id"),
+        (String) row.get("display"),
+        ((Number) row.get("max_players")).intValue()
+      );
     }
 
     @Override
