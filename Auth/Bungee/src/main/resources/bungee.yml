@@ -1,8 +1,0 @@
-author: Ruasus
-
-name: ${name}
-version: ${version}
-main: ${main}
-
-depends:
-  - LRCore
