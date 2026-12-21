@@ -35,7 +35,8 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
    * @param id the server identifier
    * @return {@code true} if the record was created
    */
-  public boolean create(final Repository<String, CoreServerRecord> repository, final String id) {
+  public boolean create(final Repository<String, CoreServerRecord> repository, String id) {
+    id = Strings.lower(id);
     LRServer server = getServer(id);
     int maxPlayers = server != null ? server.getMaxPlayers() : 0;
     return repository.saveIfAbsent(id, new CoreServerRecord(id, null, maxPlayers));
@@ -48,7 +49,8 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
    * @param id the server identifier
    * @return {@code true} if a record was deleted
    */
-  public boolean delete(final Repository<String, CoreServerRecord> repository, final String id) {
+  public boolean delete(final Repository<String, CoreServerRecord> repository, String id) {
+    id = Strings.lower(id);
     if (!repository.delete(id))
       return false;
     if (getServer(id) instanceof PureServer server) {
@@ -67,7 +69,8 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
    * @param display the display name
    * @return {@code true} if the record exists and was updated
    */
-  public boolean setDisplay(final Repository<String, CoreServerRecord> repository, final String id, final String display) {
+  public boolean setDisplay(final Repository<String, CoreServerRecord> repository, String id, final String display) {
+    id = Strings.lower(id);
     CoreServerRecord record = repository.find(id).orElse(null);
     if (record == null)
       return false;
