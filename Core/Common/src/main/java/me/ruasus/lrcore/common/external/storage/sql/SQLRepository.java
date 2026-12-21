@@ -51,7 +51,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
    */
   @Override
   public boolean delete(final K key) {
-    Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (
@@ -70,7 +74,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
    */
   @Override
   public Optional<V> find(final K key) {
-    Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (
@@ -112,7 +120,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
    */
   @Override
   public void save(final K key, final V value) {
-    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
@@ -142,7 +154,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
    */
   @Override
   public boolean saveIfAbsent(final K key, final V value) {
-    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     List<String> keys = List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
@@ -168,7 +184,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private void createTable() throws SQLException {
-    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     Map<String, String> columns = new LinkedHashMap<>();
     List<String> keys = new ArrayList<>();
     columns.put(schema.keyName(), dialect.columnType(keyType));
@@ -220,7 +240,11 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
 
   private Map<String, Object> read(final ResultSet result) throws SQLException {
     Map<String, Object> row = new LinkedHashMap<>();
-    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
+    Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID
+      : schema.keyType() == Long.class ? Schema.Type.LONG
+      : schema.keyType() == Integer.class ? Schema.Type.INT
+      : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN
+      : Schema.Type.STRING;
     if (keyType == Schema.Type.UUID) {
       String value = result.getString(schema.keyName());
       row.put(schema.keyName(), value == null ? null : UUID.fromString(value));
