@@ -203,7 +203,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       UUID uuid = (UUID) value;
       if (uuid == null) {
         statement.setNull(index, Types.BIGINT);
-        statement.setNull(index + 1, java.sql.Types.BIGINT);
+        statement.setNull(index + 1, Types.BIGINT);
       } else {
         statement.setLong(index, uuid.getMostSignificantBits());
         statement.setLong(index + 1, uuid.getLeastSignificantBits());
@@ -214,7 +214,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       statement.setNull(index, switch (type) {
         case BOOLEAN -> Types.BOOLEAN;
         case INT -> Types.INTEGER;
-        case LONG -> java.sql.Types.BIGINT;
+        case LONG -> Types.BIGINT;
         case STRING -> Types.VARCHAR;
         case UUID -> throw new IllegalStateException();
       });
