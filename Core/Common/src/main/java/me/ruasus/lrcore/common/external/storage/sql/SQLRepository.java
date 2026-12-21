@@ -6,12 +6,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
@@ -50,7 +53,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   public boolean delete(final K key) {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
-    String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(java.util.stream.Collectors.joining(" AND "));
+    String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("DELETE FROM " + dialect.quote(table) + " WHERE " + where)) {
       bind(statement, 1, type, key);
       return statement.executeUpdate() > 0;
@@ -102,19 +105,15 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
-    List<Schema.Type> types = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
       if (field.type() == Schema.Type.UUID) {
         columns.add(field.name() + "_most");
         columns.add(field.name() + "_least");
-        types.add(field.type());
-        types.add(field.type());
       } else {
         columns.add(field.name());
-        types.add(field.type());
       }
     }
-    Map<String, Object> row = schema.codec().encode(value);
+    Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.upsert(table, keys, columns);
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -190,7 +189,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       List<String> existing = new ArrayList<>();
       try (ResultSet result = metadata.getColumns(connection.getCatalog(), null, table, null)) {
         while (result.next())
-          existing.add(result.getString("COLUMN_NAME").toLowerCase(java.util.Locale.ROOT));
+          existing.add(result.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
       }
       for (Map.Entry<String, String> column : columns.entrySet()) {
         if (!existing.contains(column.getKey().toLowerCase(java.util.Locale.ROOT)))
@@ -203,7 +202,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     if (type == Schema.Type.UUID) {
       UUID uuid = (UUID) value;
       if (uuid == null) {
-        statement.setNull(index, java.sql.Types.BIGINT);
+        statement.setNull(index, Types.BIGINT);
         statement.setNull(index + 1, java.sql.Types.BIGINT);
       } else {
         statement.setLong(index, uuid.getMostSignificantBits());
@@ -213,10 +212,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     }
     if (value == null) {
       statement.setNull(index, switch (type) {
-        case BOOLEAN -> java.sql.Types.BOOLEAN;
-        case INT -> java.sql.Types.INTEGER;
+        case BOOLEAN -> Types.BOOLEAN;
+        case INT -> Types.INTEGER;
         case LONG -> java.sql.Types.BIGINT;
-        case STRING -> java.sql.Types.VARCHAR;
+        case STRING -> Types.VARCHAR;
         case UUID -> throw new IllegalStateException();
       });
       return;
