@@ -1,0 +1,8 @@
+{
+  "server_open": {
+    "content": "**Server has opened**"
+  },
+  "server_close": {
+    "content": "**Server has closed**"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "authors": ["Ruasus"],
+  "version": "${version}",
+  "id": "${id}",
+  "name": "${name}",
+  "main": "${main}",
+  "dependencies": [
+    {"id": "lrauth", "optional": true},
+    {"id": "lrcore"}
+  ]
+}

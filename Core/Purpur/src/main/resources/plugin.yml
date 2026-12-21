@@ -1,0 +1,13 @@
+author: Ruasus
+
+name: ${name}
+version: ${version}
+api-version: ${api_version}
+main: ${main}
+
+softdepend:
+  - LuckPerms
+  - PlaceholderAPI
+
+commands:
+  lrcorepurpur: {}

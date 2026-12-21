@@ -1,0 +1,20 @@
+worlds:
+  - "lobby"
+spawn:
+  x: 0.5
+  y: -60
+  z: 0.5
+  yaw: 0
+  pitch: 0
+disable:
+  block_break: true
+  block_place: true
+  damage: true
+  drop_item: true
+  interact: true
+  interact_entity: true
+  item_consume: true
+  inventory_click: true
+  inventory_drag: true
+  pickup_item: true
+  swap_hand_items: true

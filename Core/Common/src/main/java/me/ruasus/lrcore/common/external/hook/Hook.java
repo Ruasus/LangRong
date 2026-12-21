@@ -1,0 +1,26 @@
+package me.ruasus.lrcore.common.external.hook;
+
+/**
+ * Represents an optional integration with an external plugin or service.
+ *
+ * <p>A hook is responsible for managing its own integration lifecycle.
+ */
+public interface Hook {
+
+  /**
+   * Gets the unique identifier of this hook.
+   *
+   * @return the hook identifier
+   */
+  String getId();
+
+  /**
+   * Enables this hook.
+   */
+  void enable();
+
+  /**
+   * Disables this hook and releases its resources.
+   */
+  void disable();
+}

@@ -1,0 +1,18 @@
+prefix: "<white>[<b><gradient:#00FF00:#AAFFAA>Làng Rong<reset><white>] "
+
+sender:
+  message:
+    plugin_reloaded: "<green>Plugin reloaded<white>."
+    no_permission: "<red>You do not have permission to execute this command."
+    join: "<white>[<green>+<white>] <u><aqua>lr_player_name>"
+    switch: "<white>[lr_player_previous_<lr_server_display> <white>-> lr_player_current_<lr_server_display><white>] <u><aqua>lr_player_name>"
+    quit: "<white>[<red>-<white>] <u><aqua>lr_player_name>"
+    silent_join: "<white>[<green>+<white> <gray>(silent)<white>] <u><aqua>lr_player_name>"
+    silent_switch: "<white>[lr_player_previous_<lr_server_display> <white>-> lr_player_current_<lr_server_display><white> <gray>(silent)<white>] <u><aqua>lr_player_name>"
+    silent_leave: "<white>[<red>-<white> <gray>(silent)<white>] <u><aqua>lr_player_name>"
+    chat: "<b><white>〖<reset><b><green><lr_player_world><b><white>〗<reset><lr_player_prefix> <white>lr_player_name: <white><lr_message>"
+
+server:
+  message:
+    plugin_enabled: "<green>Enabled<white>."
+    plugin_disabled: "<red>Disabled<white>."

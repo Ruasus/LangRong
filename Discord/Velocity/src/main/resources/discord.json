@@ -1,0 +1,18 @@
+{
+  "sync_success": {
+    "embeds": [
+      {
+        "description": "**✅ Account linked successfully. Have fun!**",
+        "color": 65280
+      }
+    ]
+  },
+  "sync_wrong": {
+    "embeds": [
+      {
+        "description": "**❌ Invalid code. Please try again.**",
+        "color": 16711680
+      }
+    ]
+  }
+}
