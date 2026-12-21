@@ -33,21 +33,13 @@ public abstract class Dialect implements Method {
 
   public abstract String quote(String identifier);
 
-  public String columnType(final Schema.Type type) {
-    throw new UnsupportedOperationException("Not implemented yet.");
-  }
+  public abstract String columnType(final Schema.Type type);
 
-  public String insertIfAbsent(final String table, final List<String> keys, final List<String> values) {
-    throw new UnsupportedOperationException("Not implemented yet.");
-  }
+  public abstract String insertIfAbsent(final String table, final List<String> keys, final List<String> values);
 
-  public String upsert(final String table, final List<String> keys, final List<String> values) {
-    throw new UnsupportedOperationException("Not implemented yet.");
-  }
+  public abstract String upsert(final String table, final List<String> keys, final List<String> values);
 
-  public String url(final Settings.Embedded settings, final Path directory) {
-    throw new UnsupportedOperationException("Not implemented yet.");
-  }
+  public abstract String url(final Settings.Embedded settings, final Path directory);
 
   protected final String join(final List<String> identifiers) {
     return identifiers.stream().map(this::quote).collect(Collectors.joining(", "));
