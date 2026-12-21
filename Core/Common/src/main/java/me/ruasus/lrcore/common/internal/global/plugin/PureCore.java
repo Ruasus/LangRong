@@ -4,7 +4,6 @@ import java.util.List;
 
 import me.ruasus.lrcore.api.LRCore;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
-import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.hook.HookManager;
@@ -19,7 +18,7 @@ import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServer
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
-  private final LRServerManager serverManager = new ImplLRServerManager();
+  private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
   private PureAPIProvider<?> apiProvider;
   private PureEventBus<?> eventBus;
@@ -78,7 +77,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     return playerManager;
   }
 
-  public final LRServerManager getServerManager() {
+  public final ImplLRServerManager getServerManager() {
     return serverManager;
   }
 
