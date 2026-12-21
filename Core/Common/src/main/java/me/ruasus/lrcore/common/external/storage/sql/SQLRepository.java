@@ -52,7 +52,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public boolean delete(final K key) {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
+    List<String> keys = List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("DELETE FROM " + dialect.quote(table) + " WHERE " + where)) {
       bind(statement, 1, type, key);
@@ -68,8 +68,8 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public Optional<V> find(final K key) {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
-    String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(java.util.stream.Collectors.joining(" AND "));
+    List<String> keys = List.of(schema.keyName());
+    String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("SELECT * FROM " + dialect.quote(table) + " WHERE " + where)) {
       bind(statement, 1, type, key);
       try (ResultSet result = statement.executeQuery()) {
@@ -103,7 +103,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public void save(final K key, final V value) {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
+    List<String> keys = List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
       columns.add(field.name());
@@ -116,7 +116,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       int index = 2;
       for (Schema.Field field : schema.fields()) {
         bind(statement, index, field.type(), row.get(field.name()));
-        index += field.type() == Schema.Type.UUID ? 2 : 1;
+        index++;
       }
       statement.executeUpdate();
     } catch (SQLException e) {
@@ -130,7 +130,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public boolean saveIfAbsent(final K key, final V value) {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
+    List<String> keys = List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
       columns.add(field.name());
@@ -143,7 +143,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       int index = 2;
       for (Schema.Field field : schema.fields()) {
         bind(statement, index, field.type(), row.get(field.name()));
-        index += field.type() == Schema.Type.UUID ? 2 : 1;
+        index++;
       }
       return statement.executeUpdate() > 0;
     } catch (SQLException e) {
@@ -160,7 +160,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     for (Schema.Field field : schema.fields()) {
       columns.put(field.name(), dialect.columnType(field.type()));
     }
-    String definitions = columns.entrySet().stream().map(entry -> dialect.quote(entry.getKey()) + " " + entry.getValue()).collect(java.util.stream.Collectors.joining(", "));
+    String definitions = columns.entrySet().stream().map(entry -> dialect.quote(entry.getKey()) + " " + entry.getValue()).collect(Collectors.joining(", "));
     try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
       statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + dialect.quote(table) + " (" + definitions + ", PRIMARY KEY (" + dialect.join(keys) + "))");
       DatabaseMetaData metadata = connection.getMetaData();
@@ -170,7 +170,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
           existing.add(result.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
       }
       for (Map.Entry<String, String> column : columns.entrySet()) {
-        if (!existing.contains(column.getKey().toLowerCase(java.util.Locale.ROOT)))
+        if (!existing.contains(column.getKey().toLowerCase(Locale.ROOT)))
           statement.executeUpdate("ALTER TABLE " + dialect.quote(table) + " ADD COLUMN " + dialect.quote(column.getKey()) + " " + column.getValue());
       }
     }
