@@ -28,6 +28,14 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
     }
   }
 
+  /**
+   * Saves the backend's maximum player count while preserving its stored display name.
+   */
+  public void save(final Repository<String, CoreServerRecord> repository, final LRServer server) {
+    String display = repository.find(server.getId()).map(CoreServerRecord::display).orElse(null);
+    repository.save(server.getId(), new CoreServerRecord(server.getId(), display, server.getMaxPlayers()));
+  }
+
   public void putServer(String id, LRServer server) {
     put(id, server);
   }
