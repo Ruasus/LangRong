@@ -60,10 +60,7 @@ public class MySQL extends Dialect {
    */
   @Override
   public final String upsert(final String table, final List<String> keys, final List<String> values) {
-    String updates = values.stream()
-      .map(this::quote)
-      .map(column -> column + " = VALUES(" + column + ")")
-      .collect(Collectors.joining(", "));
+    String updates = values.stream().map(this::quote).map(column -> column + " = VALUES(" + column + ")").collect(Collectors.joining(", "));
     return "INSERT INTO " + quote(table) + " (" + join(keys) + ", " + join(values) + ") VALUES (" + placeholders(keys.size() + values.size()) + ") ON DUPLICATE KEY UPDATE " + updates;
   }
 }

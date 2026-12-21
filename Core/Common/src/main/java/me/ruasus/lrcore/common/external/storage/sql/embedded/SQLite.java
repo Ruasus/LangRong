@@ -5,9 +5,9 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import me.ruasus.lrcore.common.external.storage.Method;
-import me.ruasus.lrcore.common.external.storage.Schema;
-import me.ruasus.lrcore.common.external.storage.sql.Dialect;
+import me.ruasus.langrong.common.external.storage.Method;
+import me.ruasus.langrong.common.external.storage.Schema;
+import me.ruasus.langrong.common.external.storage.sql.Dialect;
 
 public final class SQLite extends Dialect {
   /**
@@ -58,10 +58,7 @@ public final class SQLite extends Dialect {
    */
   @Override
   public String upsert(final String table, final List<String> keys, final List<String> values) {
-    String updates = values.stream()
-      .map(this::quote)
-      .map(column -> column + " = excluded." + column)
-      .collect(Collectors.joining(", "));
+    String updates = values.stream().map(this::quote).map(column -> column + " = excluded." + column).collect(Collectors.joining(", "));
     return "INSERT INTO " + quote(table) + " (" + join(keys) + ", " + join(values) + ") VALUES (" + placeholders(keys.size() + values.size()) + ") ON CONFLICT (" + join(keys) + ") DO UPDATE SET " + updates;
   }
 }
