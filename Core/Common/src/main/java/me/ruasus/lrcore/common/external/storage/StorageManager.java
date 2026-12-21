@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.external.storage;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -8,17 +9,23 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
 
 import me.ruasus.lrcore.common.external.storage.file.ConfigSource;
+import me.ruasus.lrcore.common.external.storage.sql.Dialect;
+import me.ruasus.lrcore.common.external.storage.sql.SQLManager;
+import me.ruasus.lrcore.common.external.storage.sql.embedded.H2;
+import me.ruasus.lrcore.common.external.storage.sql.embedded.SQLite;
 import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class StorageManager {
   private final Map<String, Schema<?, ?>> schemas = new HashMap<>();
   private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
   private final ConfigSource config;
+  private final Path directory;
   private volatile Active active;
   private volatile Settings settings;
 
-  public StorageManager(final ConfigSource config) {
+  public StorageManager(final ConfigSource config, final Path directory) {
     this.config = config;
+    this.directory = directory;
     makeIfChanged();
   }
 
@@ -55,8 +62,22 @@ public final class StorageManager {
     return new Handle<>(schema.name());
   }
 
+  private static Dialect provideDialect(final Method.Type type) {
+    return switch (type) {
+      case H2 -> new H2();
+      case SQLITE -> new SQLite();
+      default -> throw new IllegalArgumentException(type + " is not a SQL storage type.");
+    };
+  }
+
   private Storage create(final Settings settings) {
-    throw new UnsupportedOperationException("Undeveloped operation.");
+    return switch (settings) {
+      case Settings.Embedded embedded -> {
+        final Dialect dialect = provideDialect(embedded.type());
+        yield new SQLManager(dialect, new SQLManager.Config(dialect.url(embedded, directory), "", "", embedded.prefix(), 10, 2, 5000, 600000, 1800000));
+      }
+      default -> throw new UnsupportedOperationException("Undeveloped operation.");
+    };
   }
 
   private Settings read() {
