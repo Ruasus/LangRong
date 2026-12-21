@@ -1,28 +1,8 @@
 package me.ruasus.lrcore.common.external.storage.sql.embedded;
 
-import java.sql.Driver;
-import java.sql.SQLException;
-
-import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.sql.Dialect;
 
-public final class SQLite extends Dialect {
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public Method.Type getType() {
-    return Method.Type.SQLITE;
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public Driver provideDriver() throws SQLException {
-    return new org.sqlite.JDBC();
-  }
-
+public final class SQLite implements Dialect {
   /**
    * {@inheritDoc}
    */
