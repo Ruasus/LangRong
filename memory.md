@@ -1,24 +1,12 @@
 # LangRong — project memory
 
-> This file supplements the fixed session instructions. The session sequence is: read the servicemember skill, read `.md`, then read this file. Do not repeat the generic workflow, role instructions, architecture principles, terminology, or formatting rules already defined by those fixed sources. If something here appears to conflict with `.md`, follow `.md` unless a newer explicit user instruction says otherwise.
-
 ## 1. Design latitude specific to this project
 
-- The project is not in production and has no live users; migration cost is low.
 - The user is not asking the assistant to blindly follow the user's proposed architecture. Treat user proposals as ideas to evaluate, not binding design constraints, unless the user explicitly makes a particular constraint mandatory.
-- Existing files, APIs, and architecture may be replaced or deleted when a cleaner design has higher ROI. Do not preserve a weak abstraction merely because it already exists or because it was previously discussed.
 - Legacy code is evidence of behavior and requirements, not a blueprint. Extract useful ideas; do not port its architecture or code wholesale.
 - Keep a distinction between an architecture recommendation and an accepted decision. The table-ownership and cross-plugin query questions below are still open.
 
-## 2. Current repository reference
-
-- Active repository: [Ruasus/LangRong](https://github.com/Ruasus/LangRong), branch `main`.
-- Legacy reference: [Ruasus/LangRong-old](https://github.com/Ruasus/LangRong-old), with the main/root implementation and `root/another`.
-- Last verified active HEAD: `ad105d48522a03ad4c0455596b965721df6adf41` — `Rewrite memory as a complete project handoff`.
-- The two commits immediately preceding it, `6cadb21` and `ad105d4`, changed only `memory.md`. The most recent source snapshot referenced below was inspected at `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`.
-- This is a snapshot of the areas previously inspected, not a claim about the live tree. Verify current HEAD and affected files before making code claims or changes.
-
-## 3. LangRong-specific architecture context
+## 2. LangRong-specific architecture context
 
 ### Core lifecycle and services
 
@@ -36,7 +24,6 @@
 - A previously chosen hook package was `common.internal.global.hook`.
 - Hook availability checks should go through `bootstrap.isPluginEnabled(...)`.
 - `LuckPermsHook` should obtain `LuckPermsProvider.get()` when used rather than retaining a cached provider field.
-- Keep interfaces and abstractions to actual consumer needs.
 
 ### Player and command API ideas
 
@@ -47,7 +34,7 @@ These are design directions, not proof that each type exists in the current sour
 - The intentionally narrow first command API was `CommandNode.literal(String)` and `CommandNode.permission(String)`.
 - PlaceholderAPI's `%lr_player_name%` has a Bukkit Player limitation; platform-neutral audience/context design must account for this rather than assume Bukkit. MiniMessage contexts also need to fit the audience model.
 
-## 4. Configuration resources and file managers
+## 3. Configuration resources and file managers
 
 Configuration/template management and persistent application data are separate domains. Do not reuse config managers as the data-storage backend.
 
@@ -75,9 +62,7 @@ Known area: `Core/Common/src/main/java/me/ruasus/lrcore/common/external/storage/
 - The failure type was renamed from `CorruptedFileException` to `FileAccessException`.
 - `MapManager`/`SetManager` concurrency/bulk mutation designs were discussed; verify current code before relying on exact methods or implementation details.
 
-These are project-specific requirements and design notes. Re-evaluate the actual implementation if a cleaner approach has better ROI.
-
-## 5. Storage — design discussion and legacy-derived requirements
+## 4. Storage — design discussion and legacy-derived requirements
 
 ### Goal and ownership boundary
 
@@ -86,7 +71,6 @@ The design discussion aimed for one Core-owned storage service shared by all fir
 - One shared SQL pool/DataSource is intended, not one JDBC Connection shared across operations. Each operation borrows and returns its own connection.
 - Core owns backend lifecycle. Individual plugins should not independently create/reload/close duplicate pools.
 - Connection-pool sharing does not imply shared table ownership. They are independent decisions.
-- These are design goals, not an instruction to preserve an existing Storage API. Reassess the entire architecture if a simpler and cleaner model has better ROI.
 
 ### Candidate concepts previously discussed
 
@@ -157,7 +141,7 @@ Do not silently resolve these as if a decision already exists. Derive the answer
 - PostgreSQL `LISTEN` uses a dedicated long-lived connection; do not treat it as an ordinary short-lived pool checkout.
 - A message component may share the Core SQL pool if configuration/runtime matches, but subscriptions, dedicated connections, reconnect, reload, and shutdown still need explicit lifecycle ownership.
 
-## 6. What legacy LangRong taught us
+## 5. What legacy LangRong taught us
 
 Inspected legacy main branch at `d7282fb1ca7f63ed554e25f7c2148c961793a8c7`.
 
@@ -206,7 +190,7 @@ Messaging references:
 - [PollingMessageBus](https://github.com/Ruasus/LangRong-old/blob/d7282fb1ca7f63ed554e25f7c2148c961793a8c7/another/Core/Common/src/main/java/me/ruasus/lrcore/common/external/messaging/sql/PollingMessageBus.java)
 - [PostgresMessageBus](https://github.com/Ruasus/LangRong-old/blob/d7282fb1ca7f63ed554e25f7c2148c961793a8c7/another/Core/Common/src/main/java/me/ruasus/lrcore/common/external/messaging/sql/PostgresMessageBus.java)
 
-## 7. Last inspected storage source state
+## 6. Last inspected storage source state
 
 At source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
 - Present storage-related files included `Method.java`, `StorageException.java`, `sql/Dialect.java`, H2/SQLite/MariaDB/MySQL/PostgreSQL dialect classes, and file config managers/dispatcher.
@@ -216,9 +200,8 @@ At source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
 - `Dialect.java` imported Schema/Settings types absent from the inspected tree. The storage implementation was incomplete/inconsistent at that snapshot.
 - `FileDispatcher`, `PureFileManager`, `JSONManager`, and `YAMLManager` were config/template managers, not data repositories.
 
-Re-inspect live source before using this snapshot; later commits may have changed it.
 
-## 8. Java preferences not already in `.md`
+## 7. Java preferences not already in `.md`
 
 - Use 2-space indentation.
 - Align continuation lines in multiline calls/constructors to the user's examples.
