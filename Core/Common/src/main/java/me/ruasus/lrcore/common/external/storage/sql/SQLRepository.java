@@ -52,7 +52,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public boolean delete(final K key) {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
+    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(Collectors.joining(" AND "));
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("DELETE FROM " + dialect.quote(table) + " WHERE " + where)) {
       bind(statement, 1, type, key);
@@ -68,7 +68,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public Optional<V> find(final K key) {
     Schema.Type type = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
+    List<String> keys = type == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
     String where = keys.stream().map(column -> dialect.quote(column) + " = ?").collect(java.util.stream.Collectors.joining(" AND "));
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement("SELECT * FROM " + dialect.quote(table) + " WHERE " + where)) {
       bind(statement, 1, type, key);
@@ -103,22 +103,17 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public void save(final K key, final V value) {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
+    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
-      if (field.type() == Schema.Type.UUID) {
-        columns.add(field.name() + "_most");
-        columns.add(field.name() + "_least");
-      } else {
-        columns.add(field.name());
-      }
+      columns.add(field.name());
     }
     Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.upsert(table, keys, columns);
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, 1, keyType, key);
-      int index = keys.size() == 2 ? 3 : 2;
+      int index = 2;
       for (Schema.Field field : schema.fields()) {
         bind(statement, index, field.type(), row.get(field.name()));
         index += field.type() == Schema.Type.UUID ? 2 : 1;
@@ -135,22 +130,17 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public boolean saveIfAbsent(final K key, final V value) {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
-    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName() + "_most", schema.keyName() + "_least") : List.of(schema.keyName());
+    List<String> keys = keyType == Schema.Type.UUID ? List.of(schema.keyName()) : List.of(schema.keyName());
     List<String> columns = new ArrayList<>();
     for (Schema.Field field : schema.fields()) {
-      if (field.type() == Schema.Type.UUID) {
-        columns.add(field.name() + "_most");
-        columns.add(field.name() + "_least");
-      } else {
-        columns.add(field.name());
-      }
+      columns.add(field.name());
     }
     Map<String, Object> row = new LinkedHashMap<>(schema.codec().encode(value));
     row.put(schema.keyName(), key);
     String sql = dialect.insertIfAbsent(table, keys, columns);
     try (Connection connection = source.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, 1, keyType, key);
-      int index = keys.size() == 2 ? 3 : 2;
+      int index = 2;
       for (Schema.Field field : schema.fields()) {
         bind(statement, index, field.type(), row.get(field.name()));
         index += field.type() == Schema.Type.UUID ? 2 : 1;
@@ -165,22 +155,10 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     Map<String, String> columns = new LinkedHashMap<>();
     List<String> keys = new ArrayList<>();
-    if (keyType == Schema.Type.UUID) {
-      columns.put(schema.keyName() + "_most", dialect.columnType(Schema.Type.LONG));
-      columns.put(schema.keyName() + "_least", dialect.columnType(Schema.Type.LONG));
-      keys.add(schema.keyName() + "_most");
-      keys.add(schema.keyName() + "_least");
-    } else {
-      columns.put(schema.keyName(), dialect.columnType(keyType));
-      keys.add(schema.keyName());
-    }
+    columns.put(schema.keyName(), dialect.columnType(keyType));
+    keys.add(schema.keyName());
     for (Schema.Field field : schema.fields()) {
-      if (field.type() == Schema.Type.UUID) {
-        columns.put(field.name() + "_most", dialect.columnType(Schema.Type.LONG));
-        columns.put(field.name() + "_least", dialect.columnType(Schema.Type.LONG));
-      } else {
-        columns.put(field.name(), dialect.columnType(field.type()));
-      }
+      columns.put(field.name(), dialect.columnType(field.type()));
     }
     String definitions = columns.entrySet().stream().map(entry -> dialect.quote(entry.getKey()) + " " + entry.getValue()).collect(java.util.stream.Collectors.joining(", "));
     try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
@@ -200,14 +178,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
 
   private void bind(final PreparedStatement statement, final int index, final Schema.Type type, final Object value) throws SQLException {
     if (type == Schema.Type.UUID) {
-      UUID uuid = (UUID) value;
-      if (uuid == null) {
-        statement.setNull(index, Types.BIGINT);
-        statement.setNull(index + 1, Types.BIGINT);
-      } else {
-        statement.setLong(index, uuid.getMostSignificantBits());
-        statement.setLong(index + 1, uuid.getLeastSignificantBits());
-      }
+      statement.setString(index, value == null ? null : value.toString());
       return;
     }
     if (value == null) {
@@ -215,8 +186,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
         case BOOLEAN -> Types.BOOLEAN;
         case INT -> Types.INTEGER;
         case LONG -> Types.BIGINT;
-        case STRING -> Types.VARCHAR;
-        case UUID -> throw new IllegalStateException();
+        case STRING, UUID -> Types.VARCHAR;
       });
       return;
     }
@@ -225,7 +195,7 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
       case INT -> statement.setInt(index, ((Number) value).intValue());
       case LONG -> statement.setLong(index, ((Number) value).longValue());
       case STRING -> statement.setString(index, (String) value);
-      case UUID -> throw new IllegalStateException();
+      case UUID -> statement.setString(index, value.toString());
     }
   }
 
@@ -233,19 +203,15 @@ public final class SQLRepository<K, V> implements Repository<K, V> {
     Map<String, Object> row = new LinkedHashMap<>();
     Schema.Type keyType = schema.keyType() == UUID.class ? Schema.Type.UUID : schema.keyType() == Long.class ? Schema.Type.LONG : schema.keyType() == Integer.class ? Schema.Type.INT : schema.keyType() == Boolean.class ? Schema.Type.BOOLEAN : Schema.Type.STRING;
     if (keyType == Schema.Type.UUID) {
-      long most = result.getLong(schema.keyName() + "_most");
-      boolean mostNull = result.wasNull();
-      long least = result.getLong(schema.keyName() + "_least");
-      row.put(schema.keyName(), mostNull || result.wasNull() ? null : new UUID(most, least));
+      String value = result.getString(schema.keyName());
+      row.put(schema.keyName(), value == null ? null : UUID.fromString(value));
     } else {
       row.put(schema.keyName(), result.getObject(schema.keyName()));
     }
     for (Schema.Field field : schema.fields()) {
       if (field.type() == Schema.Type.UUID) {
-        long most = result.getLong(field.name() + "_most");
-        boolean mostNull = result.wasNull();
-        long least = result.getLong(field.name() + "_least");
-        row.put(field.name(), mostNull || result.wasNull() ? null : new UUID(most, least));
+        String value = result.getString(field.name());
+        row.put(field.name(), value == null ? null : UUID.fromString(value));
       } else {
         row.put(field.name(), result.getObject(field.name()));
       }

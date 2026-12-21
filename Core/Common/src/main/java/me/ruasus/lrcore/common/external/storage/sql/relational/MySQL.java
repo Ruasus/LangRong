@@ -42,7 +42,8 @@ public class MySQL extends Dialect {
     return switch (type) {
       case BOOLEAN -> "BOOLEAN";
       case INT -> "INT";
-      case LONG, UUID -> "BIGINT";
+      case LONG -> "BIGINT";
+      case UUID -> "CHAR(36)";
       case STRING -> "VARCHAR(255)";
     };
   }

@@ -43,7 +43,8 @@ public final class H2 extends Dialect {
     return switch (type) {
       case BOOLEAN -> "BOOLEAN";
       case INT -> "INTEGER";
-      case LONG, UUID -> "BIGINT";
+      case LONG -> "BIGINT";
+      case UUID -> "CHAR(36)";
       case STRING -> "VARCHAR(255)";
     };
   }

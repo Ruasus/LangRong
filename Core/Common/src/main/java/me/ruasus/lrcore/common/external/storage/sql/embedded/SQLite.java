@@ -40,7 +40,8 @@ public final class SQLite extends Dialect {
   @Override
   public String columnType(final Schema.Type type) {
     return switch (type) {
-      case BOOLEAN, INT, LONG, UUID -> "INTEGER";
+      case BOOLEAN, INT, LONG -> "INTEGER";
+      case UUID -> "TEXT";
       case STRING -> "TEXT";
     };
   }
