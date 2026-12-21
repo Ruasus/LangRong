@@ -15,7 +15,7 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
   }
 
   /**
-   * Registers the proxy's configured servers in the server manager.
+   *
    * {@inheritDoc}
    */
   @Override
@@ -28,7 +28,7 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
   }
 
   /**
-   * Creates the Bungee event bus for Core.
+   *
    * {@inheritDoc}
    */
   @Override
