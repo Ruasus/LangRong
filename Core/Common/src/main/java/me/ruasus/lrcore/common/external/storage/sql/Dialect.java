@@ -27,8 +27,6 @@ public abstract class Dialect implements Method {
     }
   }
 
-  public abstract Method.Type getType();
-
   public abstract Driver provideDriver() throws SQLException;
 
   public abstract String quote(String identifier);
