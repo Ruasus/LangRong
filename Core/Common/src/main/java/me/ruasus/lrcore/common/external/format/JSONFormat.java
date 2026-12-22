@@ -12,7 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * Parses and writes JSON data.
+ * Loads and dumps JSON data.
  */
 public final class JSONFormat {
   private JSONFormat() {
@@ -20,7 +20,7 @@ public final class JSONFormat {
   }
 
   /**
-   * Parses a JSON object.
+   * Loads a JSON object.
    *
    * @param reader the source reader
    * @return the loaded object, or {@code null} when the source is invalid or not an object

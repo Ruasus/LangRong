@@ -21,7 +21,7 @@ import org.yaml.snakeyaml.resolver.Resolver;
 import org.yaml.snakeyaml.serializer.Serializer;
 
 /**
- * Parses and writes YAML data.
+ * Loads and dumps YAML data.
  */
 public final class YAMLFormat {
   private YAMLFormat() {
@@ -29,10 +29,10 @@ public final class YAMLFormat {
   }
 
   /**
-   * Parses a YAML mapping without aliases or anchors.
+   * Loads a YAML mapping without aliases or anchors.
    *
    * @param reader the source reader
-   * @return the parsed mapping, or {@code null} when the source is invalid or unsupported
+   * @return the loaded mapping, or {@code null} when the source is invalid or unsupported
    * @throws IOException if an I/O error occurs
    */
   public static MappingNode load(final Reader reader) throws IOException {
