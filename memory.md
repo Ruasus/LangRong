@@ -60,7 +60,7 @@
 - `Repository.update` must check its condition and write in one atomic operation. Its updater must not change the key or produce side effects.
 - `Schema` has no version or migration members yet; the `Migration` design remains open.
 
-### Source state (HEAD `b498e8b`)
+### Source state (HEAD `ddbd354`; contract files committed in `b498e8b`)
 - Committed: `Storage`, `Schema`, `Repository`, `StorageException`, `sql/Dialect` (`quote`), H2, SQLite, MariaDB, MySQL, PostgreSQL dialects.
 - `Schema` and `Repository` contracts are in `common.external.storage`; runtime implementation remains to be designed in `common.internal`.
 
