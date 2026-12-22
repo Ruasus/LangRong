@@ -3,7 +3,7 @@
 ## 1. Design latitude specific to this project
 
 - Legacy code is evidence of behavior and requirements, not a blueprint. Extract useful ideas; do not port its architecture or code wholesale.
-- Keep a distinction between an architecture recommendation and an accepted decision. The table-ownership and cross-plugin query questions below are still open.
+- Keep a distinction between architecture recommendations and accepted decisions. Storage ownership and the seven storage decisions below are now accepted.
 
 ## 2. LangRong-specific architecture context
 
@@ -100,36 +100,34 @@ Previously discussed target behavior:
 - Backend switching is not data migration. SQL-to-file or SQL-vendor transfer requires an explicit migration/import-export workflow.
 - These are target behaviors to evaluate; do not preserve a flawed locking or generation design for compatibility.
 
-### Table ownership: current recommendation, not final decision
+### Accepted ownership and access decisions
 
-Two models were under discussion:
-1. INTER plugins contribute fields to shared tables.
-2. Each INTER owns its own tables.
+- Core owns the shared Storage runtime, backend lifecycle, connection pool, and schema-management mechanism.
+- Each INTER owns and defines its own domain schemas/tables. Core must not own Auth, Vanish, Discord, or other INTER business tables.
+- INTER plugins must not modify another INTER's schema or tables.
+- Cross-INTER data access must go through the owning INTER's API/service. Do not directly query or join another INTER's tables.
+- Each INTER manages transactions only within its own domain. No cross-INTER transaction support.
+- The common Repository API must provide atomic insert-if-absent, upsert, and conditional update. These operations are required by legacy Auth and Vanish use cases; backends must preserve their atomic semantics.
+- Schema evolution uses versioned migrations. Initial migrations may create tables; later schema changes require explicit versions and ordered execution. Do not infer destructive changes, type conversions, renames, or data transformations.
+- Switching Storage backend replaces the runtime only. Do not automatically migrate data between backends; data transfer requires an explicit migration/import workflow.
+- MessageBus is an independent service with a lifecycle separate from Storage. It may use Core-managed Storage connections/resources, but reconnect, subscriptions, dedicated connections, reload, and shutdown remain MessageBus responsibilities coordinated by Core.
+- Third-party plugins may register custom Storage methods/backends through an extensible provider registry. Keep Storage method/backend distinct from SQL dialect; do not use a closed enum/switch as the complete provider list.
 
-**Current assistant recommendation:** default to per-INTER tables while sharing the Core-owned backend/pool and stable storage service. Use common entity keys such as player UUID or server ID where relationships are needed. This recommendation has not been accepted as a final user decision.
+### Legacy evidence behind the decisions
 
-Illustrative split:
-- `auth_players`: UUID and authentication data.
-- `discord_players`: UUID and Discord identity.
-- `vanish_players`: UUID and vanish state.
-- `core_servers`: server ID and persistent fields genuinely owned by Core.
-- `discord_servers`: server ID and Discord webhook data.
+- Both legacy versions show no cross-INTER transaction use case.
+- Auth registration uses conditional update followed by insert-ignore; Vanish uses upsert. These establish the need for atomic conditional writes and upsert in the shared Repository contract.
+- Both legacy SQL implementations create tables and add missing columns, but neither provides versioned migrations. Versioned migrations are selected to make future schema changes explicit and ordered.
+- Both legacy implementations replace the DataSource/runtime on backend reload and provide no automatic data transfer. Keep backend switching separate from data migration.
+- The root implementation ties CoreMessenger closely to CoreRDBMS. The another experiment separates MessageBus and includes polling plus PostgreSQL LISTEN with a dedicated connection. The independent service lifecycle is the cleaner ownership boundary.
+- The another version's Database selection uses enum/switch and has no third-party provider registration. Replace that closed selection model with an extensible registry; distinguish backend methods from SQL dialects.
 
-Do not create a Core table just to hold an identity key another domain already uses. A hybrid model remains possible: Core-owned base data where Core truly owns it, plus INTER-owned domain tables.
+### Remaining design work
 
-If shared-table contributions are ultimately chosen, require explicit field ownership, collision handling, migration, updates limited to each plugin's fields, and no automatic deletion on plugin removal. SQL and file backends would need equivalent semantics.
-
-### Open storage questions
-
-- Can one INTER directly query/join data owned by another INTER through the shared Storage API, or must it use the owning plugin's service/API?
-- Is a cross-domain read model/query service needed?
-- Who owns transaction boundaries when an operation changes records from multiple plugin domains?
-- What atomic operations are needed by actual consumers across SQL and file backends?
-- What is the cleanest schema/migration model?
-- How should dedicated messaging resources interact with storage reload?
-
-Do not silently resolve these as if a decision already exists. Derive the answer from actual use cases and coupling costs.
-
+- The decisions above are closed. Continue consolidating legacy-derived ideas and checking their implications against current LangRong architecture before changing implementation files.
+- Do not reopen these decisions without new concrete evidence or an explicit user request.
+- Candidate class names and layering elsewhere in this section remain vocabulary, not an approved class layout.
+ 
 ### Messaging is not ordinary repository CRUD
 
 - Polling message bus is a separate consumer with its own lifecycle.
