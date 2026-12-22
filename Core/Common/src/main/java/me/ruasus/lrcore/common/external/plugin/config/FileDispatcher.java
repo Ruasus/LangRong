@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.storage.file.config.JSONManager;
-import me.ruasus.lrcore.common.external.storage.file.config.YAMLManager;
+import me.ruasus.lrcore.common.external.plugin.config.JSONManager;
+import me.ruasus.lrcore.common.external.plugin.config.YAMLManager;
 
 /**
  * Discovers bundled and user files and creates the corresponding file managers.
@@ -41,7 +41,7 @@ public final class FileDispatcher {
     final List<Path> files = prepare(names);
     final JSONManager json = jsonManager == null ? new JSONManager(plugin, List.of()) : jsonManager;
     final YAMLManager yaml = yamlManager == null ? new YAMLManager(plugin, List.of()) : yamlManager;
-    for (final PureFileManager<?> manager : List.of(json, yaml)) {
+    for (final PureConfigManager<?> manager : List.of(json, yaml)) {
       manager.load(files);
       manager.removeIf(key -> (names == null || names.contains(key + manager.getExtension())) && !Files.exists(directory.resolve(key + manager.getExtension())));
     }

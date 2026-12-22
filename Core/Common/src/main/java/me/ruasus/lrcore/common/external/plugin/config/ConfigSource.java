@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 /**
  * Provides typed access to configuration values.

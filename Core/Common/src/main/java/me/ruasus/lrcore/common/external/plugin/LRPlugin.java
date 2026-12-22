@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.storage.file.FileDispatcher;
+import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
 
 /**
  * Defines the common metadata, lifecycle, and bootstrap access exposed by an LRPlugin.

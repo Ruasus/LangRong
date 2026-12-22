@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file.config;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -19,10 +19,8 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
-import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
-public final class JSONConfigManager extends PureFileManager<JsonObject> {
+public final class JSONConfigManager extends PureConfigManager<JsonObject> {
   /**
    * Creates a manager and loads the discovered files.
    *

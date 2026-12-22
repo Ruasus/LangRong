@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
-public abstract class PureFileManager<T> extends MapManager<String, PureFileManager.Snapshot<T>> implements FileManager {
+public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> implements FileManager {
   private final LRPlugin plugin;
 
   /**
@@ -28,7 +28,7 @@ public abstract class PureFileManager<T> extends MapManager<String, PureFileMana
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public PureFileManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+  public PureConfigManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
     this.plugin = plugin;
     load(files);
   }

@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 /**
  * Defines the file format and bundled default resources managed by a file manager.

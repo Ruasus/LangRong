@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file.config;
+package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -31,10 +31,8 @@ import org.yaml.snakeyaml.resolver.Resolver;
 import org.yaml.snakeyaml.serializer.Serializer;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
-import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
-public final class YAMLConfigManager extends PureFileManager<MappingNode> {
+public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
   /**
    * Creates a manager and loads the discovered files.
    *
