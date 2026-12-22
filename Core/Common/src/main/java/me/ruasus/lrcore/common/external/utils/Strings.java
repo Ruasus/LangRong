@@ -17,7 +17,7 @@ public final class Strings {
    * @param ping the ping value in milliseconds
    * @return the formatted ping with a color tag and the {@code ms} suffix
    */
-  public static String formatPing(final long ping) {
+  public static String ping(final long ping) {
     return "<" + (ping < 100 ? "green" : ping < 200 ? "yellow" : "red") + ">" + ping + "ms";
   }
 
