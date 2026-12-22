@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.scheduler;
+package me.ruasus.lrcore.common.external.plugin.scheduler;
 
 import java.util.concurrent.Executor;
 
