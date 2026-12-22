@@ -74,7 +74,7 @@ The design discussion aimed for one Core-owned storage service shared by all fir
 ### Candidate concepts previously discussed
 
 Potential responsibilities included:
-- Stable Core-exposed `Storage` facade.
+- First-party `Storage` contract in `common.external.storage`, consumed by INTER/CHILD; runtime implementation and lifecycle management remain in `common.internal`. Do not expose this contract through public `LRCore`/`Core/API` to 3RD.
 - `StorageManager` for provider selection, active runtime, reload, and lifecycle.
 - Typed `Repository<K,V>` and `Schema<K,V>`.
 - Internal storage-neutral backend, with SQL/file families only if they genuinely reduce duplication.
@@ -106,6 +106,7 @@ Previously discussed target behavior:
 
 ### Accepted ownership and access decisions
 
+- The `Storage` contract belongs in `Core/Common/external/storage` for INTER/CHILD. Runtime implementation and lifecycle management belong in `Core/Common/internal`; do not expose Storage through `LRCore` or `Core/API` to 3RD.
 - Core owns the shared Storage runtime, backend lifecycle, connection pool, and schema-management mechanism.
 - Each INTER owns and defines its own domain schemas/tables. Core must not own Auth, Vanish, Discord, or other INTER business tables.
 - INTER plugins must not modify another INTER's schema or tables.
@@ -116,6 +117,12 @@ Previously discussed target behavior:
 - Switching Storage backend replaces the runtime only. Do not automatically migrate data between backends; data transfer requires an explicit migration/import workflow.
 - MessageBus is an independent service with a lifecycle separate from Storage. It may use Core-managed Storage connections/resources, but reconnect, subscriptions, dedicated connections, reload, and shutdown remain MessageBus responsibilities coordinated by Core.
 - Third-party plugins may register custom Storage methods/backends through an extensible provider registry. Keep Storage method/backend distinct from SQL dialect; do not use a closed enum/switch as the complete provider list.
+
+### Current contract implementation
+
+- `common.external.storage.Storage` declares `<K, V> Repository<K, V> register(LRPlugin plugin, Schema<K, V> schema)` and `void unregister(LRPlugin plugin)`.
+- `register` associates a plugin-owned schema with its repository. `unregister` removes that plugin's registrations, never its persisted data; repeated unregister must be safe.
+- `Schema` and `Repository` are not yet implemented. Their contracts and the `Migration` design remain open.
 
 ### Legacy evidence behind the decisions
 
@@ -189,7 +196,7 @@ Messaging references:
 
 ## 6. Last inspected storage source state
 
-At source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
+Historical source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
 - Present storage-related files included `Method.java`, `StorageException.java`, `sql/Dialect.java`, H2/SQLite/MariaDB/MySQL/PostgreSQL dialect classes, and file config managers/dispatcher.
 - `Method.Type` was a closed enum with EMBEDDED, FILE, RELATIONAL and H2, SQLITE, JSON, HOCON, YAML, TOML, MARIADB, MYSQL, POSTGRESQL values.
 - `Dialect` declared driver provisioning and identifier quoting; the SQL dialect classes were not complete storage backends.
@@ -231,3 +238,7 @@ Design lessons for LangRong:
 - Keep async execution, delayed/repeating scheduling, context-aware platform dispatch, and their lifecycle ownership explicit. Do not assume Storage's database executor and the platform scheduler are the same executor.
 - This is a reference pattern and design input, not approval to copy LuckPerms' exact class names, Sender model, method signatures, executor sizing, or lifecycle wholesale. Evaluate against LangRong's own audience/player/context abstractions before fixing the API.
 
+
+## 9. Current storage source update
+
+At commit `6e8a28e2ef0810a9451b603e89c29ea1be1edf51`, `Core/Common/src/main/java/me/ruasus/lrcore/common/external/storage/Storage.java` was added with the `register` and `unregister` contract described above. `Schema` and `Repository` remain absent at this point.
