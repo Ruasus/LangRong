@@ -62,7 +62,7 @@
 
 ### Source state (HEAD `ddbd354`; contract files committed in `b498e8b`)
 - Committed: `Storage`, `Schema`, `Repository`, `StorageException`, `sql/Dialect` (`quote`), H2, SQLite, MariaDB, MySQL, PostgreSQL dialects.
-- `Schema` and `Repository` contracts are in `common.external.storage`; runtime implementation remains to be designed.
+- `Schema` and `Repository` contracts are in `common.external.storage`; runtime implementation remains to be designed in `common.internal`.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish added columns to shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
