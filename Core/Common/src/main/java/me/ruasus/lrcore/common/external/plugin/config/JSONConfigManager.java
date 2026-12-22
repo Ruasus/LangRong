@@ -41,8 +41,8 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
    * {@inheritDoc}
    */
   @Override
-  protected JsonObject parse(final Reader reader) throws IOException {
-    return JSONFormat.parse(reader);
+  protected JsonObject load(final Reader reader) throws IOException {
+    return JSONFormat.load(reader);
   }
 
   /**
@@ -60,8 +60,8 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
    * {@inheritDoc}
    */
   @Override
-  protected void write(final Writer writer, final JsonObject root) throws IOException {
-    JSONFormat.write(writer, root);
+  protected void dump(final Writer writer, final JsonObject root) throws IOException {
+    JSONFormat.dump(writer, root);
   }
 
   /**

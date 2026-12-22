@@ -46,8 +46,8 @@ public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
    * {@inheritDoc}
    */
   @Override
-  protected MappingNode parse(final Reader reader) throws IOException {
-    return YAMLFormat.parse(reader);
+  protected MappingNode load(final Reader reader) throws IOException {
+    return YAMLFormat.load(reader);
   }
 
   /**
@@ -65,8 +65,8 @@ public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
    * {@inheritDoc}
    */
   @Override
-  protected void write(final Writer writer, final MappingNode root) throws IOException {
-    YAMLFormat.write(writer, root);
+  protected void dump(final Writer writer, final MappingNode root) throws IOException {
+    YAMLFormat.dump(writer, root);
   }
 
   /**

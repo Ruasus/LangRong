@@ -52,7 +52,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
         final String name = relative.substring(0, relative.length() - extension.length());
         final T template;
         try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
-          template = resource == null ? null : parse(new InputStreamReader(resource, StandardCharsets.UTF_8));
+          template = resource == null ? null : load(new InputStreamReader(resource, StandardCharsets.UTF_8));
         }
         T user = read(file);
         if (user == null) {
@@ -134,11 +134,11 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     return type.cast(value);
   }
 
-  protected abstract T parse(Reader reader) throws IOException;
+  protected abstract T load(Reader reader) throws IOException;
 
   protected abstract SyncResult sync(T template, T user, Set<String> dynamic);
 
-  protected abstract void write(Writer writer, T root) throws IOException;
+  protected abstract void dump(Writer writer, T root) throws IOException;
 
   protected abstract Map<String, Object> leaves(T root);
 
@@ -158,7 +158,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
 
   private T read(final Path file) throws IOException {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-      return parse(reader);
+      return load(reader);
     }
   }
 
@@ -166,7 +166,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     final Path temp = file.resolveSibling(file.getFileName() + ".tmp");
     try {
       try (Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-        write(writer, root);
+        dump(writer, root);
       }
       Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE);
     } catch (IOException | RuntimeException e) {
