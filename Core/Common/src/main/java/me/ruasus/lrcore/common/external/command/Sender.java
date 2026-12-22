@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.internal.global.sender;
+package me.ruasus.lrcore.common.external.command;
 
 import net.kyori.adventure.text.Component;
 
@@ -19,7 +19,7 @@ public interface Sender {
    * Checks whether this sender has the specified permission.
    *
    * @param permission the permission to check
-   * @return {@code true} if this sender has the permission
+   * @return {@code true} if the sender has the permission
    */
   boolean hasPermission(String permission);
 
