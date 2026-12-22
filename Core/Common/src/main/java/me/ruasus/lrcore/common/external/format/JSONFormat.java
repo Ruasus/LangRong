@@ -23,10 +23,10 @@ public final class JSONFormat {
    * Parses a JSON object.
    *
    * @param reader the source reader
-   * @return the parsed object, or {@code null} when the source is invalid or not an object
+   * @return the loaded object, or {@code null} when the source is invalid or not an object
    * @throws IOException if an I/O error occurs
    */
-  public static JsonObject parse(final Reader reader) throws IOException {
+  public static JsonObject load(final Reader reader) throws IOException {
     try {
       final JsonElement root = JsonParser.parseReader(reader);
       return root.isJsonObject() ? root.getAsJsonObject() : null;
@@ -41,10 +41,10 @@ public final class JSONFormat {
    * Writes a JSON object with pretty printing.
    *
    * @param writer the destination writer
-   * @param root the JSON object to write
+   * @param root the JSON object to dump
    * @throws IOException if an I/O error occurs
    */
-  public static void write(final Writer writer, final JsonObject root) throws IOException {
+  public static void dump(final Writer writer, final JsonObject root) throws IOException {
     try {
       new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root, writer);
     } catch (JsonIOException e) {

@@ -35,7 +35,7 @@ public final class YAMLFormat {
    * @return the parsed mapping, or {@code null} when the source is invalid or unsupported
    * @throws IOException if an I/O error occurs
    */
-  public static MappingNode parse(final Reader reader) throws IOException {
+  public static MappingNode load(final Reader reader) throws IOException {
     final StringWriter content = new StringWriter();
     reader.transferTo(content);
     final String source = content.toString();
@@ -60,10 +60,10 @@ public final class YAMLFormat {
    * Writes a YAML mapping while preserving comments.
    *
    * @param writer the destination writer
-   * @param root the YAML mapping to write
+   * @param root the YAML mapping to dump
    * @throws IOException if an I/O error occurs
    */
-  public static void write(final Writer writer, final MappingNode root) throws IOException {
+  public static void dump(final Writer writer, final MappingNode root) throws IOException {
     final DumperOptions options = new DumperOptions();
     options.setProcessComments(true);
     final Serializer serializer = new Serializer(new Emitter(writer, options), new Resolver(), options, null);
