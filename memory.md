@@ -27,7 +27,7 @@
 These are design directions, not proof that each type exists in the current source:
 - Current command-system direction: use a common `Sender` wrapper, following the useful part of LuckPerms' design, rather than introducing `LRAudience` for command execution. `CommandDispatcher` and `CommandNode` operate on the caller that invoked the command.
 - Keep the exact `Sender` contract open while the command design is being worked out. Permission checks and message delivery are likely sender responsibilities, but the final method set is not yet approved.
-- For now, distinguish whether the caller is a player with `isPlayer()`. Do not introduce `Optional<LRPlayer>` yet. Reconsider whether a player getter would be better only after the overall command/sender design is complete.
+- For now, expose `LRPlayer getLRPlayer()` on `Sender`, returning `null` when the caller is not a player. Do not use `Optional<LRPlayer>` yet. Reconsider nullable versus Optional only after the overall command/sender design is complete.
 - Each platform adapter should wrap and retain its native command source. Keep native platform types out of the common sender contract.
 - Keep command caller identity separate from scheduler execution context. If scheduling needs native entity/region/global context, the platform adapter can use the retained native source; this does not require `LRConsole` or `LRAudience`.
 - The old `CommandDispatcher<S>` and `CommandNode<S>` used a generic sender type; Paper supplied Bukkit `CommandSender`, while Velocity supplied `CommandSource`. LuckPerms instead wraps platform sources behind a common `Sender`. Use this as a design comparison, not as code to copy.
