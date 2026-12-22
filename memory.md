@@ -25,7 +25,7 @@
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
 ## 3. Config resources and file managers
-- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `Strings.concat`.
+- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`.
 - `FileDispatcher` creates a manager only when a matching resource exists.
 - `PureFileManager<T>`: `MapManager<String,T>`, parsing, template sync, save/load/reload.
 - Sync restores missing static keys in template order and preserves/reports extra keys. Dynamic missing keys are not inserted; dynamic extras are not warned.
@@ -62,7 +62,7 @@
 
 ### Source state (HEAD `ddbd354`; contract files committed in `b498e8b`)
 - Committed: `Storage`, `Schema`, `Repository`, `StorageException`, `sql/Dialect` (`quote`), H2, SQLite, MariaDB, MySQL, PostgreSQL dialects.
-- `Schema` and `Repository` contracts are in `common.external.storage`; runtime implementation remains to be designed in `common.internal`.
+- `Schema` and `Repository` contracts are in `common.external.storage`; runtime implementation remains to be designed.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish added columns to shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.

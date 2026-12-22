@@ -1,7 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.model;
 
 import me.ruasus.lrcore.api.model.LRServer;
-import me.ruasus.lrcore.common.external.utils.Strings;
+import me.ruasus.lrcore.common.external.format.StringFormat;
 
 public abstract class PureServer implements LRServer {
   private String id;
@@ -28,7 +28,7 @@ public abstract class PureServer implements LRServer {
   }
 
   public final void setId(String id) {
-    this.id = Strings.lower(id);
+    this.id = StringFormat.lower(id);
   }
 
   public final void setDisplay(String display) {

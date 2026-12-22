@@ -6,10 +6,10 @@ import me.ruasus.lrcore.api.LRCore;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
+import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.hook.HookManager;
 import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.utils.Strings;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
@@ -42,7 +42,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public List<String> provideResources() {
-    return Strings.concat(super.provideResources(), "config.yml");
+    return StringFormat.concat(super.provideResources(), "config.yml");
   }
 
   /**

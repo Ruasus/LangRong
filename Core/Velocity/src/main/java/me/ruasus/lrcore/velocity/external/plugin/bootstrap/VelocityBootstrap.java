@@ -13,12 +13,12 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
-import me.ruasus.lrcore.common.external.utils.Strings;
 
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
@@ -51,7 +51,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
 
   @Override
   public boolean isPluginEnabled(String id) {
-    return proxy.getPluginManager().isLoaded(Strings.lower(id));
+    return proxy.getPluginManager().isLoaded(StringFormat.lower(id));
   }
 
   @Override

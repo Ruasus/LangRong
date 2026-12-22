@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.utils;
+package me.ruasus.lrcore.common.external.format;
 
 import java.util.List;
 import java.util.Locale;
@@ -6,8 +6,8 @@ import java.util.Locale;
 /**
  * Provides common string formatting and case-conversion utilities.
  */
-public final class Strings {
-  private Strings() {
+public final class StringFormat {
+  private StringFormat() {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
