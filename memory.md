@@ -25,11 +25,15 @@
 ### Player and command API ideas
 
 These are design directions, not proof that each type exists in the current source:
-- Candidate audience model: `LRAudience`, `LROnlinePlayer`, `LROfflinePlayer`, and `LRConsole`.
-- Commands should accept `LRAudience` where both players and console are valid senders.
-- `LRPlayer` manager should not retain console/offline objects without an active player session.
+- Current command-system direction: use a common `Sender` wrapper, following the useful part of LuckPerms' design, rather than introducing `LRAudience` for command execution. `CommandDispatcher` and `CommandNode` operate on the caller that invoked the command.
+- Keep the exact `Sender` contract open while the command design is being worked out. Permission checks and message delivery are likely sender responsibilities, but the final method set is not yet approved.
+- For now, distinguish whether the caller is a player with `isPlayer()`. Do not introduce `Optional<LRPlayer>` yet. Reconsider whether a player getter would be better only after the overall command/sender design is complete.
+- Each platform adapter should wrap and retain its native command source. Keep native platform types out of the common sender contract.
+- Keep command caller identity separate from scheduler execution context. If scheduling needs native entity/region/global context, the platform adapter can use the retained native source; this does not require `LRConsole` or `LRAudience`.
+- The old `CommandDispatcher<S>` and `CommandNode<S>` used a generic sender type; Paper supplied Bukkit `CommandSender`, while Velocity supplied `CommandSource`. LuckPerms instead wraps platform sources behind a common `Sender`. Use this as a design comparison, not as code to copy.
+- `LRPlayer` remains the player model; it is not currently a command sender abstraction.
 - The intentionally narrow first command API was `CommandNode.literal(String)` and `CommandNode.permission(String)`.
-- PlaceholderAPI's `%lr_player_name%` has a Bukkit Player limitation; platform-neutral audience/context design must account for this rather than assume Bukkit. MiniMessage contexts also need to fit the audience model.
+- PlaceholderAPI's `%lr_player_name%` has a Bukkit Player limitation; platform-neutral sender/player/context design must account for this rather than assume Bukkit. MiniMessage contexts also need to fit the eventual message-sending design.
 
 ## 3. Configuration resources and file managers
 
