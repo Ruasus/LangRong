@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.command;
+package me.ruasus.lrcore.common.internal.global.sender;
 
 import net.kyori.adventure.text.Component;
 
