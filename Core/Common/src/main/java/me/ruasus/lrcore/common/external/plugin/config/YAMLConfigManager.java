@@ -19,7 +19,7 @@ import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
 
-import me.ruasus.lrcore.common.external.format.yaml.YAMLFormat;
+import me.ruasus.lrcore.common.external.format.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class YAMLConfigManager extends PureConfigManager<MappingNode> {

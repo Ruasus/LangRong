@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.format.json;
+package me.ruasus.lrcore.common.external.format;
 
 import java.io.IOException;
 import java.io.Reader;

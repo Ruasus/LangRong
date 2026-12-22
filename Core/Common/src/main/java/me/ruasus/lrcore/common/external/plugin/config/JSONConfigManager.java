@@ -14,7 +14,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import me.ruasus.lrcore.common.external.format.json.JSONFormat;
+import me.ruasus.lrcore.common.external.format.JSONFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class JSONConfigManager extends PureConfigManager<JsonObject> {
