@@ -2,34 +2,24 @@ package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.emitter.Emitter;
-import org.yaml.snakeyaml.events.AliasEvent;
-import org.yaml.snakeyaml.events.Event;
-import org.yaml.snakeyaml.events.NodeEvent;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
-import org.yaml.snakeyaml.resolver.Resolver;
-import org.yaml.snakeyaml.serializer.Serializer;
 
+import me.ruasus.lrcore.common.external.format.yaml.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
@@ -44,33 +34,25 @@ public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
     super(plugin, files);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getExtension() {
     return ".yml";
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected MappingNode parse(final Reader reader) throws IOException {
-    final StringWriter content = new StringWriter();
-    reader.transferTo(content);
-    final String source = content.toString();
-    final LoaderOptions options = new LoaderOptions();
-    options.setProcessComments(true);
-    final Yaml yaml = new Yaml(options);
-    try {
-      for (final Event event : yaml.parse(new StringReader(source)))
-        if (event instanceof AliasEvent || event instanceof NodeEvent node && node.getAnchor() != null)
-          return null;
-      final Iterator<Node> documents = yaml.composeAll(new StringReader(source)).iterator();
-      if (!documents.hasNext())
-        return null;
-      final Node root = documents.next();
-      return !documents.hasNext() && root instanceof MappingNode mapping ? mapping : null;
-    } catch (YAMLException | IllegalArgumentException e) {
-      return null;
-    }
+    return YAMLFormat.parse(reader);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected SyncResult sync(final MappingNode template, final MappingNode user, final Set<String> dynamic) {
     final List<String> added = new ArrayList<>();
@@ -79,16 +61,17 @@ public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
     return new SyncResult(added, extra);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected void write(final Writer writer, final MappingNode root) throws IOException {
-    final DumperOptions options = new DumperOptions();
-    options.setProcessComments(true);
-    final Serializer serializer = new Serializer(new Emitter(writer, options), new Resolver(), options, null);
-    serializer.open();
-    serializer.serialize(root);
-    serializer.close();
+    YAMLFormat.write(writer, root);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected Map<String, Object> leaves(final MappingNode root) {
     final Map<String, Object> result = new HashMap<>();

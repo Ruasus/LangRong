@@ -10,14 +10,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonParser;
 
+import me.ruasus.lrcore.common.external.format.json.JSONFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class JSONConfigManager extends PureConfigManager<JsonObject> {
@@ -32,23 +29,25 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
     super(plugin, files);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getExtension() {
     return ".json";
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected JsonObject parse(final Reader reader) throws IOException {
-    try {
-      final JsonElement root = JsonParser.parseReader(reader);
-      return root.isJsonObject() ? root.getAsJsonObject() : null;
-    } catch (JsonIOException e) {
-      throw e.getCause() instanceof IOException io ? io : new IOException(e);
-    } catch (JsonParseException e) {
-      return null;
-    }
+    return JSONFormat.parse(reader);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected SyncResult sync(final JsonObject template, final JsonObject user, final Set<String> dynamic) {
     final List<String> added = new ArrayList<>();
@@ -57,15 +56,17 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
     return new SyncResult(added, extra);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected void write(final Writer writer, final JsonObject root) throws IOException {
-    try {
-      new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root, writer);
-    } catch (JsonIOException e) {
-      throw e.getCause() instanceof IOException io ? io : new IOException(e);
-    }
+    JSONFormat.write(writer, root);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   protected Map<String, Object> leaves(final JsonObject root) {
     final Map<String, Object> result = new HashMap<>();
