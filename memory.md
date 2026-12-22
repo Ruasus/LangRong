@@ -197,3 +197,33 @@ At source snapshot `45e7da9191b801c69cb9f33584359a4ba8c2fc5f`:
 ## 7. Small code-style details
 
 - Avoid unnecessary blank lines; keep closely related fields together.
+
+## 8. Platform scheduling reference — LuckPerms
+
+Inspected LuckPerms at commit `6505d454bc5fa2c5114a075c5be283bb5f2d183e`.
+
+Useful references:
+- [SchedulerAdapter](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/common/src/main/java/me/lucko/luckperms/common/plugin/scheduler/SchedulerAdapter.java)
+- [JavaSchedulerAdapter](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/common/src/main/java/me/lucko/luckperms/common/plugin/scheduler/JavaSchedulerAdapter.java)
+- [LuckPermsBootstrap](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/common/src/main/java/me/lucko/luckperms/common/plugin/bootstrap/LuckPermsBootstrap.java)
+- [BukkitSchedulerAdapter](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/bukkit/src/main/java/me/lucko/luckperms/bukkit/BukkitSchedulerAdapter.java)
+- [FoliaSchedulerAdapter](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/bukkit/src/main/java/me/lucko/luckperms/bukkit/FoliaSchedulerAdapter.java)
+- [BungeeSchedulerAdapter](https://github.com/LuckPerms/LuckPerms/blob/6505d454bc5fa2c5114a075c5be283bb5f2d183e/bungee/src/main/java/me/lucko/luckperms/bungee/BungeeSchedulerAdapter.java)
+
+Findings:
+- LuckPerms defines one common `SchedulerAdapter` contract in its common module and exposes it through the platform bootstrap's `getScheduler()`. This is an internal cross-platform contract, not the public LuckPerms third-party API.
+- The common contract provides an async `Executor`, async delayed/repeating tasks, lifecycle shutdown methods, and `executeSync(Sender context, Runnable)`.
+- `executeSync` has a common default that falls back to async. Platform adapters override it where a synchronous/context-aware scheduler exists.
+- Bukkit's adapter maps sync execution to Bukkit's synchronous scheduler.
+- Folia's adapter overrides context dispatch: entity senders use the entity scheduler; block command senders use the block's region scheduler; console senders use the global region scheduler; proxied senders unwrap to their callee. Unknown sender types are rejected instead of guessed.
+- Bungee's adapter supplies async execution and delayed/repeating tasks; it does not pretend to provide a Minecraft main-thread scheduler.
+- LuckPerms detects Folia in its Bukkit bootstrap and selects the Folia adapter, keeping common code independent of Folia APIs.
+- Its Java adapter owns a scheduled executor for delayed/repeating work and a worker pool for async execution. Scheduler tasks and worker executor have separate shutdown responsibilities.
+
+Design lessons for LangRong:
+- Prefer a single common scheduler abstraction exposed through the platform bootstrap/Core platform services, with platform-specific implementations selected by bootstrap. Keep platform APIs out of Common/API.
+- The common contract should model execution context rather than promise one universal main thread. A context-aware dispatch method is more general than separate hard-coded global/player/region methods when the context can identify the target.
+- Do not introduce `LRLocation` solely for scheduling. Add location/region context only when a real API needs it.
+- Keep async execution, delayed/repeating scheduling, context-aware platform dispatch, and their lifecycle ownership explicit. Do not assume Storage's database executor and the platform scheduler are the same executor.
+- This is a reference pattern and design input, not approval to copy LuckPerms' exact class names, Sender model, method signatures, executor sizing, or lifecycle wholesale. Evaluate against LangRong's own audience/player/context abstractions before fixing the API.
+
