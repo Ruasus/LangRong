@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file.yaml;
+package me.ruasus.lrcore.common.external.storage.file.config;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -34,7 +34,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
-public final class YAMLManager extends PureFileManager<MappingNode> {
+public final class YAMLConfigManager extends PureFileManager<MappingNode> {
   /**
    * Creates a manager and loads the discovered files.
    *
@@ -42,7 +42,7 @@ public final class YAMLManager extends PureFileManager<MappingNode> {
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public YAMLManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+  public YAMLConfigManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
     super(plugin, files);
   }
 

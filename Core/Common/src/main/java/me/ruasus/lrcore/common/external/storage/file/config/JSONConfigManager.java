@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.storage.file.json;
+package me.ruasus.lrcore.common.external.storage.file.config;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -22,7 +22,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.file.FileAccessException;
 import me.ruasus.lrcore.common.external.storage.file.PureFileManager;
 
-public final class JSONManager extends PureFileManager<JsonObject> {
+public final class JSONConfigManager extends PureFileManager<JsonObject> {
   /**
    * Creates a manager and loads the discovered files.
    *
@@ -30,7 +30,7 @@ public final class JSONManager extends PureFileManager<JsonObject> {
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public JSONManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+  public JSONConfigManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
     super(plugin, files);
   }
 

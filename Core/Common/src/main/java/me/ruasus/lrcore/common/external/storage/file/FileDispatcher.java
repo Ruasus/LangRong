@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.storage.file.json.JSONManager;
-import me.ruasus.lrcore.common.external.storage.file.yaml.YAMLManager;
+import me.ruasus.lrcore.common.external.storage.file.config.JSONManager;
+import me.ruasus.lrcore.common.external.storage.file.config.YAMLManager;
 
 /**
  * Discovers bundled and user files and creates the corresponding file managers.
