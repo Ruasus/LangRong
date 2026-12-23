@@ -26,7 +26,7 @@ public final class MariaDBStorage implements Storage, AutoCloseable {
   private final String prefix;
 
   public MariaDBStorage(final ConfigSource config) {
-    prefix = config.getString("storage.data.table_prefix", "lr_");
+    prefix = config.getString("storage.data.table_prefix", "lr");
     final HikariConfig hikari = new HikariConfig();
     hikari.setDriverClassName(Driver.class.getName());
     hikari.setJdbcUrl("jdbc:mariadb://" + config.getString("storage.data.address", "localhost:3306") + "/" + config.getString("storage.data.database", "minecraft") + "?" + config.getString("storage.data.params", ""));
