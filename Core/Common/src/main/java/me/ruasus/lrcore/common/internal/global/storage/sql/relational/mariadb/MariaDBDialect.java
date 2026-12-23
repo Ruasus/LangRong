@@ -1,9 +1,5 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.relational.mariadb;
 
-import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
+import me.ruasus.lrcore.common.internal.global.storage.sql.relational.mysql.MySQLDialect;
 
-public final class MariaDBDialect extends PureDialect {
-  public MariaDBDialect() {
-    super('`');
-  }
-}
+public final class MariaDBDialect extends MySQLDialect {}
