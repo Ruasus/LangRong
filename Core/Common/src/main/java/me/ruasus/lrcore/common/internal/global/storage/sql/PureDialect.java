@@ -11,7 +11,8 @@ public abstract class PureDialect implements Dialect {
    * {@inheritDoc}
    */
   @Override
-  public String quote(final String identifier) {
-    return quote + identifier.replace(String.valueOf(quote), String.valueOf(quote) + quote) + quote;
+  public final String quote(final String identifier) {
+    final String s = String.valueOf(quote);
+    return quote + identifier.replace(s, s + quote) + quote;
   }
 }
