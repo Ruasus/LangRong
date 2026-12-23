@@ -46,7 +46,7 @@
 - MessageBus is independent: it may use Core storage resources but owns reconnect, subscriptions, dedicated connections, reload, and shutdown, coordinated by Core.
 - 3RD may register custom backends through an extensible provider registry.
 - Backend id is the existing `Method.Type` enum; add enum values instead of a separate open-id type.
-- FILE backend gives each registering plugin its own storage file under its `LRPluginBootstrap.getDataDirectory()`, never a shared file.
+- FILE backend gives each registering plugin its own single file named `storage.<suffix>` directly under its user data directory; do not create extra storage files or move the path.
 - Backend method and credentials are process-wide, read once from Core's config, and passed to one `StorageFactory.create(Method.Type, ConfigSource)` call at startup. INTER only call `storage.register(this, schema)`.
 - Split storage is deferred. If implemented, create one runtime per distinct `Method.Type` in use, never per INTER (verified against LuckPerms `StorageFactory`).
 
@@ -56,16 +56,19 @@
 - Calls may be synchronous if callers schedule them off the main thread.
 - Hot-swap: build and validate candidate, prepare all schemas, publish atomically, drain the old generation, close it. Failure keeps the old runtime. Repositories survive swaps.
 - Unregister never deletes persisted data.
-- `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain to be designed in `internal`.
+- `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain in `internal`.
+- MariaDB currently supports exactly one key column; `Schema.encodeKey` returns one `String`, so composite keys are unsupported. The database must exist before connecting.
+- `Storage` has no close member; `MariaDBStorage` implements `AutoCloseable`. Core shutdown is not wired.
+- `Migration` design is open; `Schema`/`Repository` have no version or migration members.
 
 ### Comparison with LuckPerms `StorageFactory`
 - LuckPerms (`common/src/main/java/me/lucko/luckperms/common/storage/StorageFactory.java`): concrete, plugin-bound, fixed data model, closed `StorageType` switch with one `CUSTOM` escape hatch, per-domain split.
 - Ours: interface, multi-tenant schemas, open registration per `Method.Type`, concrete runtime in `internal`, no split.
 
-### Source state (HEAD 5fb6c7a before this transaction)
-- Committed in `external/storage`: `Method`, `StorageException`, `Schema`, `Repository`, `Storage`, `StorageFactory`.
-- `internal/global/storage/ImplStorageFactory` was proposed and is added by this transaction.
-- Missing: `Storage`/`Repository` implementations, backend providers, `PureCore` wiring.
+### Source state (HEAD ec39917 before this transaction)
+- Committed: `external/storage` contracts (`Method`, `StorageException`, `Schema`, `Repository`, `Storage`, `StorageFactory`) and `internal/global/storage/ImplStorageFactory`.
+- Added by this transaction: `internal/global/storage/mariadb/{MariaDBStorage,MariaDBRepository}`.
+- Missing: MariaDB provider registration, `ConfigSource` adapter, provider registration and `create` in `PureCore`, shutdown wiring.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
@@ -74,7 +77,7 @@
 - Key paths: `Core/Common/.../common/managers/{CoreRDBMS,CoreMessenger}.java`; `another/Core/Common/.../external/{storage,messaging}/`.
 
 ## 6. Scheduling
-- Current source: `SchedulerAdapter` (`async`, `executeAsync`), `SchedulerTask` (`cancel`).
+- Current source: `SchedulerAdapter` (`async`, `executeAsync`), `SchedulerTask` (`cancel`). 
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
 - Direction: one common abstraction from bootstrap, platform implementations, context-aware dispatch.
 - No `LRLocation` solely for scheduling. Do not assume Storage and platform executors are the same.
