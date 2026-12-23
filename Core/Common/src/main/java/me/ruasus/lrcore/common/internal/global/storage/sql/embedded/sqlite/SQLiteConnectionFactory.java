@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.internal.global.storage.sql.sqlite;
+package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.sqlite;
 
 import com.zaxxer.hikari.HikariConfig;
 import org.sqlite.JDBC;
