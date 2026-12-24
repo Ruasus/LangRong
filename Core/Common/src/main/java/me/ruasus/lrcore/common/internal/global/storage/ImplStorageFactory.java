@@ -39,14 +39,8 @@ public final class ImplStorageFactory implements StorageFactory {
     final Function<ConfigSource, Storage> provider = providers.get(method);
     if (provider == null)
       throw new IllegalStateException("No storage provider registered for method: " + method);
-    return provider.apply(new ConfigSource() {
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public <V> V get(final String path, final Class<V> type, final V fallback) {
-        return config.get("config", "storage.data." + path, type, fallback);
-      }
-    });
+    return provider.apply((path, type, fallback) ->
+      config.get("config", "storage.data." + path, type, fallback)
+    );
   }
 }
