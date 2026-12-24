@@ -37,14 +37,24 @@ public final class FileDispatcher {
   public synchronized void reload(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<Path> files = prepare(names);
-    final JSONConfigManager jsonConfig = jsonConfigManager == null ? new JSONConfigManager(plugin, List.of()) : jsonConfigManager;
-    final YAMLConfigManager yamlConfig = yamlConfigManager == null ? new YAMLConfigManager(plugin, List.of()) : yamlConfigManager;
-    for (final PureConfigManager<?> manager : List.of(jsonConfig, yamlConfig)) {
-      manager.load(files);
-      manager.removeIf(key -> (names == null || names.contains(key + manager.getExtension())) && !Files.exists(directory.resolve(key + manager.getExtension())));
+    final List<Path> jsonFiles = files.stream().filter(file -> file.toString().endsWith(".json")).toList();
+    final List<Path> yamlFiles = files.stream().filter(file -> file.toString().endsWith(".yml")).toList();
+    if (jsonFiles.isEmpty() && !hasFiles(directory, ".json"))
+      jsonConfigManager = null;
+    else {
+      if (jsonConfigManager == null)
+        jsonConfigManager = new JSONConfigManager(plugin, List.of());
+      jsonConfigManager.load(jsonConfigManager.size() == 0 && names != null ? findFiles(directory, ".json") : jsonFiles);
+      jsonConfigManager.removeIf(key -> (names == null || names.contains(key + ".json")) && !Files.exists(directory.resolve(key + ".json")));
     }
-    jsonConfigManager = jsonConfig.isEmpty() ? null : jsonConfig;
-    yamlConfigManager = yamlConfig.isEmpty() ? null : yamlConfig;
+    if (yamlFiles.isEmpty() && !hasFiles(directory, ".yml"))
+      yamlConfigManager = null;
+    else {
+      if (yamlConfigManager == null)
+        yamlConfigManager = new YAMLConfigManager(plugin, List.of());
+      yamlConfigManager.load(yamlConfigManager.size() == 0 && names != null ? findFiles(directory, ".yml") : yamlFiles);
+      yamlConfigManager.removeIf(key -> (names == null || names.contains(key + ".yml")) && !Files.exists(directory.resolve(key + ".yml")));
+    }
   }
 
   /**
@@ -87,9 +97,27 @@ public final class FileDispatcher {
       }
       if (names != null)
         files.addAll(names.stream().map(directory::resolve).filter(Files::isRegularFile).filter(file -> !files.contains(file)).toList());
+      else if (Files.isDirectory(directory))
+        try (var stream = Files.walk(directory)) {
+          files.addAll(stream.filter(Files::isRegularFile).filter(file -> !files.contains(file)).toList());
+        }
       return files;
     } catch (IOException e) {
-      throw new FileAccessException("Failed to copy default resources", e);
+      throw new FileAccessException("Failed to copy or discover resources", e);
+    }
+  }
+
+  private boolean hasFiles(final Path directory, final String extension) throws FileAccessException {
+    return !findFiles(directory, extension).isEmpty();
+  }
+
+  private List<Path> findFiles(final Path directory, final String extension) throws FileAccessException {
+    if (!Files.isDirectory(directory))
+      return List.of();
+    try (var stream = Files.walk(directory)) {
+      return stream.filter(Files::isRegularFile).filter(file -> file.toString().endsWith(extension)).toList();
+    } catch (IOException e) {
+      throw new FileAccessException("Failed to discover " + extension + " files", e);
     }
   }
 }

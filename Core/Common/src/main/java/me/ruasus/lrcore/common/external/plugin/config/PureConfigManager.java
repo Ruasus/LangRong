@@ -44,27 +44,31 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
     final String extension = getExtension();
-    try {
-      for (final Path file : files) {
-        if (!Files.isRegularFile(file) || !file.toString().endsWith(extension))
-          continue;
-        final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-        final String name = relative.substring(0, relative.length() - extension.length());
+    for (final Path file : files) {
+      if (!Files.isRegularFile(file) || !file.toString().endsWith(extension))
+        continue;
+      final String relative = directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+      final String name = relative.substring(0, relative.length() - extension.length());
+      final Snapshot<T> previous = get(name);
+      try {
         final T template;
         try (InputStream resource = plugin.getBootstrap().getResourceStream(relative)) {
           template = resource == null ? null : load(new InputStreamReader(resource, StandardCharsets.UTF_8));
         }
         T user = read(file);
         if (user == null) {
-          Backup.migrate(file, "broken");
-          final Snapshot<T> previous = get(name);
-          if (previous == null && template == null) {
-            logger.severe("Corrupted file backed up and skipped, no bundled template: " + relative);
+          if (previous != null) {
+            logger.severe("Invalid configuration; keeping previous in-memory values: " + relative);
             continue;
           }
-          user = previous != null ? previous.root() : template;
+          if (template == null) {
+            logger.severe("Corrupted file skipped, no bundled template: " + relative);
+            continue;
+          }
+          Backup.migrate(file, "broken");
+          user = template;
           save(file, user);
-          logger.severe("Corrupted file backed up and restored from " + (previous != null ? "memory: " : "template: ") + relative);
+          logger.severe("Corrupted file backed up and restored from template: " + relative);
         } else if (template != null) {
           final SyncResult result = sync(template, user, dynamicKeys.getOrDefault(relative, Set.of()));
           for (final String key : result.added())
@@ -75,9 +79,9 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
             save(file, user);
         }
         put(name, new Snapshot<>(user, leaves(user)));
+      } catch (IOException | RuntimeException e) {
+        logger.severe("Failed to load configuration; keeping previous in-memory values: " + relative + ": " + e.getMessage());
       }
-    } catch (IOException e) {
-      throw new FileAccessException("Failed to load files", e);
     }
   }
 
