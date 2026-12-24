@@ -1,7 +1,8 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.relational.mysql;
 
+import me.ruasus.lrcore.common.internal.global.storage.sql.Dialect;
 import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
-import me.ruasus.lrcore.common.internal.global.storage.sql.SQLType;
+
 
 public class MySQLDialect extends PureDialect {
   public MySQLDialect() {
@@ -13,7 +14,7 @@ public class MySQLDialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    switch (SQLType.from(type)) {
+    switch (Dialect.Type.from(type)) {
       case STRING:
         return "VARCHAR(255)";
       case UUID:
