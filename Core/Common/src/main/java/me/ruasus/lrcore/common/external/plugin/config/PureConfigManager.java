@@ -88,6 +88,10 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     }
   }
 
+  final String getExtension() {
+    return extension;
+  }
+
   final boolean update(final List<Path> files, final List<Path> changed, final Path directory) {
     if (files.stream().noneMatch(file -> Files.isRegularFile(file) && file.toString().endsWith(extension)))
       return false;
