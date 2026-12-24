@@ -11,24 +11,20 @@ public interface Dialect {
    * Identifies supported Java types for SQL columns.
    */
   enum Type {
-    STRING,
-    UUID,
-    INTEGER,
-    LONG,
-    BOOLEAN;
+    STRING(String.class),
+    UUID(UUID.class),
+    INTEGER(Integer.class),
+    LONG(Long.class),
+    BOOLEAN(Boolean.class);
 
-    public static Type from(final Class<?> type) {
-      if (type == String.class)
-        return STRING;
-      if (type == UUID.class)
-        return UUID;
-      if (type == Integer.class)
-        return INTEGER;
-      if (type == Long.class)
-        return LONG;
-      if (type == Boolean.class)
-        return BOOLEAN;
-      throw new IllegalArgumentException("Unsupported SQL type: " + type);
+    private final Class<?> type;
+
+    Type(final Class<?> type) {
+      this.type = type;
+    }
+
+    public Class<?> getType() {
+      return type;
     }
   }
 }
