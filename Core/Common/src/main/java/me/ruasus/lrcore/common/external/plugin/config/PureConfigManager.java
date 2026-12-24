@@ -28,7 +28,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public PureConfigManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+  public PureConfigManager(final LRPlugin plugin, final List<Path> files) {
     this.plugin = plugin;
     load(files);
   }
@@ -39,7 +39,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
    * @param files the files to load
    * @throws FileAccessException if an I/O error occurs
    */
-  public final void load(final List<Path> files) throws FileAccessException {
+  public final void load(final List<Path> files) {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();

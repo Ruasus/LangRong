@@ -25,7 +25,7 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public JSONConfigManager(final LRPlugin plugin, final List<Path> files) throws FileAccessException {
+  public JSONConfigManager(final LRPlugin plugin, final List<Path> files) {
     super(plugin, files);
   }
 
