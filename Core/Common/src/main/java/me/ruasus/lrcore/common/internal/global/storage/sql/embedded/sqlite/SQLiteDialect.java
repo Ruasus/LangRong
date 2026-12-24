@@ -1,7 +1,8 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.sqlite;
 
+import me.ruasus.lrcore.common.internal.global.storage.sql.Dialect;
 import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
-import me.ruasus.lrcore.common.internal.global.storage.sql.SQLType;
+
 
 public final class SQLiteDialect extends PureDialect {
   public SQLiteDialect() {
@@ -13,7 +14,7 @@ public final class SQLiteDialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    switch (SQLType.from(type)) {
+    switch (Dialect.Type.from(type)) {
       case STRING:
       case UUID:
         return "TEXT";
