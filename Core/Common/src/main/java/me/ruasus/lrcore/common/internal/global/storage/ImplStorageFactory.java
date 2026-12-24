@@ -7,7 +7,7 @@ import java.util.function.Function;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigSource;
 import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
-import me.ruasus.lrcore.common.external.plugin.config.YAMLConfigManager;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;

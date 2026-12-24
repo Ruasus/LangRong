@@ -19,24 +19,20 @@ public final class FileDispatcher {
 
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
-    factories = ServiceLoader.load(PureConfigManagerFactory.class, plugin.getClass().getClassLoader())
-      .stream().map(ServiceLoader.Provider::get).toList();
+    factories = ServiceLoader.load(PureConfigManagerFactory.class, plugin.getClass().getClassLoader()).stream().map(ServiceLoader.Provider::get).toList();
     reload(null);
   }
 
   public synchronized void reload(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<Path> files = prepare(names);
-    final List<Path> requested = names == null ? files : files.stream()
-      .filter(file -> names.contains(relative(directory, file)))
-      .toList();
+    final List<Path> requested = names == null ? files : files.stream().filter(file -> names.contains(relative(directory, file))).toList();
     for (final PureConfigManagerFactory factory : factories) {
       PureConfigManager<?> manager = managers.get(factory);
-      if (manager == null) {
+      if (manager == null)
         factory.create(plugin, files).ifPresent(created -> managers.put(factory, created));
-      } else if (!manager.update(files, requested, directory)) {
+      else if (!manager.update(files, requested, directory))
         managers.remove(factory);
-      }
     }
   }
 

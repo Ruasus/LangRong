@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.plugin.config;
+package me.ruasus.lrcore.common.external.plugin.config.yaml;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -21,6 +21,8 @@ import org.yaml.snakeyaml.nodes.ScalarNode;
 
 import me.ruasus.lrcore.common.external.format.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.config.FileAccessException;
+import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 
 public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
   /**
