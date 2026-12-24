@@ -1,8 +1,8 @@
 dependencies {
-  api(libs.adventure.minimessage)
-  api(project(":CoreAPI"))
-  api(libs.redis)
   annotationProcessor(libs.auto.service)
+  api(libs.adventure.minimessage)
+  api(libs.redis)
+  api(project(":CoreAPI"))
   compileOnly(libs.auto.service)
   compileOnly(libs.gson)
   compileOnly(libs.log4j.api)

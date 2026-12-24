@@ -14,12 +14,12 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class FileDispatcher {
   private final LRPlugin plugin;
-  private final List<PureConfigManager.Factory> factories;
+  private final List<PureConfigManagerFactory> factories;
   private final Map<Class<? extends PureConfigManager<?>>, PureConfigManager<?>> managers = new ConcurrentHashMap<>();
 
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
-    factories = ServiceLoader.load(PureConfigManager.Factory.class, plugin.getClass().getClassLoader())
+    factories = ServiceLoader.load(PureConfigManagerFactory.class, plugin.getClass().getClassLoader())
       .stream().map(ServiceLoader.Provider::get).toList();
     reload(null);
   }
@@ -30,7 +30,7 @@ public final class FileDispatcher {
     final List<Path> requested = names == null ? files : files.stream()
       .filter(file -> names.contains(relative(directory, file)))
       .toList();
-    for (final PureConfigManager.Factory factory : factories) {
+    for (final PureConfigManagerFactory factory : factories) {
       final List<Path> matching = files.stream().filter(factory::matches).toList();
       if (matching.isEmpty()) {
         managers.remove(factory.type());

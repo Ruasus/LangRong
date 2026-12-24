@@ -183,18 +183,6 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     }
   }
 
-  public interface Factory {
-    String extension();
-
-    Class<? extends PureConfigManager<?>> type();
-
-    PureConfigManager<?> create(LRPlugin plugin, List<Path> files);
-
-    default boolean matches(final Path file) {
-      return file.getFileName().toString().endsWith(extension());
-    }
-  }
-
   public record Snapshot<R>(R root, Map<String, Object> leaves) {
   }
 

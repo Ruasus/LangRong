@@ -7,8 +7,8 @@ import com.google.auto.service.AutoService;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-@AutoService(PureConfigManager.Factory.class)
-public final class YAMLConfigManagerFactory implements PureConfigManager.Factory {
+@AutoService(PureConfigManagerFactory.class)
+public final class YAMLConfigManagerFactory implements PureConfigManagerFactory {
   /**
    * {@inheritDoc}
    */

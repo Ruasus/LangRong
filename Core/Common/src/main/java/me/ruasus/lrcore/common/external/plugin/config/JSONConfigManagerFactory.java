@@ -7,8 +7,8 @@ import com.google.auto.service.AutoService;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-@AutoService(PureConfigManager.Factory.class)
-public final class JSONConfigManagerFactory implements PureConfigManager.Factory {
+@AutoService(PureConfigManagerFactory.class)
+public final class JSONConfigManagerFactory implements PureConfigManagerFactory {
   /**
    * {@inheritDoc}
    */
