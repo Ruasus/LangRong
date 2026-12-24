@@ -12,6 +12,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
@@ -180,6 +181,27 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
         e.addSuppressed(cleanup);
       }
       throw e;
+    }
+  }
+
+  static List<Factory> factories(final LRPlugin plugin) {
+    return List.of(
+      new Factory(JSONConfigManager.class, ".json", files -> new JSONConfigManager(plugin, files)),
+      new Factory(YAMLConfigManager.class, ".yml", files -> new YAMLConfigManager(plugin, files))
+    );
+  }
+
+  record Factory(
+    Class<? extends PureConfigManager<?>> type,
+    String extension,
+    Function<List<Path>, PureConfigManager<?>> creator
+  ) {
+    boolean matches(final Path file) {
+      return file.getFileName().toString().endsWith(extension);
+    }
+
+    PureConfigManager<?> create(final List<Path> files) {
+      return creator.apply(files);
     }
   }
 
