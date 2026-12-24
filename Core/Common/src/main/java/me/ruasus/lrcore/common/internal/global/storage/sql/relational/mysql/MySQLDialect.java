@@ -13,19 +13,13 @@ public class MySQLDialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    switch (type.getSimpleName()) {
-      case "String":
-        return "VARCHAR(255)";
-      case "UUID":
-        return "VARCHAR(36)";
-      case "Integer":
-        return "INTEGER";
-      case "Long":
-        return "BIGINT";
-      case "Boolean":
-        return "BOOLEAN";
-      default:
-        throw new IllegalArgumentException("Unsupported SQL type: " + type);
-    }
+    return switch (type.getSimpleName()) {
+      case "String" -> "VARCHAR(255)";
+      case "UUID" -> "VARCHAR(36)";
+      case "Integer" -> "INTEGER";
+      case "Long" -> "BIGINT";
+      case "Boolean" -> "BOOLEAN";
+      default -> throw new IllegalArgumentException("Unsupported SQL type: " + type);
+    };
   }
 }
