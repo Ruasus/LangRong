@@ -119,7 +119,6 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
    */
   public void reload() throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final String extension = this.extension;
     if (Files.isDirectory(directory))
       load(directory);
     removeIf(name -> !Files.exists(directory.resolve(name + extension)));
