@@ -16,11 +16,17 @@ public interface Schema<K, V> {
 
   List<String> keyColumns();
 
-  String encodeKey(K key);
+  Key encodeKey(K key);
 
   Map<String, Object> encode(V value);
 
   V decode(Map<String, Object> row);
 
   record Column(String name, Class<?> type) {}
+
+  record Key(List<Object> values) {
+    public Key {
+      values = List.copyOf(values);
+    }
+  }
 }
