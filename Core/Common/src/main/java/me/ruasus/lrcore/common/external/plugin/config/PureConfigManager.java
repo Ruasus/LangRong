@@ -88,6 +88,14 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     }
   }
 
+  final boolean update(final List<Path> files, final List<Path> changed, final Path directory) {
+    if (files.stream().noneMatch(file -> Files.isRegularFile(file) && file.toString().endsWith(extension)))
+      return false;
+    load(changed);
+    removeIf(name -> !Files.isRegularFile(directory.resolve(name + extension)));
+    return true;
+  }
+
   /**
    * Loads files from the specified path into this manager.
    *
