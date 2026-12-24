@@ -1,7 +1,8 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.h2;
 
+import me.ruasus.lrcore.common.internal.global.storage.sql.Dialect;
 import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
-import me.ruasus.lrcore.common.internal.global.storage.sql.SQLType;
+
 
 public final class H2Dialect extends PureDialect {
   public H2Dialect() {
@@ -13,7 +14,7 @@ public final class H2Dialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    switch (SQLType.from(type)) {
+    switch (Dialect.Type.from(type)) {
       case STRING:
         return "VARCHAR(255)";
       case UUID:
