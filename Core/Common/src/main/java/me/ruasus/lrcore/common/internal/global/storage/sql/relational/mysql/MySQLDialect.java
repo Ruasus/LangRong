@@ -1,6 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.relational.mysql;
 
 import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
+import me.ruasus.lrcore.common.internal.global.storage.sql.SQLType;
 
 public class MySQLDialect extends PureDialect {
   public MySQLDialect() {
@@ -12,19 +13,19 @@ public class MySQLDialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    switch (type.getName()) {
-      case "java.lang.String":
+    switch (SQLType.from(type)) {
+      case STRING:
         return "VARCHAR(255)";
-      case "java.util.UUID":
+      case UUID:
         return "VARCHAR(36)";
-      case "java.lang.Integer":
+      case INTEGER:
         return "INTEGER";
-      case "java.lang.Long":
+      case LONG:
         return "BIGINT";
-      case "java.lang.Boolean":
+      case BOOLEAN:
         return "BOOLEAN";
       default:
-        throw new IllegalArgumentException("Unsupported SQL type: " + type.getName());
+        throw new IllegalArgumentException("Unsupported SQL type: " + type);
     }
   }
 }
