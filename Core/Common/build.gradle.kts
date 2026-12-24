@@ -3,7 +3,7 @@ dependencies {
   api(project(":CoreAPI"))
   api(libs.redis)
   annotationProcessor(libs.auto.service)
-  compileOnly(libs.auto.service.annotations)
+  compileOnly(libs.auto.service)
   compileOnly(libs.gson)
   compileOnly(libs.log4j.api)
   compileOnly(libs.luckperms.api)

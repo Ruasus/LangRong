@@ -69,7 +69,6 @@ snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 
 # Networking & Security
 auto-service = { module = "com.google.auto.service:auto-service", version.ref = "auto-service" }
-auto-service-annotations = { module = "com.google.auto.service:auto-service-annotations", version.ref = "auto-service" }
 bcrypt = { module = "at.favre.lib:bcrypt", version.ref = "bcrypt" }
 netty-all = { module = "io.netty:netty-all", version.ref = "netty" }
 

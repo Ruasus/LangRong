@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
   annotationProcessor(libs.auto.service)
-  compileOnly(libs.auto.service.annotations)
+  compileOnly(libs.auto.service)
   compileOnly(libs.skinsrestorer.api)
   compileOnly(libs.velocity.api)
   implementation(project(":CoreCommon"))

@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
   annotationProcessor(libs.auto.service)
-  compileOnly(libs.auto.service.annotations)
+  compileOnly(libs.auto.service)
   compileOnly(libs.paper.api)
   compileOnly(libs.log4j.api)
   compileOnly(project(":CoreCommon"))

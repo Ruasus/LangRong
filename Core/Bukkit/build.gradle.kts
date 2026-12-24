@@ -5,7 +5,7 @@ plugins {
 dependencies {
   annotationProcessor(libs.auto.service)
   api(project(":CoreCommon"))
-  compileOnly(libs.auto.service.annotations)
+  compileOnly(libs.auto.service)
   compileOnly(libs.bukkit.api)
   compileOnly(libs.placeholderapi)
 }
