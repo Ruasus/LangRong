@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
@@ -98,7 +99,7 @@ public final class FileDispatcher {
       if (names != null)
         files.addAll(names.stream().map(directory::resolve).filter(Files::isRegularFile).filter(file -> !files.contains(file)).toList());
       else if (Files.isDirectory(directory))
-        try (var stream = Files.walk(directory)) {
+        try (Stream<Path> stream = Files.walk(directory)) {
           files.addAll(stream.filter(Files::isRegularFile).filter(file -> !files.contains(file)).toList());
         }
       return files;
@@ -114,7 +115,7 @@ public final class FileDispatcher {
   private List<Path> findFiles(final Path directory, final String extension) throws FileAccessException {
     if (!Files.isDirectory(directory))
       return List.of();
-    try (var stream = Files.walk(directory)) {
+    try (Stream<Path> stream = Files.walk(directory)) {
       return stream.filter(Files::isRegularFile).filter(file -> file.toString().endsWith(extension)).toList();
     } catch (IOException e) {
       throw new FileAccessException("Failed to discover " + extension + " files", e);
