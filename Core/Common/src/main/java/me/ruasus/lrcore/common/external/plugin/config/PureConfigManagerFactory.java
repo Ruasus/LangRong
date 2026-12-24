@@ -13,7 +13,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 public abstract class PureConfigManagerFactory {
   public final Optional<PureConfigManager<?>> create(final LRPlugin plugin, final List<Path> files) {
     final PureConfigManager<?> manager = createManager(plugin, files);
-    return files.stream().anyMatch(file -> Files.isRegularFile(file) && file.toString().endsWith(manager.getExtension()))
+    return files.stream().anyMatch(file -> Files.isRegularFile(file) && file.toString().endsWith(manager.extension))
       ? Optional.of(manager)
       : Optional.empty();
   }
