@@ -18,18 +18,21 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
-public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> implements FileManager {
+public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> {
   private final LRPlugin plugin;
+  private final String extension;
 
   /**
    * Creates a file manager and loads the supplied files.
    *
    * @param plugin the plugin whose files are managed
+   * @param extension the file extension managed by this instance
    * @param files the files discovered in the plugin data directory
    * @throws FileAccessException if an I/O error occurs while loading files
    */
-  public PureConfigManager(final LRPlugin plugin, final List<Path> files) {
+  public PureConfigManager(final LRPlugin plugin, final String extension, final List<Path> files) {
     this.plugin = plugin;
+    this.extension = extension;
     load(files);
   }
 
@@ -43,7 +46,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final PluginLogger logger = plugin.getBootstrap().getPluginLogger();
     final Map<String, Set<String>> dynamicKeys = plugin.provideDynamicKeys();
-    final String extension = getExtension();
+    final String extension = this.extension;
     for (final Path file : files) {
       if (!Files.isRegularFile(file) || !file.toString().endsWith(extension))
         continue;
@@ -108,7 +111,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
    */
   public void reload() throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
-    final String extension = getExtension();
+    final String extension = this.extension;
     if (Files.isDirectory(directory))
       load(directory);
     removeIf(name -> !Files.exists(directory.resolve(name + extension)));
@@ -132,7 +135,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     if (value == null)
       return fallback;
     if (!type.isInstance(value)) {
-      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + getExtension() + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
+      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + this.extension + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
       return fallback;
     }
     return type.cast(value);

@@ -14,7 +14,7 @@ public final class JSONConfigManagerFactory implements PureConfigManagerFactory 
    */
   @Override
   public String extension() {
-    return ".json";
+    return JSONConfigManager.EXTENSION;
   }
 
   /**

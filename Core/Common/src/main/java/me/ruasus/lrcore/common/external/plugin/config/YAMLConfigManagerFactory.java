@@ -14,7 +14,7 @@ public final class YAMLConfigManagerFactory implements PureConfigManagerFactory 
    */
   @Override
   public String extension() {
-    return ".yml";
+    return YAMLConfigManager.EXTENSION;
   }
 
   /**
