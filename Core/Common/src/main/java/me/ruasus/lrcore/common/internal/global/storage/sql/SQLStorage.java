@@ -15,7 +15,7 @@ public abstract class SQLStorage implements AutoCloseable {
     this.dialect = dialect;
   }
 
-  protected final Connection getConnection() throws SQLException {
+  protected final synchronized Connection getConnection() throws SQLException {
     return dataSource.getConnection();
   }
 
