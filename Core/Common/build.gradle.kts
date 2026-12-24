@@ -4,6 +4,8 @@ dependencies {
   api(project(":CoreAPI"))
   compileOnly(libs.luckperms.api)
   compileOnly(libs.gson)
+  compileOnly(libs.auto.service)
+  annotationProcessor(libs.auto.service)
   compileOnly(libs.log4j.api)
   compileOnly(libs.slf4j.api)
   implementation(libs.hikari)

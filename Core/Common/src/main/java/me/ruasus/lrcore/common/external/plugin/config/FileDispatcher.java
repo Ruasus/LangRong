@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
@@ -18,7 +19,8 @@ public final class FileDispatcher {
 
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
-    factories = PureConfigManager.factories(plugin);
+    factories = ServiceLoader.load(PureConfigManager.Factory.class, plugin.getClass().getClassLoader())
+      .stream().map(ServiceLoader.Provider::get).toList();
     reload(null);
   }
 
@@ -36,7 +38,7 @@ public final class FileDispatcher {
       }
       PureConfigManager<?> manager = managers.get(factory.type());
       if (manager == null) {
-        manager = factory.create(matching);
+        manager = factory.create(plugin, matching);
         managers.put(factory.type(), manager);
       } else {
         final List<Path> changed = requested.stream().filter(factory::matches).toList();

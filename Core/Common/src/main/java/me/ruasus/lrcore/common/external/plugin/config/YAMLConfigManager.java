@@ -23,6 +23,7 @@ import me.ruasus.lrcore.common.external.format.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
+  public static final String EXTENSION = ".yml";
   /**
    * Creates a manager and loads the discovered files.
    *
@@ -39,7 +40,7 @@ public final class YAMLConfigManager extends PureConfigManager<MappingNode> {
    */
   @Override
   public String getExtension() {
-    return ".yml";
+    return EXTENSION;
   }
 
   /**

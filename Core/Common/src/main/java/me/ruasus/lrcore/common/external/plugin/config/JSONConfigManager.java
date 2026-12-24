@@ -18,6 +18,7 @@ import me.ruasus.lrcore.common.external.format.JSONFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class JSONConfigManager extends PureConfigManager<JsonObject> {
+  public static final String EXTENSION = ".json";
   /**
    * Creates a manager and loads the discovered files.
    *
@@ -34,7 +35,7 @@ public final class JSONConfigManager extends PureConfigManager<JsonObject> {
    */
   @Override
   public String getExtension() {
-    return ".json";
+    return EXTENSION;
   }
 
   /**
