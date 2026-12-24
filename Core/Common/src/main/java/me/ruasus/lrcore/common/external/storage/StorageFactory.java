@@ -10,5 +10,5 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigSource;
 public interface StorageFactory {
   void register(Method.Type method, Function<ConfigSource, Storage> provider);
 
-  Storage create(Method.Type method, ConfigSource config);
+  Storage create();
 }
