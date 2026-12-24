@@ -1,7 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.h2;
 
-import me.ruasus.langrong.common.internal.global.storage.sql.Dialect;
-import me.ruasus.langrong.common.internal.global.storage.sql.PureDialect;
+import me.ruasus.lrcore.common.internal.global.storage.sql.Dialect;
+import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
 
 
 public final class H2Dialect extends PureDialect {
