@@ -20,7 +20,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
 public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> {
   private final LRPlugin plugin;
-  private final String extension;
+  final String extension;
 
   /**
    * Creates a file manager and loads the supplied files.
@@ -86,10 +86,6 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
         logger.severe("Failed to load configuration; keeping previous in-memory values: " + relative + ": " + e.getMessage());
       }
     }
-  }
-
-  final String getExtension() {
-    return extension;
   }
 
   final boolean update(final List<Path> files, final List<Path> changed, final Path directory) {
