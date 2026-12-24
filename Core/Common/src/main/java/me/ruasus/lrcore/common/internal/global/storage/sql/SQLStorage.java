@@ -7,35 +7,37 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 public abstract class SQLStorage implements AutoCloseable {
-  private volatile SQLRuntime runtime;
+  private volatile HikariDataSource dataSource;
+  private volatile Dialect dialect;
 
   protected SQLStorage(final HikariConfig config, final Dialect dialect) {
-    this.runtime = new SQLRuntime(config, dialect);
+    this.dataSource = new HikariDataSource(config);
+    this.dialect = dialect;
   }
 
   protected final Connection getConnection() throws SQLException {
-    return runtime.dataSource.getConnection();
+    return dataSource.getConnection();
   }
 
   protected final Dialect getDialect() {
-    return runtime.dialect;
+    return dialect;
+  }
+
+  protected final synchronized void replaceDataSource(final HikariConfig config) {
+    final HikariDataSource previous = dataSource;
+    dataSource = new HikariDataSource(config);
+    previous.close();
+  }
+
+  protected final void replaceDialect(final Dialect dialect) {
+    this.dialect = dialect;
   }
 
   /**
    * {@inheritDoc}
    */
   @Override
-  public void close() {
-    runtime.dataSource.close();
-  }
-
-  private static final class SQLRuntime {
-    private final HikariDataSource dataSource;
-    private final Dialect dialect;
-
-    private SQLRuntime(final HikariConfig config, final Dialect dialect) {
-      this.dataSource = new HikariDataSource(config);
-      this.dialect = dialect;
-    }
+  public final synchronized void close() {
+    dataSource.close();
   }
 }
