@@ -1,5 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql;
 
+import java.util.UUID;
+
 public abstract class PureDialect implements Dialect {
   private final char quote;
 
@@ -21,8 +23,8 @@ public abstract class PureDialect implements Dialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    if (type == String.class)
-      return "VARCHAR(255)";
+    if (type == String.class || type == UUID.class)
+      return type == UUID.class ? "VARCHAR(36)" : "VARCHAR(255)";
     if (type == Integer.class)
       return "INTEGER";
     if (type == Long.class)
