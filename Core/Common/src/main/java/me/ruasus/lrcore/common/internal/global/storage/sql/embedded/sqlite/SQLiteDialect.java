@@ -12,11 +12,10 @@ public final class SQLiteDialect extends PureDialect {
    * {@inheritDoc}
    */
   @Override
-  public String getType(final Class<?> type) {
-    return switch (type.getSimpleName()) {
-      case "String", "UUID" -> "TEXT";
-      case "Integer", "Long", "Boolean" -> "INTEGER";
-      default -> throw new IllegalArgumentException("Unsupported SQL type: " + type);
+  public String getType(final Dialect.Type type) {
+    return switch (type) {
+      case STRING, UUID -> "TEXT";
+      case INTEGER, LONG, BOOLEAN -> "INTEGER";
     };
   }
 }
