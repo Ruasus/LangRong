@@ -1,4 +1,4 @@
-package me.ruasus.lrshield.bungee.internal.plugin.ShieldBungee;
+package me.ruasus.lrshield.bungee.internal.plugin;
 
 import java.util.List;
 

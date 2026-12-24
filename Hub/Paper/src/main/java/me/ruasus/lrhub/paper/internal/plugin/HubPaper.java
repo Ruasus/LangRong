@@ -1,4 +1,4 @@
-package me.ruasus.lrhub.paper.internal.plugin.HubPaper;
+package me.ruasus.lrhub.paper.internal.plugin;
 
 import java.util.List;
 

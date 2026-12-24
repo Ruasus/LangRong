@@ -1,4 +1,4 @@
-package me.ruasus.lrdiscord.paper.internal.plugin.DiscordPaper;
+package me.ruasus.lrdiscord.paper.internal.plugin;
 
 import java.util.List;
 

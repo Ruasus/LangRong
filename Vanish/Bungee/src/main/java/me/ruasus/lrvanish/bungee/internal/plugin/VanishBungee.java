@@ -1,4 +1,4 @@
-package me.ruasus.lrvanish.bungee.internal.plugin.VanishBungee;
+package me.ruasus.lrvanish.bungee.internal.plugin;
 
 import java.util.List;
 

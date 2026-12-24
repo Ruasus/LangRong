@@ -1,4 +1,4 @@
-package me.ruasus.lrvanish.velocity.internal.plugin.VanishVelocity;
+package me.ruasus.lrvanish.velocity.internal.plugin;
 
 import java.util.List;
 

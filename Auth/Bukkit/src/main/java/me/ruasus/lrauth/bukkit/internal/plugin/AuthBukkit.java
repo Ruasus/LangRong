@@ -1,4 +1,4 @@
-package me.ruasus.lrauth.bukkit.internal.plugin.AuthBukkit;
+package me.ruasus.lrauth.bukkit.internal.plugin;
 
 import java.util.List;
 

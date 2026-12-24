@@ -1,4 +1,4 @@
-package me.ruasus.lrdiscord.bungee.internal.plugin.DiscordBungee;
+package me.ruasus.lrdiscord.bungee.internal.plugin;
 
 import java.util.List;
 

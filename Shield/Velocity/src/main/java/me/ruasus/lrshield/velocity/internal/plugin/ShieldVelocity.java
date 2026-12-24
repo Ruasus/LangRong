@@ -1,4 +1,4 @@
-package me.ruasus.lrshield.velocity.internal.plugin.ShieldVelocity;
+package me.ruasus.lrshield.velocity.internal.plugin;
 
 import java.util.List;
 

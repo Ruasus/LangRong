@@ -1,4 +1,4 @@
-package me.ruasus.lrcustom.velocity.internal.plugin.CustomVelocity;
+package me.ruasus.lrcustom.velocity.internal.plugin;
 
 import java.util.List;
 

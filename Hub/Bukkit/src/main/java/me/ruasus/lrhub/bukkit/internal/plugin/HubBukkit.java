@@ -1,4 +1,4 @@
-package me.ruasus.lrhub.bukkit.internal.plugin.HubBukkit;
+package me.ruasus.lrhub.bukkit.internal.plugin;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package me.ruasus.lrcustom.bungee.internal.plugin.CustomBungee;
+package me.ruasus.lrcustom.bungee.internal.plugin;
 
 import java.util.List;
 

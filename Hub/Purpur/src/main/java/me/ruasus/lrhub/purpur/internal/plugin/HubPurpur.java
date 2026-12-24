@@ -1,4 +1,4 @@
-package me.ruasus.lrhub.purpur.internal.plugin.HubPurpur;
+package me.ruasus.lrhub.purpur.internal.plugin;
 
 import java.util.List;
 

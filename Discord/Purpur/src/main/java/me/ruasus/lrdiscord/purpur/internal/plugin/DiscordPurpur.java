@@ -1,4 +1,4 @@
-package me.ruasus.lrdiscord.purpur.internal.plugin.DiscordPurpur;
+package me.ruasus.lrdiscord.purpur.internal.plugin;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package me.ruasus.lrdiscord.velocity.internal.plugin.DiscordVelocity;
+package me.ruasus.lrdiscord.velocity.internal.plugin;
 
 import java.util.List;
 

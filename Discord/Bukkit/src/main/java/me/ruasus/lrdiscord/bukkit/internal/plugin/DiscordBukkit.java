@@ -1,4 +1,4 @@
-package me.ruasus.lrdiscord.bukkit.internal.plugin.DiscordBukkit;
+package me.ruasus.lrdiscord.bukkit.internal.plugin;
 
 import java.util.List;
 
