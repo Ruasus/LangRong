@@ -1,7 +1,5 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.sqlite;
 
-import java.util.UUID;
-
 import me.ruasus.lrcore.common.internal.global.storage.sql.PureDialect;
 
 public final class SQLiteDialect extends PureDialect {
@@ -14,10 +12,16 @@ public final class SQLiteDialect extends PureDialect {
    */
   @Override
   public String getType(final Class<?> type) {
-    if (type == String.class || type == UUID.class)
-      return "TEXT";
-    if (type == Integer.class || type == Long.class || type == Boolean.class)
-      return "INTEGER";
-    throw new IllegalArgumentException("Unsupported SQL type: " + type.getName());
+    switch (type.getName()) {
+      case "java.lang.String":
+      case "java.util.UUID":
+        return "TEXT";
+      case "java.lang.Integer":
+      case "java.lang.Long":
+      case "java.lang.Boolean":
+        return "INTEGER";
+      default:
+        throw new IllegalArgumentException("Unsupported SQL type: " + type.getName());
+    }
   }
 }
