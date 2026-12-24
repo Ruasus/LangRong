@@ -5,7 +5,7 @@ import java.util.UUID;
 public interface Dialect {
   String quote(String identifier);
 
-  String getType(Class<?> type);
+  String getType(Type type);
 
   /**
    * Identifies supported Java types for SQL columns.
