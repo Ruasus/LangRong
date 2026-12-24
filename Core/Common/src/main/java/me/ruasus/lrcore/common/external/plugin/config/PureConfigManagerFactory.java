@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.plugin.config;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
@@ -14,7 +15,7 @@ public interface PureConfigManagerFactory {
    *
    * @param plugin the plugin whose files are managed
    * @param files the discovered files in the plugin data directory
-   * @return the created manager, or null when no files match this format
+   * @return the created manager, or an empty optional when no files match this format
    */
-  PureConfigManager<?> create(LRPlugin plugin, List<Path> files);
+  Optional<PureConfigManager<?>> create(LRPlugin plugin, List<Path> files);
 }

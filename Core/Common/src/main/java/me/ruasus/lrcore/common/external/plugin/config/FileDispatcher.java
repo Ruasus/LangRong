@@ -33,9 +33,7 @@ public final class FileDispatcher {
     for (final PureConfigManagerFactory factory : factories) {
       PureConfigManager<?> manager = managers.get(factory);
       if (manager == null) {
-        manager = factory.create(plugin, files);
-        if (manager != null)
-          managers.put(factory, manager);
+        factory.create(plugin, files).ifPresent(created -> managers.put(factory, created));
       } else if (!manager.update(files, requested, directory)) {
         managers.remove(factory);
       }

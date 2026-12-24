@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.external.plugin.config;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 import com.google.auto.service.AutoService;
 
@@ -14,9 +15,9 @@ public final class JSONConfigManagerFactory implements PureConfigManagerFactory 
    * {@inheritDoc}
    */
   @Override
-  public PureConfigManager<?> create(final LRPlugin plugin, final List<Path> files) {
+  public Optional<PureConfigManager<?>> create(final LRPlugin plugin, final List<Path> files) {
     if (files.stream().noneMatch(file -> Files.isRegularFile(file) && file.toString().endsWith(JSONConfigManager.EXTENSION)))
-      return null;
-    return new JSONConfigManager(plugin, files);
+      return Optional.empty();
+    return Optional.of(new JSONConfigManager(plugin, files));
   }
 }
