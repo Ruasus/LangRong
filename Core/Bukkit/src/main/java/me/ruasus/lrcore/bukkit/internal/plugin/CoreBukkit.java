@@ -20,7 +20,7 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
   @Override
   public void onPostEnable() {
     super.onPostEnable();
-    LRServer server = new BukkitServer(getFileDispatcher().getYAMLManager().get("config", "id", String.class, "bukkit"));
+    LRServer server = new BukkitServer(getFileDispatcher().getYAMLConfigManager().get("config", "id", String.class, "bukkit"));
     getServerManager().putServer(server.getId(), server);
   }
 

@@ -6,7 +6,7 @@ import java.util.function.Function;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigSource;
-import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
+import me.ruasus.lrcore.common.external.plugin.config.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
@@ -33,7 +33,7 @@ public final class ImplStorageFactory implements StorageFactory {
    */
   @Override
   public Storage create() {
-    final PureConfigManager<?> config = plugin.getFileDispatcher().getYAMLManager();
+    final YAMLConfigManager config = plugin.getFileDispatcher().getYAMLConfigManager();
     final Method.Type method = Method.Type.valueOf(config.get("config", "storage.method", String.class, "MARIADB"));
     final Function<ConfigSource, Storage> provider = providers.get(method);
     if (provider == null)

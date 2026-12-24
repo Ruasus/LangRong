@@ -8,16 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.config.JSONManager;
-import me.ruasus.lrcore.common.external.plugin.config.YAMLManager;
 
 /**
  * Discovers bundled and user files and creates the corresponding file managers.
  */
 public final class FileDispatcher {
   private final LRPlugin plugin;
-  private volatile JSONManager jsonManager;
-  private volatile YAMLManager yamlManager;
+  private volatile JSONConfigManager jsonConfigManager;
+  private volatile YAMLConfigManager yamlConfigManager;
 
   /**
    * Copies missing bundled resources and creates managers for the available file formats.
@@ -39,32 +37,32 @@ public final class FileDispatcher {
   public synchronized void reload(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<Path> files = prepare(names);
-    final JSONManager json = jsonManager == null ? new JSONManager(plugin, List.of()) : jsonManager;
-    final YAMLManager yaml = yamlManager == null ? new YAMLManager(plugin, List.of()) : yamlManager;
-    for (final PureConfigManager<?> manager : List.of(json, yaml)) {
+    final JSONConfigManager jsonConfig = jsonConfigManager == null ? new JSONConfigManager(plugin, List.of()) : jsonConfigManager;
+    final YAMLConfigManager yamlConfig = yamlConfigManager == null ? new YAMLConfigManager(plugin, List.of()) : yamlConfigManager;
+    for (final PureConfigManager<?> manager : List.of(jsonConfig, yamlConfig)) {
       manager.load(files);
       manager.removeIf(key -> (names == null || names.contains(key + manager.getExtension())) && !Files.exists(directory.resolve(key + manager.getExtension())));
     }
-    jsonManager = json.isEmpty() ? null : json;
-    yamlManager = yaml.isEmpty() ? null : yaml;
+    jsonConfigManager = jsonConfig.isEmpty() ? null : jsonConfig;
+    yamlConfigManager = yamlConfig.isEmpty() ? null : yamlConfig;
   }
 
   /**
-   * Gets the JSON file manager.
+   * Gets the JSON config manager.
    *
-   * @return the JSON manager, or {@code null} if no JSON files are available
+   * @return the JSON config manager, or {@code null} if no JSON files are available
    */
-  public JSONManager getJSONManager() {
-    return jsonManager;
+  public JSONConfigManager getJSONConfigManager() {
+    return jsonConfigManager;
   }
 
   /**
-   * Gets the YAML file manager.
+   * Gets the YAML config manager.
    *
-   * @return the YAML manager, or {@code null} if no YAML files are available
+   * @return the YAML config manager, or {@code null} if no YAML files are available
    */
-  public YAMLManager getYAMLManager() {
-    return yamlManager;
+  public YAMLConfigManager getYAMLConfigManager() {
+    return yamlConfigManager;
   }
 
   private List<Path> prepare(final List<String> names) throws FileAccessException {
