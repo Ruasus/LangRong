@@ -1,8 +1,8 @@
 package me.ruasus.lrcore.common.internal.proxy.plugin;
 
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
+import me.ruasus.lrcore.common.internal.proxy.api.ImplAPIProvider;
 
 public abstract class AbsCore<B extends LRPluginBootstrap> extends PureCore<B> {
   protected AbsCore(final B bootstrap) {
@@ -10,7 +10,7 @@ public abstract class AbsCore<B extends LRPluginBootstrap> extends PureCore<B> {
   }
 
   @Override
-  protected final PureAPIProvider<?> provideApiProvider() {
+  protected final ImplAPIProvider provideApiProvider() {
     return new ImplAPIProvider(this);
   }
 }
