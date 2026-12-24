@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
   annotationProcessor(libs.auto.service)
-  compileOnly(libs.auto.service)
+  compileOnly(libs.auto.service.annotations)
   compileOnly(libs.bungee.api)
   compileOnly(libs.skinsrestorer.api)
   implementation(libs.adventure.minimessage)
