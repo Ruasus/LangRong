@@ -10,6 +10,6 @@ public final class PostgreSQLConnectionFactory {
   private PostgreSQLConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    return SQLConnectionFactory.create(config, Driver.class);
+    return SQLConnectionFactory.create(config, Driver.class, "postgresql", false);
   }
 }
