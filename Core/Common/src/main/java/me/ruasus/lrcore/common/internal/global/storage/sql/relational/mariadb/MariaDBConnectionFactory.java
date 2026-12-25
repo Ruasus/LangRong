@@ -10,10 +10,6 @@ public final class MariaDBConnectionFactory {
   private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    final String url = "mariadb://"
-      + config.getString("config", "storage.data.address", "localhost:3306") + "/"
-      + config.getString("config", "storage.data.database", "minecraft") + "?"
-      + config.getString("config", "storage.data.params", "");
-    return SQLConnectionFactory.create(config, Driver.class, url, "root");
+    return SQLConnectionFactory.create(config, Driver.class, "mariadb://", "localhost:3306", "root");
   }
 }
