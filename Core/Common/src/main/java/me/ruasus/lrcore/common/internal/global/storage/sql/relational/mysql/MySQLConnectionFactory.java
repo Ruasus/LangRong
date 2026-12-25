@@ -10,10 +10,14 @@ public final class MySQLConnectionFactory {
   private MySQLConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    final String address = config.getString("config", "storage.data.address", "");
-    final String database = config.getString("config", "storage.data.database", "");
-    final String params = config.getString("config", "storage.data.params", "");
-    final String url = "jdbc:mysql://" + address + "/" + database + (params.isEmpty() ? "" : "?" + params);
-    return SQLConnectionFactory.create(config, Driver.class, url);
+    return SQLConnectionFactory.create(
+      config,
+      Driver.class,
+      "jdbc:mysql://" + config.getString("config", "storage.data.address", "")
+        + "/" + config.getString("config", "storage.data.database", "")
+        + (config.getString("config", "storage.data.params", "").isEmpty()
+          ? ""
+          : "?" + config.getString("config", "storage.data.params", ""))
+    );
   }
 }
