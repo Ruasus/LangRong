@@ -34,53 +34,52 @@
 - `SyncResult` added keys mark dirty. Reject YAML aliases/anchors where required.
 - Save via `.tmp` and atomic move where supported. Directory load uses relative paths without extension, ignores temp/backup files, backs up/restores corrupt or empty results.
 - Failure type: `FileAccessException`.
-- Config managers/templates and persistent application-data storage are separate concerns. Storage configuration is read from the owning INTER's config through `ConfigReader` in `external.plugin.config`; do not add a separate config entry point without need.
+- Config managers/templates and persistent application-data storage are separate concerns. Storage method and credentials are read from Core's config through `ConfigReader` in `external.plugin.config`; do not select a different storage method or connection configuration per INTER.
 
 ## 4. Storage
 
 ### Accepted architecture decisions
-- Each INTER owns exactly one plugin-scoped `Storage` instance. Do not share the `Storage` facade/repository cache between INTER plugins.
-- `Storage` contracts live in `Core/Common/external/storage` for INTER/CHILD. Runtime, provider registry, shared resources, and lifecycle orchestration live in `Core/Common/internal`. Do not expose these contracts through `Core/API` to 3RD.
-- Core owns storage creation and lifecycle. It creates/provides a separate `Storage` facade for each INTER and coordinates release when that INTER is disabled. An INTER uses only its own facade and schemas.
-- Each INTER's own configuration selects its backend method and backend credentials/settings. Storage settings are not process-wide Core settings.
-- Core shares underlying backend resources when their effective connection configuration is equivalent. For SQL, INTER facades using the same database connection configuration share a Core-owned Hikari pool/runtime; materially different connection configurations use distinct runtimes/pools. Do not create one pool per INTER when it can safely be shared, and do not force unrelated configurations into one pool.
-- Core owns SQL pool creation, reuse, reference/lifecycle tracking, replacement, and shutdown. A plugin-scoped SQL `Storage` uses an injected Core-managed runtime; it must not create or close the shared `HikariDataSource` itself. Each SQL operation borrows and returns its own connection.
-- FILE backends keep each INTER's data isolated in one file named `storage.<suffix>` directly under that plugin's user data directory. Do not create extra storage files or move the path.
-- Schema/table ownership is per INTER. One INTER must not query or modify another INTER's schemas. Cross-INTER access goes through the owning plugin's API/service; no cross-INTER transactions.
-- The plugin-scoped `Storage` API should not require passing `LRPlugin` to each schema registration/unregistration operation; plugin identity belongs to the facade's creation scope. Exact release/close method shape remains an implementation detail.
+- There is one active `Storage` instance/backend for the process, created and owned by Core. All INTER/CHILD plugins use this same instance; do not create a separate `Storage` facade or backend runtime per INTER.
+- `Storage` contracts live in `Core/Common/external/storage` for INTER/CHILD. The concrete backend, provider registry, and lifecycle live in `Core/Common/internal`. Do not expose these contracts through `Core/API` to 3RD.
+- Core reads the storage method and its credentials/settings once from Core's own config, selects one `Method.Type`, and creates one active `Storage` through `StorageFactory`. Every INTER/CHILD uses that same method and configuration. Per-INTER backend selection, per-INTER SQL credentials, and simultaneous backend types are not part of this design.
+- The shared `Storage` uses maps keyed by `LRPlugin` to keep each plugin's registrations, schemas/repositories, and plugin-owned resources isolated. Keep the current map-based ownership model; registration identifies the owning plugin, e.g. `storage.register(plugin, schema)`, and unregister releases only that plugin's in-memory state.
+- Each INTER owns its schemas/tables and must not query or modify another INTER's schemas. Cross-INTER access goes through the owning plugin's API/service; no cross-INTER transactions.
+- FILE backends maintain one file per registering plugin, named `storage.<suffix>` directly under that plugin's user data directory. The shared backend maps each `LRPlugin` to its file holder; do not create extra storage files or move the path.
+- For SQL, the one Core-owned `SQLStorage` runtime owns one shared Hikari pool for the selected process-wide connection configuration. All plugin registrations use that runtime and borrow/return their own connections. Do not create a pool per INTER.
+- Core owns creation, replacement, and shutdown of the shared `Storage` runtime. The active SQL backend may own its `HikariDataSource` as a resource of that single runtime; individual INTERs must not close it.
 - Repository operations must provide atomic insert-if-absent, upsert, and conditional update on every backend.
 - Schema evolution uses explicit, ordered, versioned migrations. Never infer destructive changes, conversions, renames, or transformations.
-- Switching an INTER's backend does not implicitly copy data. Backend changes require an explicit migration/import when data must be retained.
-- MessageBus is independent of the repository abstraction. It may use Core-managed connection resources, but owns its reconnect, subscriptions, dedicated connections, reload, and shutdown behavior, coordinated by Core.
+- Changing the process-wide backend does not implicitly copy data. Data transfer needs an explicit migration/import.
+- MessageBus is independent of the repository abstraction. It may use Core storage resources, but owns its reconnect, subscriptions, dedicated connections, reload, and shutdown behavior, coordinated by Core.
 - `Method.Type` remains the built-in backend identifier. Add enum values for new built-in methods rather than introducing a second identifier type without a demonstrated need.
-- Provider registration is centralized in Core's internal registry; providers create plugin-scoped facades and acquire shared resources through Core. The exact provider/factory class layout is not fixed.
+- Provider registration is centralized in Core's internal registry. Providers construct the selected backend; the registry is not an INTER-specific backend selector.
 - Do not grant 3RD access to the internal storage registry by implication. A separate public provider SPI for 3RD is deferred and requires an explicit API design.
 
 ### Implementation targets and open details
-- Keep the per-INTER facade separate from the Core-managed backend runtime. A `StorageManager`-style coordinator is justified if Core needs to create, track, or release these facades; do not add another orchestration layer without that need.
-- Releasing an INTER facade must clear its in-memory schema/repository state and release its runtime reference without deleting persisted data or closing a runtime still used by another INTER.
-- A runtime replacement should build and validate the candidate first, prepare the affected INTER schemas, publish atomically, drain the old generation, and close its resources only after no facade is using it. On failure, keep the old runtime active.
+- Keep the map keyed by `LRPlugin` as the boundary for plugin-owned storage state. Do not add a second per-plugin `Storage` instance or backend-selection layer.
+- Unregister never deletes persisted data; it only releases the plugin's in-memory registrations/resources.
+- If the process-wide backend is replaced, build and validate the candidate first, prepare all registered plugin schemas, publish atomically, drain the old generation, and close its resources. On failure, keep the old runtime active. Persisted data is not moved automatically.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
 - Calls may be synchronous if callers schedule them off the main thread. Do not assume storage and platform executors are the same.
 - `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain in `internal`.
-- `Schema.Key(List<Object>)` can represent multiple key values at the contract level. Composite-key support must be verified per backend; do not claim universal support until implementations enforce it.
+- `Schema.Key(List<Object>)` represents multiple key values at the contract level. Composite-key support must be verified per backend; do not claim universal support until implementations enforce it.
 - The current SQL connection factories connect directly to the configured database URL. Database creation/provisioning policy is not yet designed.
 - `Migration` remains a design area: the current `Schema`/`Repository` contracts do not expose migration/version operations.
-- Exact facade release semantics, runtime cache key/equality rules, provider registration path, and hot-swap API are not finalized. Preserve the ownership decisions above while those details are designed.
+- Exact schema preparation and runtime replacement APIs are not finalized. Preserve the single-runtime and plugin-keyed map ownership decisions above while those details are designed.
 
 ### Comparison with LuckPerms
-- LuckPerms `StorageFactory` is useful as a reference for provider creation and runtime lifecycle, not as a blueprint for LangRong's ownership model.
-- LangRong has per-INTER schema/repository scopes with Core-managed shared backend resources. Do not reintroduce a single multi-tenant `Storage` facade or a single process-wide connection configuration merely to mirror another project.
+- LuckPerms `StorageFactory` is useful as a reference for provider creation and runtime lifecycle, not as a mandate to split storage by INTER.
+- LangRong uses one process-wide backend/runtime and a shared `Storage` instance with plugin-keyed maps. Do not introduce per-INTER facades, per-INTER backend settings, or simultaneous backend runtimes.
 
-### Current source state (HEAD 9522716d3545535f7e10ce9ddb330277163ad456)
+### Current source state (HEAD c72bd27cf9d0ca6c0294bae9fb132bd95f145a4e)
 - `external/storage` contains `Method`, `StorageException`, `Schema`, `Repository`, `Storage`, and `StorageFactory` contracts.
-- `Storage` still exposes `register(LRPlugin, Schema)` and `unregister(LRPlugin)`; this is not yet aligned with the accepted per-INTER facade scope.
-- `StorageFactory` currently exposes `register(Method.Type, Function<ConfigReader, Storage>)` and no-argument `create()`. `ImplStorageFactory` is bound to one `LRPlugin`, reads `storage.method` from that plugin's YAML config, and resolves a provider. No call site, provider registration, or `PureCore` wiring exists yet.
-- `JSONFile` and `YAMLFile` provide file load/save holders. `JSONStorage` and `YAMLStorage` currently map multiple `LRPlugin` instances to file holders; they are not yet complete plugin-scoped implementations of the `Storage` contract.
-- `SQLStorage` currently constructs and closes its own `HikariDataSource`, which conflicts with the accepted Core-owned shared-runtime design.
+- `Storage` already exposes `register(LRPlugin, Schema)` and `unregister(LRPlugin)`, matching the plugin-keyed map model.
+- `StorageFactory` exposes `register(Method.Type, Function<ConfigReader, Storage>)` and no-argument `create()`. `ImplStorageFactory` is bound to an `LRPlugin` and reads `storage.method` from that plugin's YAML config; it should be bound to Core, not to each INTER. No call site, provider registration, or `PureCore` wiring exists yet.
+- `JSONFile` and `YAMLFile` provide file load/save holders. `JSONStorage` and `YAMLStorage` already map multiple `LRPlugin` instances to file holders, consistent with the shared backend/map design; they are not yet complete implementations of the `Storage` contract.
+- `SQLStorage` currently constructs and closes its own `HikariDataSource`. This is suitable as the resource owner of the single Core-owned SQL runtime, but it must not be instantiated per INTER.
 - `SQLConnectionFactory` and per-backend connection factories create `HikariConfig` from `ConfigReader`. Dialects exist for H2, SQLite, MariaDB, MySQL, and PostgreSQL.
-- `PureCore` currently has no storage facade creation, injection, runtime ownership, or storage shutdown wiring.
-- No complete concrete `Storage`/`Repository` backend implementation is present in the tracked source at this HEAD. Do not rely on the older source-state notes that mentioned a MariaDB storage/repository implementation.
+- `PureCore` currently has no storage creation, provider registration, or storage shutdown wiring.
+- No complete concrete `Storage`/`Repository` backend implementation is present in the tracked source at this HEAD. Do not rely on older source-state notes that mentioned a MariaDB storage/repository implementation.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
