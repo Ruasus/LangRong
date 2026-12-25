@@ -10,6 +10,10 @@ public final class MariaDBConnectionFactory {
   private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    return SQLConnectionFactory.create(config, Driver.class, "mariadb", false);
+    final String address = config.getString("config", "storage.data.address", "");
+    final String database = config.getString("config", "storage.data.database", "");
+    final String params = config.getString("config", "storage.data.params", "");
+    final String url = "jdbc:mariadb://" + address + "/" + database + (params.isEmpty() ? "" : "?" + params);
+    return SQLConnectionFactory.create(config, Driver.class, url);
   }
 }
