@@ -142,7 +142,7 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     if (value == null)
       return fallback;
     if (!type.isInstance(value)) {
-      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + this.extension + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
+      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + extension + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
       return fallback;
     }
     return type.cast(value);
