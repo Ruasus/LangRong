@@ -5,7 +5,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.config.ConfigSource;
 import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
@@ -14,7 +13,7 @@ import me.ruasus.lrcore.common.external.storage.StorageFactory;
 
 public final class ImplStorageFactory implements StorageFactory {
   private final LRPlugin plugin;
-  private final Map<Method.Type, Function<ConfigSource, Storage>> providers = new ConcurrentHashMap<>();
+  private final Map<Method.Type, Function<PureConfigManager<?>, Storage>> providers = new ConcurrentHashMap<>();
 
   public ImplStorageFactory(final LRPlugin plugin) {
     this.plugin = plugin;
@@ -35,12 +34,10 @@ public final class ImplStorageFactory implements StorageFactory {
   @Override
   public Storage create() {
     final PureConfigManager<?> config = plugin.getFileDispatcher().getManager(YAMLConfigManager.class);
-    final Method.Type method = Method.Type.valueOf(config.get("config", "storage.method", String.class, "MARIADB"));
+    final Method.Type method = Method.Type.valueOf(config.getString("config", "storage.method", "MARIADB"));
     final Function<ConfigSource, Storage> provider = providers.get(method);
     if (provider == null)
       throw new IllegalStateException("No storage provider registered for method: " + method);
-    return provider.apply((path, type, fallback) ->
-      config.get("config", "storage.data." + path, type, fallback)
-    );
+    return provider.apply(config);
   }
 }
