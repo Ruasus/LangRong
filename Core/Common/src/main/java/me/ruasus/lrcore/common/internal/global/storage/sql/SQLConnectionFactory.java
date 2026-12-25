@@ -9,7 +9,7 @@ import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 public final class SQLConnectionFactory {
   private SQLConnectionFactory() {}
 
-  public static HikariConfig create(
+  public static HikariConfig createEmbedded(
     final PureConfigManager<?> config,
     final Class<? extends Driver> driver,
     final String url
@@ -22,12 +22,12 @@ public final class SQLConnectionFactory {
     return hikari;
   }
 
-  public static HikariConfig create(
+  public static HikariConfig createRelation(
     final PureConfigManager<?> config,
     final Class<? extends Driver> driver,
     final String protocol,
     final String defaultAddress
   ) {
-    return create(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + "?" + config.getString("config", "storage.data.params", ""));
+    return createEmbedded(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + "?" + config.getString("config", "storage.data.params", ""));
   }
 }
