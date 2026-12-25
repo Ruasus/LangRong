@@ -9,11 +9,7 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 public final class SQLConnectionFactory {
   private SQLConnectionFactory() {}
 
-  public static HikariConfig create(
-    final ConfigReader config,
-    final Class<? extends Driver> driver,
-    final String url,
-    final String defaultUsername
+  public static HikariConfig create(final ConfigReader config, final Class<? extends Driver> driver, final String url, final String defaultUsername
   ) {
     final HikariConfig hikari = new HikariConfig();
     hikari.setDriverClassName(driver.getName());
@@ -23,13 +19,7 @@ public final class SQLConnectionFactory {
     return hikari;
   }
 
-  public static HikariConfig create(
-    final ConfigReader config,
-    final Class<? extends Driver> driver,
-    final String protocol,
-    final String defaultAddress,
-    final String defaultUsername
-  ) {
+  public static HikariConfig create(final ConfigReader config, final Class<? extends Driver> driver, final String protocol, final String defaultAddress, final String defaultUsername) {
     return create(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + "?" + config.getString("config", "storage.data.params", ""), defaultUsername);
   }
 }
