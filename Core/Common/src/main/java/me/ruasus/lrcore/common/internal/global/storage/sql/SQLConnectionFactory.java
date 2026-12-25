@@ -28,7 +28,6 @@ public final class SQLConnectionFactory {
     final String protocol,
     final String defaultAddress
   ) {
-    final String params = config.getString("config", "storage.data.params", "");
-    return create(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + (params.isEmpty() ? "" : "?" + params));
+    return create(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + "?" + config.getString("config", "storage.data.params", ""));
   }
 }
