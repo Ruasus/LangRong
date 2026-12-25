@@ -21,4 +21,14 @@ public final class SQLConnectionFactory {
     hikari.setPassword(config.getString("config", "storage.data.password", ""));
     return hikari;
   }
+
+  public static HikariConfig create(
+    final PureConfigManager<?> config,
+    final Class<? extends Driver> driver,
+    final String protocol,
+    final String defaultAddress
+  ) {
+    final String params = config.getString("config", "storage.data.params", "");
+    return create(config, driver, "jdbc:" + protocol + "://" + config.getString("config", "storage.data.address", defaultAddress) + "/" + config.getString("config", "storage.data.database", "") + (params.isEmpty() ? "" : "?" + params));
+  }
 }
