@@ -11,12 +11,6 @@ public final class PostgreSQLConnectionFactory {
 
   public static HikariConfig create(final PureConfigManager<?> config) {
     final String params = config.getString("config", "storage.data.params", "");
-    return SQLConnectionFactory.create(
-      config,
-      Driver.class,
-      "jdbc:postgresql://" + config.getString("config", "storage.data.address", "localhost:5432")
-        + "/" + config.getString("config", "storage.data.database", "")
-        + (params.isEmpty() ? "" : "?" + params)
-    );
+    return SQLConnectionFactory.create(config, Driver.class, "jdbc:postgresql://" + config.getString("config", "storage.data.address", "localhost:5432") + "/" + config.getString("config", "storage.data.database", "") + (params.isEmpty() ? "" : "?" + params));
   }
 }
