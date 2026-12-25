@@ -10,6 +10,6 @@ public final class SQLiteConnectionFactory {
   private SQLiteConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, JDBC.class, "jdbc:sqlite:" + config.getString("config", "storage.data.database", "minecraft"), "");
+    return SQLConnectionFactory.create(config, JDBC.class, "sqlite:" + config.getString("config", "storage.data.database", "minecraft"), "");
   }
 }

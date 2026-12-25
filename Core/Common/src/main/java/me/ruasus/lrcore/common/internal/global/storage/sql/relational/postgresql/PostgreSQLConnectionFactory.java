@@ -10,7 +10,7 @@ public final class PostgreSQLConnectionFactory {
   private PostgreSQLConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    final String url = "jdbc:postgresql://"
+    final String url = "postgresql://"
       + config.getString("config", "storage.data.address", "localhost:5432") + "/"
       + config.getString("config", "storage.data.database", "minecraft") + "?"
       + config.getString("config", "storage.data.params", "");

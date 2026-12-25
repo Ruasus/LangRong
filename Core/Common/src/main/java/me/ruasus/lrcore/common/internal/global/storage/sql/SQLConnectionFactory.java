@@ -13,7 +13,7 @@ public final class SQLConnectionFactory {
   ) {
     final HikariConfig hikari = new HikariConfig();
     hikari.setDriverClassName(driver.getName());
-    hikari.setJdbcUrl(url);
+    hikari.setJdbcUrl("jdbc:" + url);
     hikari.setUsername(config.getString("config", "storage.data.username", defaultUsername));
     hikari.setPassword(config.getString("config", "storage.data.password", ""));
     return hikari;
