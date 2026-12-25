@@ -4,7 +4,6 @@ public interface Method {
   Method.Type getType();
 
   enum Type {
-    MONGODB(Category.DOCUMENT),
     H2(Category.EMBEDDED),
     SQLITE(Category.EMBEDDED),
     JSON(Category.FILE),
@@ -26,7 +25,6 @@ public interface Method {
     }
 
     public enum Category {
-      DOCUMENT,
       EMBEDDED,
       FILE,
       RELATIONAL
