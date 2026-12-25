@@ -22,7 +22,9 @@ val relocateMap = mapOf(
   "mysql" to "com.mysql.cj",
   "postgresql" to "org.postgresql",
   "h2" to "org.h2",
-  "sqlite" to "org.sqlite"
+  "sqlite" to "org.sqlite",
+  "mongodb" to "com.mongodb",
+  "bson" to "org.bson"
 )
 
 val mavenRepos = listOf(

@@ -20,6 +20,7 @@ caffeine = "+"
 hikari = "+"
 h2 = "+"
 mariadb = "+"
+mongodb = "+"
 mysql = "+"
 postgresql = "+"
 redis = "+"
@@ -58,6 +59,7 @@ caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "c
 hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
 mariadb = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadb" }
+mongodb = { module = "org.mongodb:mongodb-driver-sync", version.ref = "mongodb" }
 mysql = { module = "com.mysql:mysql-connector-j", version.ref = "mysql" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 redis = { module = "redis.clients:jedis", version.ref = "redis" }

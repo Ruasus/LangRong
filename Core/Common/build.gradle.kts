@@ -11,6 +11,7 @@ dependencies {
   implementation(libs.h2)
   implementation(libs.hikari)
   implementation(libs.mariadb)
+  implementation(libs.mongodb)
   implementation(libs.mysql)
   implementation(libs.postgresql)
   implementation(libs.snakeyaml)
