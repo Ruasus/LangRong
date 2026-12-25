@@ -10,6 +10,6 @@ public final class MariaDBConnectionFactory {
   private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    return SQLConnectionFactory.create(config, Driver.class);
+    return SQLConnectionFactory.create(config, Driver.class, "mariadb", false);
   }
 }
