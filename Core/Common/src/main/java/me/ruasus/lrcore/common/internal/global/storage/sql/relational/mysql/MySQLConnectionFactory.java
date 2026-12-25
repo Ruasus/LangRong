@@ -10,6 +10,10 @@ public final class MySQLConnectionFactory {
   private MySQLConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, "mysql", "localhost:3306", "root");
+    final String url = "jdbc:mysql://"
+      + config.getString("config", "storage.data.address", "localhost:3306") + "/"
+      + config.getString("config", "storage.data.database", "minecraft") + "?"
+      + config.getString("config", "storage.data.params", "");
+    return SQLConnectionFactory.create(config, Driver.class, url, "root");
   }
 }
