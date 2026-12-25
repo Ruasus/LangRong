@@ -10,6 +10,6 @@ public final class H2ConnectionFactory {
   private H2ConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, "h2:", "", "");
+    return SQLConnectionFactory.create(config, Driver.class, "h2:");
   }
 }
