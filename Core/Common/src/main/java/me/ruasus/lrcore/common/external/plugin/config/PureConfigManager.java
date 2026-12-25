@@ -5,16 +5,15 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.file.FileAccessException;
+import me.ruasus.lrcore.common.internal.global.file.FileAccess;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
@@ -206,26 +205,11 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
   }
 
   private T read(final Path file) throws IOException {
-    try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-      return load(reader);
-    }
+    return FileAccess.read(file, this::load);
   }
 
   private void save(final Path file, final T root) throws IOException {
-    final Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-    try {
-      try (Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-        dump(writer, root);
-      }
-      Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE);
-    } catch (IOException | RuntimeException e) {
-      try {
-        Files.deleteIfExists(temp);
-      } catch (IOException cleanup) {
-        e.addSuppressed(cleanup);
-      }
-      throw e;
-    }
+    FileAccess.write(file, writer -> dump(writer, root));
   }
 
   public record Snapshot<R>(R root, Map<String, Object> leaves) {

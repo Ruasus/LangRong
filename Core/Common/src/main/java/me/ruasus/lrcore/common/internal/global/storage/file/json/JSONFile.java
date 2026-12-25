@@ -1,17 +1,13 @@
 package me.ruasus.lrcore.common.internal.global.storage.file.json;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 import com.google.gson.JsonObject;
 
 import me.ruasus.lrcore.common.external.format.JSONFormat;
+import me.ruasus.lrcore.common.internal.global.file.FileAccess;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.StorageException;
 
@@ -42,8 +38,8 @@ final class JSONFile {
   private JsonObject load() {
     if (Files.notExists(path))
       return new JsonObject();
-    try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-      final JsonObject data = JSONFormat.load(reader);
+    try {
+      final JsonObject data = FileAccess.read(path, JSONFormat::load);
       if (data == null)
         throw new IOException("Storage file is not a valid JSON object.");
       return data;
@@ -53,24 +49,9 @@ final class JSONFile {
   }
 
   private void save() {
-    final Path temporary = path.resolveSibling(path.getFileName() + ".tmp");
     try {
-      if (path.getParent() != null)
-        Files.createDirectories(path.getParent());
-      try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-        JSONFormat.dump(writer, root);
-      }
-      try {
-        Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-      } catch (AtomicMoveNotSupportedException e) {
-        Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
-      }
+      FileAccess.write(path, writer -> JSONFormat.dump(writer, root));
     } catch (IOException e) {
-      try {
-        Files.deleteIfExists(temporary);
-      } catch (IOException cleanup) {
-        e.addSuppressed(cleanup);
-      }
       throw new StorageException("Failed to save JSON storage: " + path, e);
     }
   }
