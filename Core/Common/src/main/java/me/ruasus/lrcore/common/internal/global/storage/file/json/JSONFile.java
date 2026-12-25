@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.internal.global.storage.file;
+package me.ruasus.lrcore.common.internal.global.storage.file.json;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -8,22 +8,15 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Function;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import me.ruasus.lrcore.common.external.format.JSONFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.StorageException;
 
 final class JSONFile {
   private final Path path;
-  private final Map<String, JSONRepository<?, ?>> repositories = new HashMap<>();
   private JsonObject root;
 
   JSONFile(final LRPlugin plugin) {
@@ -31,50 +24,19 @@ final class JSONFile {
     this.root = load();
   }
 
-  @SuppressWarnings("unchecked")
-  synchronized <K, V> JSONRepository<K, V> register(final Schema<K, V> schema) {
-    final JSONRepository<?, ?> existing = repositories.get(schema.name());
-    if (existing != null)
-      return (JSONRepository<K, V>) existing;
-    final JSONRepository<K, V> repository = new JSONRepository<>(this, schema);
-    final JsonElement section = root.get(schema.name());
-    if (section == null) {
-      final JsonObject previous = root.deepCopy();
-      root.add(schema.name(), new JsonArray());
-      try {
-        save();
-      } catch (RuntimeException e) {
-        root = previous;
-        throw e;
-      }
-    } else if (!section.isJsonArray()) {
-      throw new StorageException("Invalid JSON storage schema: " + schema.name(), new IllegalStateException("Expected an array."));
-    }
-    repositories.put(schema.name(), repository);
-    return repository;
+  synchronized JsonObject read() {
+    return root.deepCopy();
   }
 
-  synchronized <T> T read(final String name, final Function<JsonArray, T> action) {
-    return action.apply(rows(name));
-  }
-
-  synchronized <T> T write(final String name, final Function<JsonArray, T> action) {
-    final JsonObject previous = root.deepCopy();
+  synchronized void write(final JsonObject root) {
+    final JsonObject previous = this.root;
+    this.root = root.deepCopy();
     try {
-      final T result = action.apply(rows(name));
       save();
-      return result;
     } catch (RuntimeException e) {
-      root = previous;
+      this.root = previous;
       throw e;
     }
-  }
-
-  private JsonArray rows(final String name) {
-    final JsonElement section = root.get(name);
-    if (section == null || !section.isJsonArray())
-      throw new StorageException("Invalid JSON storage schema: " + name, new IllegalStateException("Expected an array."));
-    return section.getAsJsonArray();
   }
 
   private JsonObject load() {
