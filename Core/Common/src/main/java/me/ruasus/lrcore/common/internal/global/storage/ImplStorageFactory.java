@@ -23,7 +23,7 @@ public final class ImplStorageFactory implements StorageFactory {
    * {@inheritDoc}
    */
   @Override
-  public void register(final Method.Type method, final Function<ConfigSource, Storage> provider) {
+  public void register(final Method.Type method, final Function<PureConfigManager<?>, Storage> provider) {
     if (providers.putIfAbsent(method, provider) != null)
       throw new IllegalStateException("Storage method already registered: " + method);
   }
@@ -35,7 +35,7 @@ public final class ImplStorageFactory implements StorageFactory {
   public Storage create() {
     final PureConfigManager<?> config = plugin.getFileDispatcher().getManager(YAMLConfigManager.class);
     final Method.Type method = Method.Type.valueOf(config.getString("config", "storage.method", "MARIADB"));
-    final Function<ConfigSource, Storage> provider = providers.get(method);
+    final Function<PureConfigManager<?>, Storage> provider = providers.get(method);
     if (provider == null)
       throw new IllegalStateException("No storage provider registered for method: " + method);
     return provider.apply(config);
