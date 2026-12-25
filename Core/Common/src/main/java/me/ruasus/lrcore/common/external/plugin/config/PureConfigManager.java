@@ -148,6 +148,26 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     return type.cast(value);
   }
 
+  public boolean getBoolean(final String file, final String path, final boolean fallback) {
+    return get(file, path, Boolean.class, fallback);
+  }
+
+  public double getDouble(final String file, final String path, final double fallback) {
+    return get(file, path, Number.class, fallback).doubleValue();
+  }
+
+  public int getInt(final String file, final String path, final int fallback) {
+    return get(file, path, Number.class, fallback).intValue();
+  }
+
+  public long getLong(final String file, final String path, final long fallback) {
+    return get(file, path, Number.class, fallback).longValue();
+  }
+
+  public String getString(final String file, final String path, final String fallback) {
+    return get(file, path, String.class, fallback);
+  }
+
   protected abstract T load(Reader reader) throws IOException;
 
   protected abstract SyncResult sync(T template, T user, Set<String> dynamic);
