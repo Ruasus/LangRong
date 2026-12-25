@@ -10,7 +10,10 @@ public final class H2ConnectionFactory {
   private H2ConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    final String database = config.getString("config", "storage.data.database", "");
-    return SQLConnectionFactory.create(config, Driver.class, "jdbc:h2:" + database);
+    return SQLConnectionFactory.create(
+      config,
+      Driver.class,
+      "jdbc:h2:" + config.getString("config", "storage.data.database", "")
+    );
   }
 }
