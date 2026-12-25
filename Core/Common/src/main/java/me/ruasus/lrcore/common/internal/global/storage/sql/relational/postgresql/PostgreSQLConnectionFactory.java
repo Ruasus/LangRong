@@ -4,12 +4,13 @@ import com.zaxxer.hikari.HikariConfig;
 import org.postgresql.Driver;
 
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
+import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class PostgreSQLConnectionFactory {
   private PostgreSQLConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, "postgresql://", "localhost:5432", "/");
+    return SQLConnectionFactory.create(config, Driver.class, Method.Type.POSTGRESQL, "postgresql://", "localhost:5432");
   }
 }

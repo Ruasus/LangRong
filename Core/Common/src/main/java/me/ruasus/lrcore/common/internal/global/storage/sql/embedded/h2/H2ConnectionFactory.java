@@ -4,12 +4,13 @@ import com.zaxxer.hikari.HikariConfig;
 import org.h2.Driver;
 
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
+import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class H2ConnectionFactory {
   private H2ConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, "h2:");
+    return SQLConnectionFactory.create(config, Driver.class, Method.Type.H2, "h2:", "");
   }
 }

@@ -3,7 +3,7 @@ package me.ruasus.lrcore.common.external.storage;
 public interface Method {
   Method.Type getType();
 
-  enum Type {
+  enum Type implements Method {
     H2(Category.EMBEDDED),
     SQLITE(Category.EMBEDDED),
     JSON(Category.FILE),
@@ -18,6 +18,14 @@ public interface Method {
 
     Type(Category category) {
       this.category = category;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Type getType() {
+      return this;
     }
 
     public Category getCategory() {

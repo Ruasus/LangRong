@@ -4,12 +4,13 @@ import com.zaxxer.hikari.HikariConfig;
 import org.mariadb.jdbc.Driver;
 
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
+import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class MariaDBConnectionFactory {
   private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, "mariadb://", "localhost:3306", "/");
+    return SQLConnectionFactory.create(config, Driver.class, Method.Type.MARIADB, "mariadb://", "localhost:3306");
   }
 }
