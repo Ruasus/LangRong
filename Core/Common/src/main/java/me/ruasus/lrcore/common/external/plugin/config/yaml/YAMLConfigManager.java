@@ -21,7 +21,7 @@ import org.yaml.snakeyaml.nodes.ScalarNode;
 
 import me.ruasus.lrcore.common.external.format.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.config.FileAccessException;
+import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 
 public final class YAMLConfigManager extends PureConfigManager<MappingNode> {

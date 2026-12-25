@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.plugin.config.FileAccessException;
+import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
 
 /**

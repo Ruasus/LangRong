@@ -16,7 +16,7 @@ import com.google.gson.JsonPrimitive;
 
 import me.ruasus.lrcore.common.external.format.JSONFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.config.FileAccessException;
+import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 
 public final class JSONConfigManager extends PureConfigManager<JsonObject> {

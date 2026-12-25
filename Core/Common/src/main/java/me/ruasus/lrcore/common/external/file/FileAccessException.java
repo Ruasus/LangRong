@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.plugin.config;
+package me.ruasus.lrcore.common.external.file;
 
 import java.io.IOException;
 
