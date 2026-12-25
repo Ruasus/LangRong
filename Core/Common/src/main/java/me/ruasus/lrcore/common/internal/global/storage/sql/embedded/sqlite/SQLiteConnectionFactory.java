@@ -10,6 +10,6 @@ public final class SQLiteConnectionFactory {
   private SQLiteConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    return SQLConnectionFactory.create(config, JDBC.class);
+    return SQLConnectionFactory.create(config, JDBC.class, "sqlite", true);
   }
 }
