@@ -4,13 +4,13 @@ import java.sql.Driver;
 
 import com.zaxxer.hikari.HikariConfig;
 
-import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 
 public final class SQLConnectionFactory {
   private SQLConnectionFactory() {}
 
   public static HikariConfig create(
-    final PureConfigManager<?> config,
+    final ConfigReader config,
     final Class<? extends Driver> driver,
     final String url,
     final String defaultUsername
@@ -24,7 +24,7 @@ public final class SQLConnectionFactory {
   }
 
   public static HikariConfig create(
-    final PureConfigManager<?> config,
+    final ConfigReader config,
     final Class<? extends Driver> driver,
     final String protocol,
     final String defaultAddress,

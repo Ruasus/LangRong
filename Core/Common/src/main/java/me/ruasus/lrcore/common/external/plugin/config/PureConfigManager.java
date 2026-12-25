@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 
-public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> {
+public abstract class PureConfigManager<T> extends MapManager<String, PureConfigManager.Snapshot<T>> implements ConfigReader {
   private final LRPlugin plugin;
   final String extension;
 
@@ -125,15 +125,9 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
   }
 
   /**
-   * Gets a typed value from the specified file and key path.
-   *
-   * @param file the file name without its extension
-   * @param path the dot-separated key path
-   * @param type the expected value type
-   * @param fallback the value returned when the key is missing or has a different type
-   * @param <V> the expected value type
-   * @return the value, or the fallback when unavailable
+   * {@inheritDoc}
    */
+  @Override
   public <V> V get(final String file, final String path, final Class<V> type, final V fallback) {
     final Snapshot<T> snapshot = get(file);
     if (snapshot == null)
@@ -148,22 +142,42 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
     return type.cast(value);
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public boolean getBoolean(final String file, final String path, final boolean fallback) {
     return get(file, path, Boolean.class, fallback);
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public double getDouble(final String file, final String path, final double fallback) {
     return get(file, path, Number.class, fallback).doubleValue();
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public int getInt(final String file, final String path, final int fallback) {
     return get(file, path, Number.class, fallback).intValue();
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public long getLong(final String file, final String path, final long fallback) {
     return get(file, path, Number.class, fallback).longValue();
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public String getString(final String file, final String path, final String fallback) {
     return get(file, path, String.class, fallback);
   }
