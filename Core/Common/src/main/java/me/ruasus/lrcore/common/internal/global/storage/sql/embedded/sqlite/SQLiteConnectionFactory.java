@@ -10,6 +10,6 @@ public final class SQLiteConnectionFactory {
   private SQLiteConnectionFactory() {}
 
   public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, JDBC.class, "sqlite:", "", "");
+    return SQLConnectionFactory.create(config, JDBC.class, "sqlite:", "", "", "root");
   }
 }
