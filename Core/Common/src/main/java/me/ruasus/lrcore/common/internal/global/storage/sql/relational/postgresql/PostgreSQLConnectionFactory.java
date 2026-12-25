@@ -3,13 +3,13 @@ package me.ruasus.lrcore.common.internal.global.storage.sql.relational.postgresq
 import com.zaxxer.hikari.HikariConfig;
 import org.postgresql.Driver;
 
-import me.ruasus.lrcore.common.external.plugin.config.ConfigSource;
+import me.ruasus.lrcore.common.external.plugin.config.PureConfigManager;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class PostgreSQLConnectionFactory {
   private PostgreSQLConnectionFactory() {}
 
-  public static HikariConfig create(final ConfigSource config) {
+  public static HikariConfig create(final PureConfigManager<?> config) {
     return SQLConnectionFactory.create(config, Driver.class);
   }
 }
