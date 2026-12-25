@@ -10,6 +10,7 @@ public final class MySQLConnectionFactory {
   private MySQLConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    return SQLConnectionFactory.createRelational(config, Driver.class, "mysql", "localhost:3306");
+    final String params = config.getString("config", "storage.data.params", "");
+    return SQLConnectionFactory.create(config, Driver.class, "jdbc:mysql://" + config.getString("config", "storage.data.address", "localhost:3306") + "/" + config.getString("config", "storage.data.database", "") + (params.isEmpty() ? "" : "?" + params));
   }
 }
