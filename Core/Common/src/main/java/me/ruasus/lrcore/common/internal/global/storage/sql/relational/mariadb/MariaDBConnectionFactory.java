@@ -10,14 +10,13 @@ public final class MariaDBConnectionFactory {
   private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
+    final String params = config.getString("config", "storage.data.params", "");
     return SQLConnectionFactory.create(
       config,
       Driver.class,
-      "jdbc:mariadb://" + config.getString("config", "storage.data.address", "")
+      "jdbc:mariadb://" + config.getString("config", "storage.data.address", "localhost:3306")
         + "/" + config.getString("config", "storage.data.database", "")
-        + (config.getString("config", "storage.data.params", "").isEmpty()
-          ? ""
-          : "?" + config.getString("config", "storage.data.params", ""))
+        + (params.isEmpty() ? "" : "?" + params)
     );
   }
 }
