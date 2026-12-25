@@ -10,7 +10,10 @@ public final class SQLiteConnectionFactory {
   private SQLiteConnectionFactory() {}
 
   public static HikariConfig create(final PureConfigManager<?> config) {
-    final String database = config.getString("config", "storage.data.database", "");
-    return SQLConnectionFactory.create(config, JDBC.class, "jdbc:sqlite:" + database);
+    return SQLConnectionFactory.create(
+      config,
+      JDBC.class,
+      "jdbc:sqlite:" + config.getString("config", "storage.data.database", "")
+    );
   }
 }
