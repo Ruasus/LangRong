@@ -51,19 +51,19 @@ public final class LuckPermsHook implements Hook {
 
   private void onLRPlayerGetPrefix(final LRPlayerGetPrefixEvent event) {
     User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
-    if (user == null)
-      return;
-    String prefix = user.getCachedData().getMetaData().getPrefix();
-    if (prefix != null)
-      event.value(prefix);
+    if (user != null) {
+      String prefix = user.getCachedData().getMetaData().getPrefix();
+      if (prefix != null)
+        event.value(prefix);
+    }
   }
 
   private void onLRPlayerGetSuffix(final LRPlayerGetSuffixEvent event) {
     User user = LuckPermsProvider.get().getUserManager().getUser(event.getPlayer().getUUID());
-    if (user == null)
-      return;
-    String suffix = user.getCachedData().getMetaData().getSuffix();
-    if (suffix != null)
-      event.value(suffix);
+    if (user != null) {
+      String suffix = user.getCachedData().getMetaData().getSuffix();
+      if (suffix != null)
+        event.value(suffix);
+    }
   }
 }
