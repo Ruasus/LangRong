@@ -2,14 +2,22 @@ package me.ruasus.lrcore.common.internal.global.storage;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.locks.Lock;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
 
-abstract class RepositoryAdapter<K, V> implements Repository<K, V> {
-  protected abstract <T> T use(final Function<Repository<K, V>, T> action);
+final class RepositoryAdapter<K, V> implements Repository<K, V> {
+  private final Lock lock;
+  private final Supplier<Repository<K, V>> repository;
+
+  RepositoryAdapter(final Lock lock, final Supplier<Repository<K, V>> repository) {
+    this.lock = lock;
+    this.repository = repository;
+  }
 
   /**
    * {@inheritDoc}
@@ -63,5 +71,14 @@ abstract class RepositoryAdapter<K, V> implements Repository<K, V> {
       repository.delete(key);
       return null;
     });
+  }
+
+  private <T> T use(final Function<Repository<K, V>, T> action) {
+    lock.lock();
+    try {
+      return action.apply(repository.get());
+    } finally {
+      lock.unlock();
+    }
   }
 }
