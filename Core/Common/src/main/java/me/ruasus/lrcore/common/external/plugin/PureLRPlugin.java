@@ -117,17 +117,17 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   public final synchronized void reconcileStorage() {
-    if (storageManager == null)
-      return;
     final YAMLConfigManager config = fileDispatcher == null ? null : fileDispatcher.getManager(YAMLConfigManager.class);
     if (config == null) {
-      storageManager.release(this);
+      if (storageManager != null)
+        storageManager.release(this);
       storage = null;
       return;
     }
     final String name = config.getString("config", "storage.method", null);
     if (name == null || name.isBlank()) {
-      storageManager.release(this);
+      if (storageManager != null)
+        storageManager.release(this);
       storage = null;
       return;
     }
@@ -137,6 +137,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     } catch (final IllegalArgumentException exception) {
       throw new IllegalStateException("Unknown storage method: " + name, exception);
     }
+    storageManager = storageManager == null ? provideStorageManager() : storageManager;
     storage = storageManager.reconcile(this, method, config).orElse(null);
   }
 
