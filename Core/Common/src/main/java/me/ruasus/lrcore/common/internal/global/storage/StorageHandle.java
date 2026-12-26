@@ -118,10 +118,10 @@ public final class StorageHandle extends MapManager<String, Schema<?, ?>> implem
     lock.writeLock().lock();
     try {
       final Storage previous = storage;
-      if (previous == null)
-        return;
-      storage = null;
-      previous.close();
+      if (previous != null) {
+        storage = null;
+        previous.close();
+      }
     } finally {
       lock.writeLock().unlock();
     }
