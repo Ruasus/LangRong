@@ -86,6 +86,14 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     return storageManager;
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  protected final StorageManager provideStorageManager() {
+    return storageManager;
+  }
+
   protected void registerStorageProviders(final StorageFactory factory) {}
 
   public final LRPlayerManager getPlayerManager() {
