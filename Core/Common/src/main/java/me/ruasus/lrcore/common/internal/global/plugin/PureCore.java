@@ -3,7 +3,6 @@ package me.ruasus.lrcore.common.internal.global.plugin;
 import java.util.List;
 
 import me.ruasus.lrcore.api.LRCore;
-import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.format.StringFormat;
@@ -95,7 +94,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
 
   protected void registerStorageProviders(final StorageFactory factory) {}
 
-  public final LRPlayerManager getPlayerManager() {
+  public final ImplLRPlayerManager getPlayerManager() {
     return playerManager;
   }
 
