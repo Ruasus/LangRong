@@ -66,11 +66,11 @@ public abstract class PureEventBus<P> extends MapManager<Class<?>, List<LREventS
   public synchronized void unregisterHandler(final LREventSubscription<?> subscription) {
     final Class<?> eventClass = subscription.getEventClass();
     final List<LREventSubscription<?>> subscriptions = get(eventClass);
-    if (subscriptions == null)
-      return;
-    subscriptions.remove(subscription);
-    if (subscriptions.isEmpty())
-      remove(eventClass);
+    if (subscriptions != null) {
+      subscriptions.remove(subscription);
+      if (subscriptions.isEmpty())
+        remove(eventClass);
+    }
   }
 
   public void unsubscribeAll(final Object owner) {
