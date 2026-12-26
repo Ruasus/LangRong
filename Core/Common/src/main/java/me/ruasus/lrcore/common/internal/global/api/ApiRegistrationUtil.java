@@ -20,6 +20,10 @@ public final class ApiRegistrationUtil {
     }
   }
 
+  private ApiRegistrationUtil() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
+
   public static void register(final LRCore api) {
     invoke(REGISTER, api);
   }
@@ -34,9 +38,5 @@ public final class ApiRegistrationUtil {
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException("Failed to invoke LRProvider#" + method.getName(), e);
     }
-  }
-
-  private ApiRegistrationUtil() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 }
