@@ -27,7 +27,9 @@ public final class ConnectionPoolRegistry {
   }
 
   public synchronized void close() {
-    pools.getAll().values().forEach(entry -> entry.getDataSource().close());
-    pools.getAll().keySet().forEach(pools::remove);
+    pools.getAll().forEach((key, entry) -> {
+      entry.getDataSource().close();
+      pools.remove(key);
+    });
   }
 }
