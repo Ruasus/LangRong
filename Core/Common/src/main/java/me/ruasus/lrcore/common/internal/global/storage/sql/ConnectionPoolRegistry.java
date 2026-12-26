@@ -7,11 +7,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
 public final class ConnectionPoolRegistry extends MapManager<String, PoolEntry> {
   public synchronized HikariDataSource acquire(final String key, final HikariConfig config) {
-    PoolEntry entry = get(key);
-    if (entry == null) {
-      entry = new PoolEntry(new HikariDataSource(config));
-      put(key, entry);
-    }
+    final PoolEntry entry = getOrMake(key, ignored -> new PoolEntry(new HikariDataSource(config)));
     entry.increment();
     return entry.getDataSource();
   }
