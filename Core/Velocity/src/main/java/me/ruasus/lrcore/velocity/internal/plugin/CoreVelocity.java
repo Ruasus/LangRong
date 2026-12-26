@@ -1,9 +1,13 @@
 package me.ruasus.lrcore.velocity.internal.plugin;
 
+import java.util.List;
+
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 
+import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
+import me.ruasus.lrcore.common.internal.global.event.server.ImplLRServersLoadedEvent;
 import me.ruasus.lrcore.common.internal.proxy.plugin.AbsCore;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 import me.ruasus.lrcore.velocity.internal.event.VelocityEventBus;
@@ -24,6 +28,8 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
       LRServer server = new VelocityServer(registered);
       getServerManager().putServer(server.getId(), server);
     }
+    if (getEventBus().shouldPost(LRServersLoadedEvent.class))
+      getEventBus().post(new ImplLRServersLoadedEvent(List.copyOf(getServerManager().getServers())));
   }
 
   /**
