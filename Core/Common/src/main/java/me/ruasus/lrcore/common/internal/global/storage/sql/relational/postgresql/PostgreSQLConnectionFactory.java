@@ -8,7 +8,9 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class PostgreSQLConnectionFactory {
-  private PostgreSQLConnectionFactory() {}
+  private PostgreSQLConnectionFactory() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
 
   public static HikariConfig create(final ConfigReader config) {
     return SQLConnectionFactory.create(config, Driver.class, Method.Type.POSTGRESQL, "postgresql://", "localhost:5432");
