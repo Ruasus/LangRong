@@ -130,16 +130,17 @@ public abstract class PureConfigManager<T> extends MapManager<String, PureConfig
   @Override
   public <V> V get(final String file, final String path, final Class<V> type, final V fallback) {
     final Snapshot<T> snapshot = get(file);
-    if (snapshot == null)
-      return fallback;
-    final Object value = snapshot.leaves().get(path);
-    if (value == null)
-      return fallback;
-    if (!type.isInstance(value)) {
-      plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + extension + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
-      return fallback;
+    if (snapshot != null) {
+      final Object value = snapshot.leaves().get(path);
+      if (value == null)
+        return fallback;
+      if (!type.isInstance(value)) {
+        plugin.getBootstrap().getPluginLogger().severe("Type mismatch for \"" + path + "\" in " + file + extension + ": expected " + type.getSimpleName() + ", got " + value.getClass().getSimpleName());
+        return fallback;
+      }
+      return type.cast(value);
     }
-    return type.cast(value);
+    return fallback;
   }
 
   /**
