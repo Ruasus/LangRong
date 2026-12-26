@@ -63,9 +63,9 @@ final class YAMLFile {
       final StringWriter writer = new StringWriter();
       YAMLFormat.dump(writer, source);
       final MappingNode copy = YAMLFormat.load(new StringReader(writer.toString()));
-      if (copy == null)
-        throw new IOException("Storage data could not be copied.");
-      return copy;
+      if (copy != null)
+        return copy;
+      throw new IOException("Storage data could not be copied.");
     } catch (IOException e) {
       throw new StorageException("Failed to copy YAML storage: " + path, e);
     }
