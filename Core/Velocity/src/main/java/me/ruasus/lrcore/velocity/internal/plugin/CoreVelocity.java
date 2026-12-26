@@ -4,7 +4,8 @@ import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.internal.proxy.plugin.AbsCore;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 import me.ruasus.lrcore.velocity.internal.event.VelocityEventBus;
-import me.ruasus.lrcore.velocity.internal.server.VelocityServerLoader;
+import me.ruasus.lrcore.velocity.internal.model.VelocityPlayer;
+import me.ruasus.lrcore.velocity.internal.model.VelocityServer;
 
 public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   public CoreVelocity(final VelocityBootstrap bootstrap) {
@@ -15,9 +16,14 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public void onPostEnable() {
-    super.onPostEnable();
-    VelocityServerLoader.load(this);
+  protected void setupManagers() {
+    getBootstrap().getProxy().getAllServers().forEach(server -> {
+      getServerManager().putServer(server.getServerInfo().getName(), new VelocityServer(server));
+      server.getPlayersConnected().forEach(player -> {
+        final VelocityPlayer velocityPlayer = new VelocityPlayer(this, player);
+        getPlayerManager().putPlayer(velocityPlayer.getUUID(), velocityPlayer);
+      });
+    });
   }
 
   /**
