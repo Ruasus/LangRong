@@ -7,10 +7,10 @@ import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
 import me.ruasus.lrcore.api.model.LRServer;
 
 public final class ImplLRServersLoadedEvent implements LRServersLoadedEvent {
-  private final List<LRServer> serverList;
+  private final List<LRServer> servers;
 
   public ImplLRServersLoadedEvent(final Collection<LRServer> servers) {
-    serverList = List.copyOf(servers);
+    this.servers = List.copyOf(servers);
   }
 
   /**
@@ -18,6 +18,6 @@ public final class ImplLRServersLoadedEvent implements LRServersLoadedEvent {
    */
   @Override
   public List<LRServer> getServers() {
-    return serverList;
+    return servers;
   }
 }
