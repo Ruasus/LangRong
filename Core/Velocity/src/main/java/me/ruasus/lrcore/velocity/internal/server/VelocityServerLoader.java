@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.velocity.internal.server;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -18,12 +19,12 @@ public final class VelocityServerLoader {
   }
 
   public void load() {
-    final List<LRServer> servers = plugin.getBootstrap().getProxy().getAllServers().stream()
-        .map(VelocityServer::new)
-        .map(server -> (LRServer) server)
-        .toList();
-    for (LRServer server : servers)
+    final List<LRServer> servers = new ArrayList<>();
+    for (RegisteredServer registered : plugin.getBootstrap().getProxy().getAllServers()) {
+      final VelocityServer server = new VelocityServer(registered);
+      servers.add(server);
       plugin.getServerManager().putServer(server.getId(), server);
+    }
     if (plugin.getEventBus().shouldPost(LRServersLoadedEvent.class))
       plugin.getEventBus().post(new ImplLRServersLoadedEvent(servers));
   }
