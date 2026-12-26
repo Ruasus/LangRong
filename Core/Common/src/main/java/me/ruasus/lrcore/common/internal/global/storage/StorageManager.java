@@ -5,7 +5,6 @@ import java.util.Optional;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
-import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 
@@ -53,7 +52,7 @@ public final class StorageManager {
   }
 
   public void close() {
-    storages.forEach((plugin, storage) -> {
+    storages.getAll().forEach((plugin, storage) -> {
       storage.close();
       storages.remove(plugin);
     });
