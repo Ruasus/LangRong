@@ -72,16 +72,18 @@
 - LuckPerms `StorageFactory` is useful as a reference for provider creation and runtime lifecycle, not as a mandate to share one backend across INTERs.
 - LangRong gives each INTER its own storage/backend while Core shares only matching SQL connection pools. Do not introduce a process-wide shared `Storage` facade or shared schemas/repositories.
 
-### Current source state (HEAD dbab6c53dac5c55e9972b4678bb469d7b4192f6f)
-- `external/storage` contains `Method`, `StorageException`, `Schema`, `Repository`, `Storage`, and `StorageFactory` contracts.
-- `Storage` exposes `register(LRPlugin, Schema)` and `unregister(LRPlugin)`; confirm whether this contract still fits per-INTER Storage ownership before implementation.
-- `StorageFactory` exposes `register(Method.Type, Function<ConfigReader, Storage>)` and no-argument `create()`. `ImplStorageFactory` is bound to an `LRPlugin` and reads `storage.method` from that plugin's YAML config; refactor it to accept the selected method/config explicitly if required by the agreed orchestration.
-- `JSONFile` and `YAMLFile` provide file load/save holders. `JSONStorage` and `YAMLStorage` map multiple `LRPlugin` instances to file holders; verify whether that shape remains appropriate when each INTER owns a separate Storage instance.
-- `SQLStorage` currently constructs and closes its own `HikariDataSource`. Change it to borrow a Core-managed pool; an INTER-owned SQL backend must not close a shared pool.
-- `SQLConnectionFactory` and per-backend connection factories create `HikariConfig` from `ConfigReader`. Pool settings belong in Core config and must be applied by Core's pool manager.
-- Core's Paper config contains SQL pool settings. INTER configs retain `storage.method` and `storage.data`, with no pool or `use_core_*` flags. The eight Auth/Discord/Vanish platform config files were simplified in the commits immediately before this HEAD.
-- `PureCore` has no storage manager, provider registration, or storage shutdown wiring yet.
-- `JSONStorage` and `YAMLStorage` are not yet complete implementations of the `Storage`/`Repository` contract.
+### Current implementation state
+- `LRPlugin.getStorage()` returns `Optional<Storage>`; `PureLRPlugin` reads `config.yml: storage.method` and requests storage from Core.
+- `PureLRPlugin.enable()` requests storage after `onPreEnable()` and before `onPostEnable()`. Disable releases the plugin's storage.
+- Config reload reconciles storage only when `config.yml` is reloaded. Reconciliation waits until the plugin is enabled and can acquire Core's manager when storage was not previously configured.
+- `PureCore` owns `StorageFactory` and `StorageManager`, exposes the manager through `PureAPIProvider`, calls `registerStorageProviders` before registering its API, and closes storage on Core shutdown.
+- `StorageManager` handles open, replace, reconcile, release, and close. `StorageHandle` keeps a stable facade while the backend is replaced. Missing providers return `Optional.empty()`.
+- `StorageFactory` supports provider registration by `Method.Type` and creates a backend from the selected method and plugin config.
+- `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.
+- `SQLStorage` currently manages a pooled `DataSource` and dialect only; no concrete SQL `Storage`/`Repository` adapter is registered yet.
+- `JSONFile` and `YAMLFile` persist file roots, but their `JSONStorage`/`YAMLStorage` managers are not yet `Storage`/`Repository` implementations.
+- `PureCore.registerStorageProviders` is currently an empty hook, and no built-in providers are registered. Configured methods such as H2 or MariaDB therefore do not yet produce a usable storage backend.
+- Repository atomicity, schema preparation, migrations, and the remaining file formats are still implementation work.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
