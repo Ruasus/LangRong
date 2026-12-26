@@ -18,7 +18,6 @@ public final class SQLConnectionFactory {
     final String database = config.getString("config", "storage.data.database", "minecraft");
     final String params = config.getString("config", "storage.data.params", "");
     hikari.setJdbcUrl("jdbc:" + protocol + address + database + "?" + params);
-
     hikari.setUsername(config.getString("config", "storage.data.username", "root"));
     hikari.setPassword(config.getString("config", "storage.data.password", ""));
     return hikari;
