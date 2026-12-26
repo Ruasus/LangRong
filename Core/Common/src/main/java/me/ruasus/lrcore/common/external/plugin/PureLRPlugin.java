@@ -117,6 +117,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   public final synchronized void reconcileStorage() {
+    if (storageManager == null && !bootstrap.isPluginEnabled(getPluginName()))
+      return;
     final YAMLConfigManager config = fileDispatcher == null ? null : fileDispatcher.getManager(YAMLConfigManager.class);
     if (config == null) {
       if (storageManager != null)
