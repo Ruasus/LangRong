@@ -1,1 +1,19 @@
 console_polling_interval: 5
+
+storage:
+  use_core_storage: true
+  method: "H2"
+  use_core_connection: true
+  data:
+    address: "localhost:3306"
+    username: "root"
+    password: ""
+    database: "minecraft"
+    table_prefix: "lr_"
+    params: "sslMode=trust"
+    pool:
+      maximum_pool_size: 10
+      minimum_idle: 2
+      connection_timeout: 5000
+      idle_timeout: 600000
+      max_lifetime: 1800000
