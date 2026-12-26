@@ -24,12 +24,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   @Override
   public void onPostEnable() {
     super.onPostEnable();
-    for (RegisteredServer registered : getBootstrap().getProxy().getAllServers()) {
-      LRServer server = new VelocityServer(registered);
-      getServerManager().putServer(server.getId(), server);
-    }
-    if (getEventBus().shouldPost(LRServersLoadedEvent.class))
-      getEventBus().post(new ImplLRServersLoadedEvent(List.copyOf(getServerManager().getServers())));
+    loadServers();
   }
 
   /**
@@ -38,5 +33,14 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   @Override
   protected PureEventBus<?> provideEventBus() {
     return new VelocityEventBus(this);
+  }
+
+  private void loadServers() {
+    for (RegisteredServer registered : getBootstrap().getProxy().getAllServers()) {
+      LRServer server = new VelocityServer(registered);
+      getServerManager().putServer(server.getId(), server);
+    }
+    if (getEventBus().shouldPost(LRServersLoadedEvent.class))
+      getEventBus().post(new ImplLRServersLoadedEvent(List.copyOf(getServerManager().getServers())));
   }
 }
