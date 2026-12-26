@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.model.manager;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -100,6 +101,15 @@ public class MapManager<K, V> {
    */
   public boolean isEmpty() {
     return objects.isEmpty();
+  }
+
+  /**
+   * Performs the specified action for each mapping.
+   *
+   * @param action the action to perform for each key-value pair
+   */
+  public void forEach(final BiConsumer<? super K, ? super V> action) {
+    objects.forEach(action);
   }
 
   /**
