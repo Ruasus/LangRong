@@ -12,13 +12,13 @@ public final class ConnectionPoolRegistry extends MapManager<String, PoolEntry> 
       entry = new PoolEntry(new HikariDataSource(config));
       put(key, entry);
     }
-    entry.getReferences().increment();
+    entry.increment();
     return entry.getDataSource();
   }
 
   public synchronized void release(final String key) {
     final PoolEntry entry = get(key);
-    if (entry.getReferences().decrement()) {
+    if (entry.decrement()) {
       remove(key);
       entry.getDataSource().close();
     }
