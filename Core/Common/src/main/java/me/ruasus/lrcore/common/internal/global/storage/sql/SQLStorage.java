@@ -8,13 +8,13 @@ import com.zaxxer.hikari.HikariDataSource;
 
 public abstract class SQLStorage {
   private final ConnectionPoolRegistry pools;
-  private final String key;
+  private final ConnectionKey key;
   private final HikariDataSource dataSource;
   private final Dialect dialect;
 
-  protected SQLStorage(final ConnectionPoolRegistry pools, final String key, final HikariConfig config, final Dialect dialect) {
+  protected SQLStorage(final ConnectionPoolRegistry pools, final HikariConfig config, final Dialect dialect) {
     this.pools = pools;
-    this.key = key;
+    this.key = new ConnectionKey(config);
     this.dataSource = pools.acquire(key, config);
     this.dialect = dialect;
   }
