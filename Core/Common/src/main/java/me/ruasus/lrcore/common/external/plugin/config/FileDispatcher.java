@@ -25,7 +25,8 @@ public final class FileDispatcher extends MapManager<PureConfigManagerFactory, P
   public synchronized void reload(final List<String> names) throws FileAccessException {
     final Path directory = plugin.getBootstrap().getDataDirectory();
     final List<Path> files = prepare(names);
-    final List<Path> requested = names == null ? files : files.stream().filter(file -> names.contains(relative(directory, file))).toList();
+    final List<Path> requested = names == null ? files : files.stream().filter(file -> names.contains(directory.relativize(file).toString()
+        .replace(file.getFileSystem().getSeparator(), "/"))).toList();
     for (final PureConfigManagerFactory factory : factories) {
       final PureConfigManager<?> manager = get(factory);
       if (manager == null)
@@ -67,7 +68,4 @@ public final class FileDispatcher extends MapManager<PureConfigManagerFactory, P
     }
   }
 
-  private String relative(final Path directory, final Path file) {
-    return directory.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
-  }
 }
