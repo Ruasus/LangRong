@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -150,7 +151,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   private boolean updateValues(final Map<String, Object> values, final List<Object> keyValues) throws SQLException {
     final List<String> columns = schema.columns().stream().map(Schema.Column::name).filter(name -> !schema.keyColumns().contains(name)).toList();
     if (columns.isEmpty())
-      return exists(keyValues);
+      return matches(values, keyValues);
 
     final String assignments = String.join(", ", columns.stream().map(name -> dialect.quote(name) + " = ?").toList());
     final String sql = "UPDATE " + table + " SET " + assignments + " WHERE " + getKeyCondition();
@@ -161,15 +162,20 @@ final class SQLRepository<K, V> implements Repository<K, V> {
       if (statement.executeUpdate() > 0)
         return true;
     }
-    return exists(keyValues);
+    return matches(values, keyValues);
   }
 
-  private boolean exists(final List<Object> keyValues) throws SQLException {
+  private boolean matches(final Map<String, Object> values, final List<Object> keyValues) throws SQLException {
     final String sql = "SELECT 1 FROM " + table + " WHERE " + getKeyCondition();
     try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, keyValues);
       try (ResultSet result = statement.executeQuery()) {
-        return result.next();
+        if (!result.next())
+          return false;
+        for (final Schema.Column column : schema.columns())
+          if (!Objects.equals(convert(column.type(), result.getObject(column.name())), values.get(column.name())))
+            return false;
+        return true;
       }
     }
   }
