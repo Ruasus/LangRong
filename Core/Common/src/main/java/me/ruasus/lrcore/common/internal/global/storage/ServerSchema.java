@@ -5,14 +5,16 @@ import java.util.Map;
 
 import me.ruasus.lrcore.common.external.storage.Schema;
 
-public enum ServerSchema implements Schema<String, ServerSchema.Value> {
-  INSTANCE;
+public final class ServerSchema implements Schema<String, ServerSchema.Value> {
+  public static final ServerSchema INSTANCE = new ServerSchema();
 
   private static final List<Column> COLUMNS = List.of(
     new Column("id", String.class),
     new Column("max_players", Integer.class)
   );
   private static final List<String> KEY_COLUMNS = List.of("id");
+
+  private ServerSchema() {}
 
   /**
    * {@inheritDoc}
