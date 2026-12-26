@@ -7,9 +7,9 @@ import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
 import me.ruasus.lrcore.api.model.LRServer;
 
 public final class ImplLRServersLoadedEvent implements LRServersLoadedEvent {
-  private final List<? extends LRServer> serverList;
+  private final List<LRServer> serverList;
 
-  public ImplLRServersLoadedEvent(final Collection<? extends LRServer> servers) {
+  public ImplLRServersLoadedEvent(final Collection<LRServer> servers) {
     serverList = List.copyOf(servers);
   }
 
@@ -17,7 +17,7 @@ public final class ImplLRServersLoadedEvent implements LRServersLoadedEvent {
    * {@inheritDoc}
    */
   @Override
-  public List<? extends LRServer> getServers() {
+  public List<LRServer> getServers() {
     return serverList;
   }
 }
