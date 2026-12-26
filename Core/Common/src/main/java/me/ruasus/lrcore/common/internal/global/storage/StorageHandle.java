@@ -1,6 +1,8 @@
 package me.ruasus.lrcore.common.internal.global.storage;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
@@ -13,6 +15,7 @@ import me.ruasus.lrcore.common.external.storage.Storage;
 
 public final class StorageHandle implements Storage {
   private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+  private final Map<String, Schema<?, ?>> schemas = new LinkedHashMap<>();
   private Storage storage;
 
   public StorageHandle(final Storage storage) {
@@ -25,6 +28,14 @@ public final class StorageHandle implements Storage {
   public void replace(final Storage storage) {
     lock.writeLock().lock();
     try {
+      try {
+        for (final Schema<?, ?> schema : schemas.values()) {
+          storage.register(schema);
+        }
+      } catch (final RuntimeException | Error exception) {
+        storage.close();
+        throw exception;
+      }
       final Storage previous = this.storage;
       this.storage = storage;
       previous.close();
@@ -38,67 +49,14 @@ public final class StorageHandle implements Storage {
    */
   @Override
   public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
-    lock.readLock().lock();
+    lock.writeLock().lock();
     try {
-      storage.register(schema);
+      final Repository<K, V> repository = storage.register(schema);
+      schemas.put(schema.name(), schema);
+      return repository;
     } finally {
-      lock.readLock().unlock();
+      lock.writeLock().unlock();
     }
-    return new Repository<>() {
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public Optional<V> find(final K key) {
-        return use(schema, repository -> repository.find(key));
-      }
-
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public List<V> findAll() {
-        return use(schema, Repository::findAll);
-      }
-
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public boolean insertIfAbsent(final V value) {
-        return use(schema, repository -> repository.insertIfAbsent(value));
-      }
-
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public void upsert(final V value) {
-        use(schema, repository -> {
-          repository.upsert(value);
-          return null;
-        });
-      }
-
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
-        return use(schema, repository -> repository.update(key, condition, updater));
-      }
-
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      public void delete(final K key) {
-        use(schema, repository -> {
-          repository.delete(key);
-          return null;
-        });
-      }
-    };
   }
 
   /**
