@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.internal.global.storage;
 
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.Function;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.storage.Repository;
@@ -49,15 +48,7 @@ public final class StorageHandle extends MapManager<String, Schema<?, ?>> implem
     } finally {
       lock.writeLock().unlock();
     }
-    return new RepositoryAdapter<>() {
-      /**
-       * {@inheritDoc}
-       */
-      @Override
-      protected <T> T use(final Function<Repository<K, V>, T> action) {
-        return StorageHandle.this.use(schema, action);
-      }
-    };
+    return new RepositoryAdapter<>(lock.readLock(), () -> storage.register(schema));
   }
 
   /**
@@ -74,15 +65,6 @@ public final class StorageHandle extends MapManager<String, Schema<?, ?>> implem
       }
     } finally {
       lock.writeLock().unlock();
-    }
-  }
-
-  private <K, V, T> T use(final Schema<K, V> schema, final Function<Repository<K, V>, T> action) {
-    lock.readLock().lock();
-    try {
-      return action.apply(storage.register(schema));
-    } finally {
-      lock.readLock().unlock();
     }
   }
 }
