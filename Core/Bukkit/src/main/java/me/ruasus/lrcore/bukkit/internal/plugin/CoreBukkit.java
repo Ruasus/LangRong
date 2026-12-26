@@ -1,6 +1,5 @@
 package me.ruasus.lrcore.bukkit.internal.plugin;
 
-import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
 import me.ruasus.lrcore.bukkit.internal.event.BukkitEventBus;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitServer;
@@ -17,10 +16,9 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public void onPostEnable() {
-    super.onPostEnable();
-    LRServer server = new BukkitServer(getFileDispatcher().getManager(YAMLConfigManager.class).get("config", "id", String.class, "bukkit"));
-    getServerManager().putServer(server.getId(), server);
+  protected void setupManagers() {
+    final String id = getFileDispatcher().getManager(YAMLConfigManager.class).get("config", "id", String.class, "bukkit");
+    getServerManager().putServer(id, new BukkitServer(id));
   }
 
   /**
