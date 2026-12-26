@@ -104,9 +104,9 @@ public class MapManager<K, V> {
   }
 
   /**
-   * Performs the specified action for each mapping.
+   * Performs the specified action for each key-value mapping.
    *
-   * @param action the action to perform for each key-value pair
+   * @param action the action to perform with each key and value
    */
   public void forEach(final BiConsumer<? super K, ? super V> action) {
     objects.forEach(action);
