@@ -40,9 +40,9 @@ final class JSONFile {
       return new JsonObject();
     try {
       final JsonObject data = FileAccess.read(path, JSONFormat::load);
-      if (data == null)
-        throw new IOException("Storage file is not a valid JSON object.");
-      return data;
+      if (data != null)
+        return data;
+      throw new IOException("Storage file is not a valid JSON object.");
     } catch (IOException e) {
       throw new StorageException("Failed to load JSON storage: " + path, e);
     }
