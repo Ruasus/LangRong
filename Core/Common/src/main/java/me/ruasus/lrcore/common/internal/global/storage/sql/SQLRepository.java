@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -166,7 +166,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private boolean matches(final Map<String, Object> values, final List<Object> keyValues) throws SQLException {
-    final String sql = "SELECT 1 FROM " + table + " WHERE " + getKeyCondition();
+    final String sql = "SELECT " + getColumns() + " FROM " + table + " WHERE " + getKeyCondition();
     try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, keyValues);
       try (ResultSet result = statement.executeQuery()) {
