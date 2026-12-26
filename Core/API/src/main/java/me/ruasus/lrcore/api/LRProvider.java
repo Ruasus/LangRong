@@ -14,9 +14,9 @@ public final class LRProvider {
    */
   public static LRCore get() {
     LRCore current = instance;
-    if (current == null)
-      throw new IllegalStateException("LRCore is not loaded.");
-    return current;
+    if (current != null)
+      return current;
+    throw new IllegalStateException("LRCore is not loaded.");
   }
 
   /**
