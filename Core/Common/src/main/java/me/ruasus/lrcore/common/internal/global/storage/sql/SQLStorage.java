@@ -10,7 +10,7 @@ public abstract class SQLStorage {
   private final ConnectionPoolRegistry pools;
   private final String key;
   private final HikariDataSource dataSource;
-  private volatile Dialect dialect;
+  private final Dialect dialect;
 
   protected SQLStorage(final ConnectionPoolRegistry pools, final String key, final HikariConfig config, final Dialect dialect) {
     this.pools = pools;
@@ -25,10 +25,6 @@ public abstract class SQLStorage {
 
   protected final Dialect getDialect() {
     return dialect;
-  }
-
-  protected final void replaceDialect(final Dialect dialect) {
-    this.dialect = dialect;
   }
 
   public final void close() {
