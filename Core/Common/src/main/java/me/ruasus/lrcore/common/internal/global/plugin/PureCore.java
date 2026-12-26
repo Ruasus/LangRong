@@ -15,11 +15,18 @@ import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
 import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
+import me.ruasus.lrcore.common.internal.global.storage.ImplStorageFactory;
+import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
+import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
+import me.ruasus.lrcore.common.external.storage.StorageFactory;
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
+  private final ImplStorageFactory storageFactory = new ImplStorageFactory();
+  private final ConnectionPoolRegistry pools = new ConnectionPoolRegistry();
+  private final StorageManager storageManager = new StorageManager(storageFactory, pools);
   private PureAPIProvider<?> apiProvider;
   private PureEventBus<?> eventBus;
 
@@ -50,6 +57,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public void onPreEnable() {
+    registerStorageProviders(storageFactory);
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
     ApiRegistrationUtil.register(apiProvider);
@@ -71,7 +79,14 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     hookManager.disable();
     ApiRegistrationUtil.unregister();
     eventBus.close();
+    storageManager.close();
   }
+
+  public final StorageManager getStorageManager() {
+    return storageManager;
+  }
+
+  protected void registerStorageProviders(final StorageFactory factory) {}
 
   public final LRPlayerManager getPlayerManager() {
     return playerManager;
