@@ -10,10 +10,15 @@ import me.ruasus.lrcore.common.external.storage.Method;
 public final class SQLConnectionFactory {
   private SQLConnectionFactory() {}
 
-  public static HikariConfig create(final ConfigReader config, final Class<? extends Driver> driver, final Method method, final String protocol, final String defaultAddress) {
+  public static HikariConfig create(final ConfigReader config, final Class<? extends Driver> driver, final Method.Type method, final String protocol, final String defaultAddress) {
     final HikariConfig hikari = new HikariConfig();
     hikari.setDriverClassName(driver.getName());
-    hikari.setJdbcUrl("jdbc:" + protocol + (method.getType().getCategory() == Method.Type.Category.RELATIONAL ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "") + config.getString("config", "storage.data.database", "minecraft") + "?" + config.getString("config", "storage.data.params", ""));
+
+    final String address = method.getCategory() == Method.Type.Category.RELATIONAL ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "";
+    final String database = config.getString("config", "storage.data.database", "minecraft");
+    final String params = config.getString("config", "storage.data.params", "");
+    hikari.setJdbcUrl("jdbc:" + protocol + address + database + "?" + params);
+
     hikari.setUsername(config.getString("config", "storage.data.username", "root"));
     hikari.setPassword(config.getString("config", "storage.data.password", ""));
     return hikari;
