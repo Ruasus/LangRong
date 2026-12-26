@@ -10,5 +10,7 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 public interface StorageFactory {
   void register(Method.Type method, Function<ConfigReader, Storage> provider);
 
+  boolean supports(Method.Type method);
+
   Storage create(Method.Type method, ConfigReader config);
 }
