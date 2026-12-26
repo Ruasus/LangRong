@@ -33,6 +33,8 @@ public final class FileDispatcher extends MapManager<PureConfigManagerFactory, P
       else if (!manager.update(files, requested, directory))
         remove(factory);
     }
+    if (plugin instanceof PureLRPlugin<?> purePlugin)
+      purePlugin.reconcileStorage();
   }
 
   public <T extends PureConfigManager<?>> T getManager(final Class<T> type) {
