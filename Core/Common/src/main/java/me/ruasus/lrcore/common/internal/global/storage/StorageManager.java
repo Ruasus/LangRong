@@ -32,7 +32,10 @@ public final class StorageManager {
   }
 
   public void close() {
-    storages.forEach((plugin, storage) -> storage.close());
+    storages.forEach((plugin, storage) -> {
+      storage.close();
+      storages.remove(plugin);
+    });
     pools.close();
   }
 }
