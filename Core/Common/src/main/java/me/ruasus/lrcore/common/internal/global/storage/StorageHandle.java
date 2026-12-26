@@ -1,21 +1,19 @@
 package me.ruasus.lrcore.common.internal.global.storage;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
-public final class StorageHandle implements Storage {
+public final class StorageHandle extends MapManager<String, Schema<?, ?>> implements Storage {
   private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-  private final Map<String, Schema<?, ?>> schemas = new LinkedHashMap<>();
   private Storage storage;
 
   public StorageHandle(final Storage storage) {
@@ -29,9 +27,7 @@ public final class StorageHandle implements Storage {
     lock.writeLock().lock();
     try {
       try {
-        for (final Schema<?, ?> schema : schemas.values()) {
-          storage.register(schema);
-        }
+        forEach((name, schema) -> storage.register(schema));
       } catch (final RuntimeException | Error exception) {
         storage.close();
         throw exception;
@@ -52,7 +48,7 @@ public final class StorageHandle implements Storage {
     lock.writeLock().lock();
     try {
       storage.register(schema);
-      schemas.put(schema.name(), schema);
+      put(schema.name(), schema);
     } finally {
       lock.writeLock().unlock();
     }
