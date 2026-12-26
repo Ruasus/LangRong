@@ -1,12 +1,10 @@
 package me.ruasus.lrcore.common.external.storage;
 
-import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-
 /**
- * Manages plugin-owned storage schemas and repositories.
+ * Manages storage schemas and repositories owned by a plugin.
  */
 public interface Storage {
-  <K, V> Repository<K, V> register(LRPlugin plugin, Schema<K, V> schema);
+  <K, V> Repository<K, V> register(Schema<K, V> schema);
 
-  void unregister(LRPlugin plugin);
+  void close();
 }
