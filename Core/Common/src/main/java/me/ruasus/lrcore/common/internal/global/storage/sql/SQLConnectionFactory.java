@@ -14,10 +14,11 @@ public final class SQLConnectionFactory {
     final HikariConfig hikari = new HikariConfig();
     hikari.setDriverClassName(driver.getName());
 
-    final String address = method.getCategory() == Method.Type.Category.RELATIONAL ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "";
-    final String database = config.getString("config", "storage.data.database", "minecraft");
-    final String params = config.getString("config", "storage.data.params", "");
-    hikari.setJdbcUrl("jdbc:" + protocol + address + database + "?" + params);
+    hikari.setJdbcUrl("jdbc:" + protocol
+      + (method.getCategory() == Method.Type.Category.RELATIONAL ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "")
+      + config.getString("config", "storage.data.database", "minecraft")
+      + "?"
+      + config.getString("config", "storage.data.params", ""));
     hikari.setUsername(config.getString("config", "storage.data.username", "root"));
     hikari.setPassword(config.getString("config", "storage.data.password", ""));
     return hikari;
