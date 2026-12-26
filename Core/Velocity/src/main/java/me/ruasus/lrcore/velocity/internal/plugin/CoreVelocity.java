@@ -20,8 +20,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
     getBootstrap().getProxy().getAllServers().forEach(server -> {
       getServerManager().putServer(server.getServerInfo().getName(), new VelocityServer(server));
       server.getPlayersConnected().forEach(player -> {
-        final VelocityPlayer velocityPlayer = new VelocityPlayer(this, player);
-        getPlayerManager().putPlayer(velocityPlayer.getUUID(), velocityPlayer);
+        getPlayerManager().putPlayer(player.getUniqueId(), new VelocityPlayer(this, player));
       });
     });
   }

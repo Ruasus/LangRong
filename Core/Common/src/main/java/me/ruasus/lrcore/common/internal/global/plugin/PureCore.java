@@ -115,9 +115,9 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     return eventBus;
   }
 
+  protected abstract void setupManagers();
+
   protected abstract PureEventBus<?> provideEventBus();
 
   protected abstract PureAPIProvider<?> provideApiProvider();
-
-  protected abstract void setupManagers();
 }
