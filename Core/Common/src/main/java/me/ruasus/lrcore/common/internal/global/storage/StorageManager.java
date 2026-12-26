@@ -28,9 +28,9 @@ public final class StorageManager {
     final StorageHandle storage = storages.get(plugin);
     if (storage == null)
       throw new IllegalStateException("Storage is not open for this plugin.");
-    if (!factory.supports(method))
-      throw new IllegalStateException("No storage provider registered for method: " + method);
-    storage.replace(factory.create(method, config));
+    if (factory.supports(method))
+      storage.replace(factory.create(method, config));
+    throw new IllegalStateException("No storage provider registered for method: " + method);
   }
 
   public Optional<StorageHandle> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
