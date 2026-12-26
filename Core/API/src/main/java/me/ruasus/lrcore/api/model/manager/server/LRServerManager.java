@@ -1,5 +1,7 @@
 package me.ruasus.lrcore.api.model.manager.server;
 
+import java.util.Collection;
+
 import me.ruasus.lrcore.api.model.LRServer;
 
 /**
@@ -13,4 +15,11 @@ public interface LRServerManager {
    * @return the matching server, or {@code null} if no server is registered with that identifier
    */
   LRServer getServer(String id);
+
+  /**
+   * Gets all servers known to the current platform.
+   *
+   * @return the known servers
+   */
+  Collection<LRServer> getServers();
 }
