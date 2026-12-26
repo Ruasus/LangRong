@@ -1,5 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.storage;
 
+import java.util.Optional;
+
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
@@ -17,8 +19,10 @@ public final class StorageManager {
     this.pools = pools;
   }
 
-  public StorageHandle open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    return storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config)));
+  public Optional<StorageHandle> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
+    if (!factory.supports(method))
+      return Optional.empty();
+    return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config))));
   }
 
   public void replace(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
