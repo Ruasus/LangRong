@@ -25,7 +25,7 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
     final BukkitServer server = new BukkitServer(id);
     getServerManager().putServer(server.getId(), server);
     Bukkit.getOnlinePlayers().forEach(player -> getPlayerManager().putPlayer(player.getUniqueId(), new BukkitPlayer(this, player)));
-    final ServerSchema.Value value = new ServerSchema.Value(server.getId(), server.getDisplay(), server.getMaxPlayers());
+    final ServerSchema.Value value = new ServerSchema.Value(server.getId(), server.getMaxPlayers());
     getStorage().ifPresent(storage -> getBootstrap().getServer().getScheduler().runTaskAsynchronously(getBootstrap(), () ->
       storage.register(ServerSchema.INSTANCE).upsert(value)));
   }
