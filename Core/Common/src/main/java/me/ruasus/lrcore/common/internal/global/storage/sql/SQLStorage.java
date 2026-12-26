@@ -18,14 +18,15 @@ import me.ruasus.lrcore.common.external.storage.Storage;
 public final class SQLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
   private final ConnectionPoolRegistry pools;
   private final ConnectionKey key;
-  private final DataSource dataSource;
+  private final HikariConfig config;
+  private DataSource dataSource;
   private final Dialect dialect;
   private final String tablePrefix;
 
   public SQLStorage(final ConnectionPoolRegistry pools, final HikariConfig config, final Dialect dialect, final String tablePrefix) {
     this.pools = pools;
     this.key = new ConnectionKey(config);
-    this.dataSource = pools.acquire(key, config);
+    this.config = config;
     this.dialect = dialect;
     this.tablePrefix = tablePrefix;
   }
@@ -35,6 +36,8 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
    */
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+    if (dataSource == null)
+      dataSource = pools.acquire(key, config);
     final Schema<?, ?> registered = get(schema.name());
     if (registered == null) {
       createTable(schema);
@@ -49,8 +52,11 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
    * {@inheritDoc}
    */
   @Override
-  public void close() {
-    pools.release(key);
+  public synchronized void close() {
+    if (dataSource != null) {
+      pools.release(key);
+      dataSource = null;
+    }
   }
 
   private void createTable(final Schema<?, ?> schema) {
