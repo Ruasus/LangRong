@@ -75,27 +75,28 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public final synchronized Optional<Storage> getStorage() {
     if (storage != null)
       return Optional.of(storage);
-    if (fileDispatcher == null)
-      return Optional.empty();
-    final YAMLConfigManager config = fileDispatcher.getManager(YAMLConfigManager.class);
-    if (config == null)
-      return Optional.empty();
-    final String name = config.getString("config", "storage.method", null);
-    if (name == null || name.isBlank())
-      return Optional.empty();
-    final Method.Type method;
-    try {
-      method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
-    } catch (final IllegalArgumentException exception) {
-      throw new IllegalStateException("Unknown storage method: " + name, exception);
+    if (fileDispatcher != null) {
+      final YAMLConfigManager config = fileDispatcher.getManager(YAMLConfigManager.class);
+      if (config != null) {
+        final String name = config.getString("config", "storage.method", null);
+        if (name != null && !name.isBlank()) {
+          final Method.Type method;
+          try {
+            method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
+          } catch (final IllegalArgumentException exception) {
+            throw new IllegalStateException("Unknown storage method: " + name, exception);
+          }
+          final StorageManager manager = storageManager == null ? provideStorageManager() : storageManager;
+          final Optional<StorageHandle> handle = manager.open(this, method, config);
+          if (handle.isPresent()) {
+            storageManager = manager;
+            storage = handle.get();
+            return Optional.of(storage);
+          }
+        }
+      }
     }
-    final StorageManager manager = storageManager == null ? provideStorageManager() : storageManager;
-    final Optional<StorageHandle> handle = manager.open(this, method, config);
-    if (handle.isEmpty())
-      return Optional.empty();
-    storageManager = manager;
-    storage = handle.get();
-    return Optional.of(storage);
+    return Optional.empty();
   }
 
   /**
