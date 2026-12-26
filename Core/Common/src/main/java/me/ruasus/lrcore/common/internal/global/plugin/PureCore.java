@@ -24,10 +24,10 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
-  private final ImplStorageFactory storageFactory = new ImplStorageFactory();
+  private final StorageFactory storageFactory = new ImplStorageFactory();
   private final ConnectionPoolRegistry pools = new ConnectionPoolRegistry();
   private final StorageManager storageManager = new StorageManager(storageFactory, pools);
-  private PureAPIProvider<?> apiProvider;
+  private LRCore apiProvider;
   private PureEventBus<?> eventBus;
 
   protected PureCore(final B bootstrap) {
