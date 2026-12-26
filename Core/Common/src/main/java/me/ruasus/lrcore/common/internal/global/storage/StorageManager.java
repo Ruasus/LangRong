@@ -19,9 +19,9 @@ public final class StorageManager {
   }
 
   public Optional<StorageHandle> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    if (!factory.supports(method))
-      return Optional.empty();
-    return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config))));
+    if (factory.supports(method))
+      return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config))));
+    return Optional.empty();
   }
 
   public void replace(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
