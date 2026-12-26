@@ -21,7 +21,7 @@ public final class ConnectionPoolRegistry extends MapManager<String, PoolEntry> 
   }
 
   public synchronized void close() {
-    getAll().forEach((key, entry) -> {
+    forEach((key, entry) -> {
       entry.getDataSource().close();
       remove(key);
     });
