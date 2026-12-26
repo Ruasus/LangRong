@@ -6,16 +6,20 @@ import java.sql.SQLException;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
-public abstract class SQLStorage implements AutoCloseable {
-  private volatile HikariDataSource dataSource;
+public abstract class SQLStorage {
+  private final ConnectionPoolRegistry pools;
+  private final String key;
+  private final HikariDataSource dataSource;
   private volatile Dialect dialect;
 
-  protected SQLStorage(final HikariConfig config, final Dialect dialect) {
-    this.dataSource = new HikariDataSource(config);
+  protected SQLStorage(final ConnectionPoolRegistry pools, final String key, final HikariConfig config, final Dialect dialect) {
+    this.pools = pools;
+    this.key = key;
+    this.dataSource = pools.acquire(key, config);
     this.dialect = dialect;
   }
 
-  protected final synchronized Connection getConnection() throws SQLException {
+  protected final Connection getConnection() throws SQLException {
     return dataSource.getConnection();
   }
 
@@ -23,21 +27,11 @@ public abstract class SQLStorage implements AutoCloseable {
     return dialect;
   }
 
-  protected final synchronized void replaceDataSource(final HikariConfig config) {
-    final HikariDataSource previous = dataSource;
-    dataSource = new HikariDataSource(config);
-    previous.close();
-  }
-
   protected final void replaceDialect(final Dialect dialect) {
     this.dialect = dialect;
   }
 
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public final synchronized void close() {
-    dataSource.close();
+  public final void close() {
+    pools.release(key);
   }
 }
