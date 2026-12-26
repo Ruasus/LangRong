@@ -10,6 +10,7 @@ import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.hook.HookManager;
 import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
@@ -20,13 +21,15 @@ import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServer
 import me.ruasus.lrcore.common.internal.global.storage.ImplStorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
+import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final ImplLRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
   private final StorageFactory storageFactory = new ImplStorageFactory();
-  private final StorageManager storageManager = new StorageManager(storageFactory, new ConnectionPoolRegistry());
+  private final ConnectionPoolRegistry connectionPools = new ConnectionPoolRegistry();
+  private final StorageManager storageManager = new StorageManager(storageFactory, connectionPools);
   private LRCore apiProvider;
   private PureEventBus<?> eventBus;
 
@@ -57,6 +60,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public void onPreEnable() {
+    SQLStorageProviders.register(storageFactory, connectionPools, getFileDispatcher().getManager(YAMLConfigManager.class));
     registerStorageProviders(storageFactory);
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
