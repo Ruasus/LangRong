@@ -52,10 +52,10 @@ public final class FileDispatcher extends MapManager<PureConfigManagerFactory, P
         if (Files.isRegularFile(target))
           continue;
         try (InputStream stream = plugin.getBootstrap().getResourceStream(resource)) {
-          if (stream == null)
-            continue;
-          Files.createDirectories(target.getParent());
-          Files.copy(stream, target);
+          if (stream != null) {
+            Files.createDirectories(target.getParent());
+            Files.copy(stream, target);
+          }
         }
       }
       if (!Files.isDirectory(directory))
