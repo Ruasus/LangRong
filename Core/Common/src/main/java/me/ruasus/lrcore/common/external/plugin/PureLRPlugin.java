@@ -89,7 +89,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     } catch (final IllegalArgumentException exception) {
       throw new IllegalStateException("Unknown storage method: " + name, exception);
     }
-    final StorageManager manager = provideStorageManager();
+    final StorageManager manager = storageManager == null ? provideStorageManager() : storageManager;
     final Optional<StorageHandle> handle = manager.open(this, method, config);
     if (handle.isEmpty())
       return Optional.empty();
@@ -114,6 +114,30 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
 
   protected StorageManager provideStorageManager() {
     return ((PureAPIProvider<?>) LRProvider.get()).getStorageManager();
+  }
+
+  public final synchronized void reconcileStorage() {
+    if (storageManager == null)
+      return;
+    final YAMLConfigManager config = fileDispatcher == null ? null : fileDispatcher.getManager(YAMLConfigManager.class);
+    if (config == null) {
+      storageManager.release(this);
+      storage = null;
+      return;
+    }
+    final String name = config.getString("config", "storage.method", null);
+    if (name == null || name.isBlank()) {
+      storageManager.release(this);
+      storage = null;
+      return;
+    }
+    final Method.Type method;
+    try {
+      method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
+    } catch (final IllegalArgumentException exception) {
+      throw new IllegalStateException("Unknown storage method: " + name, exception);
+    }
+    storage = storageManager.reconcile(this, method, config).orElse(null);
   }
 
   private synchronized void releaseStorage() {
