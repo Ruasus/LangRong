@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.internal.global.storage;
+package me.ruasus.lrcore.common.internal.global.storage.sql;
 
 import com.zaxxer.hikari.HikariDataSource;
 
