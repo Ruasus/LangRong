@@ -17,7 +17,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   @Override
   public void onPostEnable() {
     super.onPostEnable();
-    new VelocityServerLoader(this).load();
+    VelocityServerLoader.load(this);
   }
 
   /**
