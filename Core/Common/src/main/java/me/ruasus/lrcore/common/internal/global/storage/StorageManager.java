@@ -29,7 +29,9 @@ public final class StorageManager {
   }
 
   public void release(final LRPlugin plugin) {
-    storages.remove(plugin).close();
+    final StorageHandle storage = storages.remove(plugin);
+    if (storage != null)
+      storage.close();
   }
 
   public void close() {
