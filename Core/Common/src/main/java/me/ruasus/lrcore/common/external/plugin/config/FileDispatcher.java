@@ -5,18 +5,16 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.common.external.file.FileAccessException;
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public final class FileDispatcher {
+public final class FileDispatcher extends MapManager<PureConfigManagerFactory, PureConfigManager<?>> {
   private final LRPlugin plugin;
   private final List<PureConfigManagerFactory> factories;
-  private final Map<PureConfigManagerFactory, PureConfigManager<?>> managers = new ConcurrentHashMap<>();
 
   public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
@@ -29,16 +27,16 @@ public final class FileDispatcher {
     final List<Path> files = prepare(names);
     final List<Path> requested = names == null ? files : files.stream().filter(file -> names.contains(relative(directory, file))).toList();
     for (final PureConfigManagerFactory factory : factories) {
-      PureConfigManager<?> manager = managers.get(factory);
+      final PureConfigManager<?> manager = get(factory);
       if (manager == null)
-        factory.create(plugin, files).ifPresent(created -> managers.put(factory, created));
+        factory.create(plugin, files).ifPresent(created -> put(factory, created));
       else if (!manager.update(files, requested, directory))
-        managers.remove(factory);
+        remove(factory);
     }
   }
 
   public <T extends PureConfigManager<?>> T getManager(final Class<T> type) {
-    return managers.values().stream().filter(type::isInstance).map(type::cast).findFirst().orElse(null);
+    return getAll().values().stream().filter(type::isInstance).map(type::cast).findFirst().orElse(null);
   }
 
   private List<Path> prepare(final List<String> names) throws FileAccessException {
@@ -62,8 +60,8 @@ public final class FileDispatcher {
       try (Stream<Path> stream = Files.walk(directory)) {
         return stream.filter(Files::isRegularFile).toList();
       }
-    } catch (IOException e) {
-      throw new FileAccessException("Failed to copy or discover resources", e);
+    } catch (final IOException exception) {
+      throw new FileAccessException("Failed to copy or discover resources", exception);
     }
   }
 
