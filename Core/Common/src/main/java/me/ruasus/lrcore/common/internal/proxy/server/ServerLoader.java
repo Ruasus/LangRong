@@ -3,9 +3,11 @@ package me.ruasus.lrcore.common.internal.proxy.server;
 import java.util.stream.Stream;
 
 import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
+import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.internal.global.event.server.ImplLRServersLoadedEvent;
+import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
 
 public final class ServerLoader {
@@ -13,9 +15,16 @@ public final class ServerLoader {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static void load(final ImplLRServerManager manager, final EventPublisher eventBus, final Stream<LRServer> servers) {
-    servers.forEach(server -> manager.putServer(server.getId(), server));
+  public static void load(
+    final ImplLRPlayerManager playerManager,
+    final ImplLRServerManager serverManager,
+    final EventPublisher eventBus,
+    final Stream<LRServer> servers,
+    final Stream<LRPlayer> players
+  ) {
+    players.forEach(player -> playerManager.putPlayer(player.getUUID(), player));
+    servers.forEach(server -> serverManager.putServer(server.getId(), server));
     if (eventBus.shouldPost(LRServersLoadedEvent.class))
-      eventBus.post(new ImplLRServersLoadedEvent(manager.getServers()));
+      eventBus.post(new ImplLRServersLoadedEvent(serverManager.getServers()));
   }
 }
