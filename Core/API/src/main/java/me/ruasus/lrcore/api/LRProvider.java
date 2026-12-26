@@ -6,6 +6,10 @@ package me.ruasus.lrcore.api;
 public final class LRProvider {
   private static volatile LRCore instance;
 
+  private LRProvider() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
+
   /**
    * Gets the currently registered core instance.
    *
@@ -33,9 +37,5 @@ public final class LRProvider {
    */
   static void unregister() {
     LRProvider.instance = null;
-  }
-
-  private LRProvider() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 }
