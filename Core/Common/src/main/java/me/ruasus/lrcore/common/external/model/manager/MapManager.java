@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.model.manager;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -60,6 +61,17 @@ public class MapManager<K, V> {
    */
   public V get(final K key) {
     return objects.get(key);
+  }
+
+  /**
+   * Gets the value associated with the specified key, creating it if absent.
+   *
+   * @param key the key whose value is to be retrieved or created
+   * @param factory the function used to create the value
+   * @return the existing or newly created value
+   */
+  public V getOrMake(final K key, final Function<K, V> factory) {
+    return objects.computeIfAbsent(key, factory);
   }
 
   /**
