@@ -41,10 +41,11 @@ public final class StorageManager {
       return Optional.empty();
     }
     final StorageHandle storage = storages.get(plugin);
-    if (storage == null)
-      return open(plugin, method, config);
-    storage.replace(factory.create(method, config));
-    return Optional.of(storage);
+    if (storage != null) {
+      storage.replace(factory.create(method, config));
+      return Optional.of(storage);
+    }
+    return open(plugin, method, config);
   }
 
   public void release(final LRPlugin plugin) {
