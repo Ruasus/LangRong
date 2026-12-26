@@ -18,9 +18,7 @@ public final class StorageManager {
   }
 
   public StorageHandle open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    final StorageHandle storage = new StorageHandle(factory.create(method, config));
-    storages.put(plugin, storage);
-    return storage;
+    return storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config)));
   }
 
   public void replace(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
