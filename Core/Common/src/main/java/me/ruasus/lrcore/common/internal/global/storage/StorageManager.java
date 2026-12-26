@@ -22,7 +22,10 @@ public final class StorageManager {
   }
 
   public void replace(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    storages.get(plugin).replace(factory.create(method, config));
+    final StorageHandle storage = storages.get(plugin);
+    if (storage == null)
+      throw new IllegalStateException("Storage is not open for this plugin.");
+    storage.replace(factory.create(method, config));
   }
 
   public void release(final LRPlugin plugin) {
