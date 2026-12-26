@@ -6,6 +6,7 @@ import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
 import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
+import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
 
 public abstract class PureAPIProvider<P extends PureCore<?>> implements LRCore {
   protected final P plugin;
@@ -16,6 +17,10 @@ public abstract class PureAPIProvider<P extends PureCore<?>> implements LRCore {
     this.plugin = plugin;
     this.eventBus = eventBus;
     this.platform = platform;
+  }
+
+  public final StorageManager getStorageManager() {
+    return plugin.getStorageManager();
   }
 
   @Override
