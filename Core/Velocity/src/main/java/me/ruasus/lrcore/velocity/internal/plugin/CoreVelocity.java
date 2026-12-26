@@ -7,11 +7,8 @@ import me.ruasus.lrcore.velocity.internal.event.VelocityEventBus;
 import me.ruasus.lrcore.velocity.internal.server.VelocityServerLoader;
 
 public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
-  private final VelocityServerLoader serverLoader;
-
   public CoreVelocity(final VelocityBootstrap bootstrap) {
     super(bootstrap);
-    serverLoader = new VelocityServerLoader(this);
   }
 
   /**
@@ -20,7 +17,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   @Override
   public void onPostEnable() {
     super.onPostEnable();
-    serverLoader.load();
+    new VelocityServerLoader(this).load();
   }
 
   /**
