@@ -14,7 +14,7 @@ public final class ImplStorageFactory extends MapManager<Method.Type, Function<C
    */
   @Override
   public void register(final Method.Type method, final Function<ConfigReader, Storage> provider) {
-    getOrMake(method, ignored -> provider);
+    put(method, provider);
   }
 
   /**
