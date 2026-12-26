@@ -42,9 +42,9 @@ final class YAMLFile {
       return empty();
     try {
       final MappingNode data = FileAccess.read(path, YAMLFormat::load);
-      if (data == null)
-        throw new IOException("Storage file is not a valid YAML mapping.");
-      return data;
+      if (data != null)
+        return data;
+      throw new IOException("Storage file is not a valid YAML mapping.");
     } catch (IOException e) {
       throw new StorageException("Failed to load YAML storage: " + path, e);
     }
