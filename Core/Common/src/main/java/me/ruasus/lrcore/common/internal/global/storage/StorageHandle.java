@@ -51,12 +51,66 @@ public final class StorageHandle implements Storage {
   public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
     lock.writeLock().lock();
     try {
-      final Repository<K, V> repository = storage.register(schema);
+      storage.register(schema);
       schemas.put(schema.name(), schema);
-      return repository;
     } finally {
       lock.writeLock().unlock();
     }
+    return new Repository<>() {
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public Optional<V> find(final K key) {
+        return use(schema, repository -> repository.find(key));
+      }
+
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public List<V> findAll() {
+        return use(schema, Repository::findAll);
+      }
+
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public boolean insertIfAbsent(final V value) {
+        return use(schema, repository -> repository.insertIfAbsent(value));
+      }
+
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public void upsert(final V value) {
+        use(schema, repository -> {
+          repository.upsert(value);
+          return null;
+        });
+      }
+
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
+        return use(schema, repository -> repository.update(key, condition, updater));
+      }
+
+      /**
+       * {@inheritDoc}
+       */
+      @Override
+      public void delete(final K key) {
+        use(schema, repository -> {
+          repository.delete(key);
+          return null;
+        });
+      }
+    };
   }
 
   /**
