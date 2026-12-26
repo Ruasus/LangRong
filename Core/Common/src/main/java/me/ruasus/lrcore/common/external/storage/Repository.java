@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.external.storage;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
@@ -12,15 +13,37 @@ import java.util.function.UnaryOperator;
  * @param <V> the value type
  */
 public interface Repository<K, V> {
-  Optional<V> find(K key);
+  default <T> T use(final Function<Repository<K, V>, T> action) {
+    return action.apply(this);
+  }
 
-  List<V> findAll();
+  default Optional<V> find(final K key) {
+    return use(repository -> repository.find(key));
+  }
 
-  boolean insertIfAbsent(V value);
+  default List<V> findAll() {
+    return use(Repository::findAll);
+  }
 
-  void upsert(V value);
+  default boolean insertIfAbsent(final V value) {
+    return use(repository -> repository.insertIfAbsent(value));
+  }
 
-  boolean update(K key, Predicate<V> condition, UnaryOperator<V> updater);
+  default void upsert(final V value) {
+    use(repository -> {
+      repository.upsert(value);
+      return null;
+    });
+  }
 
-  void delete(K key);
+  default boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
+    return use(repository -> repository.update(key, condition, updater));
+  }
+
+  default void delete(final K key) {
+    use(repository -> {
+      repository.delete(key);
+      return null;
+    });
+  }
 }
