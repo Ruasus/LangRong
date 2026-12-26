@@ -30,6 +30,9 @@ public final class ImplStorageFactory extends MapManager<Method.Type, Function<C
    */
   @Override
   public Storage create(final Method.Type method, final ConfigReader config) {
-    return get(method).apply(config);
+    final Function<ConfigReader, Storage> provider = get(method);
+    if (provider == null)
+      throw new IllegalStateException("No storage provider registered for method: " + method);
+    return provider.apply(config);
   }
 }
