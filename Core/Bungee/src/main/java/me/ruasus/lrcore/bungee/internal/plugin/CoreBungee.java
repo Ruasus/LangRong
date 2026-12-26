@@ -20,8 +20,7 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
     getBootstrap().getProxy().getServers().values().forEach(server -> {
       getServerManager().putServer(server.getName(), new BungeeServer(server));
       server.getPlayers().forEach(player -> {
-        final BungeePlayer bungeePlayer = new BungeePlayer(this, player);
-        getPlayerManager().putPlayer(bungeePlayer.getUUID(), bungeePlayer);
+        getPlayerManager().putPlayer(player.getUniqueId(), new BungeePlayer(this, player));
       });
     });
   }
