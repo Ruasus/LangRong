@@ -2,14 +2,14 @@ package me.ruasus.lrcore.common.internal.global.storage.sql;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import javax.sql.DataSource;
 
 import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
 
 public abstract class SQLStorage {
   private final ConnectionPoolRegistry pools;
   private final ConnectionKey key;
-  private final HikariDataSource dataSource;
+  private final DataSource dataSource;
   private final Dialect dialect;
 
   protected SQLStorage(final ConnectionPoolRegistry pools, final HikariConfig config, final Dialect dialect) {
