@@ -18,7 +18,6 @@ import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServer
 import me.ruasus.lrcore.common.internal.global.storage.ImplStorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
-import me.ruasus.lrcore.common.external.storage.StorageFactory;
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final LRPlayerManager playerManager = new ImplLRPlayerManager();
