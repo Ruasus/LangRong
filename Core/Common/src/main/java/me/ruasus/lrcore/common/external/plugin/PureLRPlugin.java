@@ -2,10 +2,19 @@ package me.ruasus.lrcore.common.external.plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
-import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
+import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
+import me.ruasus.lrcore.common.external.storage.Method;
+import me.ruasus.lrcore.common.external.storage.Storage;
+import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
+import me.ruasus.lrcore.common.internal.global.storage.StorageHandle;
+import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
 
 /**
  * Provides the shared plugin implementation and lifecycle hooks for all platforms.
@@ -15,6 +24,8 @@ import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
 public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin {
   private final B bootstrap;
   private volatile FileDispatcher fileDispatcher;
+  private Storage storage;
+  private StorageManager storageManager;
 
   /**
    * Creates a plugin bound to the supplied platform bootstrap.
@@ -61,6 +72,36 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
+  public final synchronized Optional<Storage> getStorage() {
+    if (storage != null)
+      return Optional.of(storage);
+    if (fileDispatcher == null)
+      return Optional.empty();
+    final YAMLConfigManager config = fileDispatcher.getManager(YAMLConfigManager.class);
+    if (config == null)
+      return Optional.empty();
+    final String name = config.getString("config", "storage.method", null);
+    if (name == null || name.isBlank())
+      return Optional.empty();
+    final Method.Type method;
+    try {
+      method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
+    } catch (final IllegalArgumentException exception) {
+      throw new IllegalStateException("Unknown storage method: " + name, exception);
+    }
+    final StorageManager manager = provideStorageManager();
+    final Optional<StorageHandle> handle = manager.open(this, method, config);
+    if (handle.isEmpty())
+      return Optional.empty();
+    storageManager = manager;
+    storage = handle.get();
+    return Optional.of(storage);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public final void load() {
     try {
       fileDispatcher = new FileDispatcher(this);
@@ -69,6 +110,17 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     }
     onPreLoad();
     onPostLoad();
+  }
+
+  protected StorageManager provideStorageManager() {
+    return ((PureAPIProvider<?>) LRProvider.get()).getStorageManager();
+  }
+
+  private synchronized void releaseStorage() {
+    if (storageManager != null)
+      storageManager.release(this);
+    storageManager = null;
+    storage = null;
   }
 
   /**
@@ -105,8 +157,12 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    */
   @Override
   public final void disable() {
-    onPreDisable();
-    onPostDisable();
+    try {
+      onPreDisable();
+      onPostDisable();
+    } finally {
+      releaseStorage();
+    }
   }
 
   /**
