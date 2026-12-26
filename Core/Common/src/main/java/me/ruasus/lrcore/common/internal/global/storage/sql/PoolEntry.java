@@ -4,9 +4,8 @@ import com.zaxxer.hikari.HikariDataSource;
 
 import me.ruasus.lrcore.common.external.model.manager.CountManager;
 
-public final class PoolEntry {
+public final class PoolEntry extends CountManager {
   private final HikariDataSource dataSource;
-  private final CountManager references = new CountManager();
 
   public PoolEntry(final HikariDataSource dataSource) {
     this.dataSource = dataSource;
@@ -14,9 +13,5 @@ public final class PoolEntry {
 
   public HikariDataSource getDataSource() {
     return dataSource;
-  }
-
-  public CountManager getReferences() {
-    return references;
   }
 }
