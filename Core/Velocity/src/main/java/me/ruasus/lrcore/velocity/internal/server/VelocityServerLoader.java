@@ -5,6 +5,10 @@ import me.ruasus.lrcore.velocity.internal.model.VelocityServer;
 import me.ruasus.lrcore.velocity.internal.plugin.CoreVelocity;
 
 public final class VelocityServerLoader {
+  private VelocityServerLoader() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
+
   public static void load(final CoreVelocity plugin) {
     ServerLoader.load(
       plugin.getServerManager(),
@@ -12,6 +16,4 @@ public final class VelocityServerLoader {
       plugin.getBootstrap().getProxy().getAllServers().stream().map(VelocityServer::new)
     );
   }
-
-  private VelocityServerLoader() {}
 }
