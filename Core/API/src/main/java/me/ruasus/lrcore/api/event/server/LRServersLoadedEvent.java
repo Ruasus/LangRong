@@ -9,5 +9,5 @@ import me.ruasus.lrcore.api.model.LRServer;
  * Called after the known servers have been loaded.
  */
 public interface LRServersLoadedEvent extends LREvent {
-  List<? extends LRServer> getServers();
+  List<LRServer> getServers();
 }
