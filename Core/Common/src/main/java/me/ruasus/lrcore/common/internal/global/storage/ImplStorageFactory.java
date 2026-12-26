@@ -21,6 +21,14 @@ public final class ImplStorageFactory extends MapManager<Method.Type, Function<C
    * {@inheritDoc}
    */
   @Override
+  public boolean supports(final Method.Type method) {
+    return contains(method);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public Storage create(final Method.Type method, final ConfigReader config) {
     return get(method).apply(config);
   }
