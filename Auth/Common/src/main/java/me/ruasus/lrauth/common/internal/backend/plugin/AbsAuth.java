@@ -9,13 +9,19 @@ public abstract class AbsAuth<B extends LRPluginBootstrap> extends PureAuth<B> {
     super(bootstrap);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPreEnable() {
-    LRProvider.get().getConsumerManager().register(getPluginName());
+    LRProvider.get().getAuthenticatePluginManager().register(getPluginName());
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onPreDisable() {
-    LRProvider.get().getConsumerManager().unregister(getPluginName());
+    LRProvider.get().getAuthenticatePluginManager().unregister(getPluginName());
   }
 }
