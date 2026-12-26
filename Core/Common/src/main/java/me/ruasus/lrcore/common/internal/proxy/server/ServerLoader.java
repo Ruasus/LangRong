@@ -9,7 +9,7 @@ import me.ruasus.lrcore.common.internal.global.event.server.ImplLRServersLoadedE
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
 
 public final class ServerLoader {
-  public static void load(final ImplLRServerManager manager, final EventPublisher eventBus, final Stream<? extends LRServer> servers) {
+  public static void load(final ImplLRServerManager manager, final EventPublisher eventBus, final Stream<LRServer> servers) {
     servers.forEach(server -> manager.putServer(server.getId(), server));
     if (eventBus.shouldPost(LRServersLoadedEvent.class))
       eventBus.post(new ImplLRServersLoadedEvent(manager.getServers()));
