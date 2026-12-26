@@ -163,6 +163,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   @Override
   public final void enable() {
     onPreEnable();
+    getStorage();
     onPostEnable();
   }
 
