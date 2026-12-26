@@ -10,7 +10,6 @@ public enum ServerSchema implements Schema<String, ServerSchema.Value> {
 
   private static final List<Column> COLUMNS = List.of(
     new Column("id", String.class),
-    new Column("display", String.class),
     new Column("max_players", Integer.class)
   );
   private static final List<String> KEY_COLUMNS = List.of("id");
@@ -52,7 +51,7 @@ public enum ServerSchema implements Schema<String, ServerSchema.Value> {
    */
   @Override
   public Map<String, Object> encode(final Value value) {
-    return Map.of("id", value.id(), "display", value.display(), "max_players", value.maxPlayers());
+    return Map.of("id", value.id(), "max_players", value.maxPlayers());
   }
 
   /**
@@ -60,8 +59,8 @@ public enum ServerSchema implements Schema<String, ServerSchema.Value> {
    */
   @Override
   public Value decode(final Map<String, Object> row) {
-    return new Value((String) row.get("id"), (String) row.get("display"), ((Number) row.get("max_players")).intValue());
+    return new Value((String) row.get("id"), ((Number) row.get("max_players")).intValue());
   }
 
-  public record Value(String id, String display, int maxPlayers) {}
+  public record Value(String id, int maxPlayers) {}
 }
