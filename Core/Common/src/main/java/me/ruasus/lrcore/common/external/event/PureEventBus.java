@@ -2,20 +2,21 @@ package me.ruasus.lrcore.common.external.event;
 
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.LREvent;
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
+public abstract class PureEventBus<P> extends MapManager<Class<?>, List<LREventSubscription<?>>> implements EventPublisher, AutoCloseable {
   private final LRPlugin plugin;
-  private final Map<Class<?>, List<LREventSubscription<?>>> subscriptions = new ConcurrentHashMap<>();
   private final ClassValue<List<Class<?>>> hierarchies = new ClassValue<>() {
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected List<Class<?>> computeValue(final Class<?> type) {
       Set<Class<?>> hierarchy = new LinkedHashSet<>();
@@ -32,16 +33,11 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
    * {@inheritDoc}
    */
   @Override
-  public <T extends LREvent> EventSubscription<T> subscribe(final Object owner, final Class<T> eventClass, final Consumer<? super T> handler) {
+  public synchronized <T extends LREvent> EventSubscription<T> subscribe(final Object owner, final Class<T> eventClass, final Consumer<? super T> handler) {
     if (!eventClass.isInterface())
       throw new IllegalArgumentException("Class " + eventClass.getName() + " is not an interface.");
     LREventSubscription<T> subscription = new LREventSubscription<T>(this, eventClass, handler, checkPlugin(owner));
-    subscriptions.compute(eventClass, (key, list) -> {
-      if (list == null)
-        list = new CopyOnWriteArrayList<>();
-      list.add(subscription);
-      return list;
-    });
+    getOrMake(eventClass, key -> new CopyOnWriteArrayList<>()).add(subscription);
     return subscription;
   }
 
@@ -50,23 +46,31 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
    */
   @Override
   public boolean shouldPost(final Class<? extends LREvent> type) {
-    for (Class<?> parent : hierarchies.get(type))
-      if (subscriptions.containsKey(parent))
+    for (Class<?> parent : hierarchies.get(type)) {
+      final List<LREventSubscription<?>> subscriptions = get(parent);
+      if (subscriptions != null && !subscriptions.isEmpty())
         return true;
+    }
     return false;
   }
 
   public void post(final LREvent event) {
-    for (Class<?> type : hierarchies.get(event.getClass()))
-      for (LREventSubscription<?> subscription : subscriptions.getOrDefault(type, List.of()))
-        subscription.invoke(event);
+    for (Class<?> type : hierarchies.get(event.getClass())) {
+      final List<LREventSubscription<?>> subscriptions = get(type);
+      if (subscriptions != null)
+        for (LREventSubscription<?> subscription : subscriptions)
+          subscription.invoke(event);
+    }
   }
 
-  public void unregisterHandler(final LREventSubscription<?> subscription) {
-    subscriptions.computeIfPresent(subscription.getEventClass(), (key, list) -> {
-      list.remove(subscription);
-      return list.isEmpty() ? null : list;
-    });
+  public synchronized void unregisterHandler(final LREventSubscription<?> subscription) {
+    final Class<?> eventClass = subscription.getEventClass();
+    final List<LREventSubscription<?>> subscriptions = get(eventClass);
+    if (subscriptions == null)
+      return;
+    subscriptions.remove(subscription);
+    if (subscriptions.isEmpty())
+      remove(eventClass);
   }
 
   public void unsubscribeAll(final Object owner) {
@@ -78,8 +82,8 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
    */
   @Override
   public void close() {
-    for (List<LREventSubscription<?>> list : subscriptions.values())
-      for (LREventSubscription<?> subscription : list)
+    for (List<LREventSubscription<?>> subscriptions : getAll().values())
+      for (LREventSubscription<?> subscription : subscriptions)
         subscription.close();
   }
 
@@ -90,8 +94,8 @@ public abstract class PureEventBus<P> implements EventPublisher, AutoCloseable {
   protected abstract P checkPlugin(Object owner);
 
   protected void unregisterHandlers(final P owner) {
-    for (List<LREventSubscription<?>> list : subscriptions.values())
-      for (LREventSubscription<?> subscription : list)
+    for (List<LREventSubscription<?>> subscriptions : getAll().values())
+      for (LREventSubscription<?> subscription : subscriptions)
         if (subscription.getPlugin() == owner)
           subscription.close();
   }
