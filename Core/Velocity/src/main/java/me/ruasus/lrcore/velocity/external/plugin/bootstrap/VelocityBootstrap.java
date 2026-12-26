@@ -82,9 +82,9 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
 
   @Subscribe
   public void onProxyShutdown(ProxyShutdownEvent event) {
-    if (plugin == null)
-      return;
-    plugin.disable();
-    plugin = null;
+    if (plugin != null) {
+      plugin.disable();
+      plugin = null;
+    }
   }
 }
