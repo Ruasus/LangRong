@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.internal.global.plugin;
 import java.util.List;
 
 import me.ruasus.lrcore.api.LRCore;
+import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.format.StringFormat;
@@ -12,6 +13,7 @@ import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
+import me.ruasus.lrcore.common.internal.global.event.server.ImplLRServersLoadedEvent;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
 import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
@@ -67,6 +69,9 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   @Override
   public void onPostEnable() {
     hookManager.enable();
+    setupManagers();
+    if (eventBus.shouldPost(LRServersLoadedEvent.class))
+      eventBus.post(new ImplLRServersLoadedEvent(serverManager.getServers()));
   }
 
   /**
