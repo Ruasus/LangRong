@@ -14,8 +14,6 @@ public final class ConnectionPoolRegistry extends MapManager<String, PoolEntry> 
 
   public synchronized void release(final String key) {
     final PoolEntry entry = get(key);
-    if (entry == null)
-      throw new IllegalStateException("No connection pool registered for key: " + key);
     if (entry.decrement()) {
       remove(key);
       entry.getDataSource().close();
