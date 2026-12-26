@@ -1,7 +1,10 @@
 package me.ruasus.lrcore.bukkit.internal.plugin;
 
+import org.bukkit.Bukkit;
+
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
 import me.ruasus.lrcore.bukkit.internal.event.BukkitEventBus;
+import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitServer;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
@@ -19,6 +22,7 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
   protected void setupManagers() {
     final String id = getFileDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit");
     getServerManager().putServer(id, new BukkitServer(id));
+    Bukkit.getOnlinePlayers().forEach(player -> getPlayerManager().putPlayer(player.getUniqueId(), new BukkitPlayer(this, player)));
   }
 
   /**
