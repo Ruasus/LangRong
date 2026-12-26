@@ -10,6 +10,7 @@ import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.hook.HookManager;
 import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
+import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
