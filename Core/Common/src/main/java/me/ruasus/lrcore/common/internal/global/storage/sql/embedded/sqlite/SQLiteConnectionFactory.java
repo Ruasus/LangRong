@@ -8,7 +8,9 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class SQLiteConnectionFactory {
-  private SQLiteConnectionFactory() {}
+  private SQLiteConnectionFactory() {
+    throw new UnsupportedOperationException("This class cannot be instantiated.");
+  }
 
   public static HikariConfig create(final ConfigReader config) {
     return SQLConnectionFactory.create(config, JDBC.class, Method.Type.SQLITE, "sqlite:", "");
