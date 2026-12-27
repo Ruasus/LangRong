@@ -117,6 +117,9 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     return ((PureAPIProvider<?>) LRProvider.get()).getStorageManager();
   }
 
+  /**
+   * Schedules storage reconciliation away from the platform thread.
+   */
   public final void reconcileStorage() {
     bootstrap.getScheduler().executeAsync(this::reconcileStorageAsync);
   }
