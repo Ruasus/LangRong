@@ -73,8 +73,8 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     try {
       final Map<String, Object> values = encode(value);
       final String key = keyString(getKeyValues(values));
-      final JsonObject root = file.read();
-      final JsonObject table = table(root);
+      final JsonObject root = copyObject(file.read());
+      final JsonObject table = copyObject(table(root));
       if (table.has(key))
         return false;
       table.add(key, toRow(values));
@@ -149,6 +149,12 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     } finally {
       lock.unlock();
     }
+  }
+
+  private JsonObject copyObject(final JsonObject source) {
+    final JsonObject copy = new JsonObject();
+    source.entrySet().forEach(entry -> copy.add(entry.getKey(), entry.getValue()));
+    return copy;
   }
 
   private JsonObject table(final JsonObject root) {
