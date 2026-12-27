@@ -21,6 +21,7 @@ import org.yaml.snakeyaml.nodes.Tag;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
+import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 final class YAMLRepository<K, V> implements Repository<K, V> {
   private static final Gson GSON = new Gson();
@@ -120,7 +121,9 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
         throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
       if (previous.equals(updated))
         return true;
-      upsert(schema.decode(updated));
+      final MappingNode root = file.read();
+      final MappingNode table = table(root);
+      file.write(put(root, schema.name(), put(table, keyString(keyValues), toRow(updated))));
       return true;
     } finally {
       lock.unlock();
@@ -151,11 +154,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   }
 
   private Map<String, Object> encode(final V value) {
-    final Map<String, Object> values = schema.encode(value);
-    for (final Schema.Column column : schema.columns())
-      if (!values.containsKey(column.name()))
-        throw new IllegalArgumentException("Missing encoded YAML column: " + column.name());
-    return values;
+    return SchemaValidator.validateValues(schema, schema.encode(value));
   }
 
   private Schema.Key getKeyValues(final Map<String, Object> values) {
