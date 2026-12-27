@@ -24,7 +24,7 @@
 - `Sender.getLRPlayer()` returns `null` when the sender is not represented by a registered `LRPlayer`; handlers must explicitly check it before player-only logic.
 - Platform adapters wrap and retain the native source. Keep native types out of the common contract.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
-- `CommandNode` in `Core/Common` uses `Sender` for argument suggestions and handlers, extends `MapManager<String, CommandNode>`, and supports literal/argument children, permissions, and handlers. `CommandDispatcher` uses `Sender` for execution/completion and preserves hierarchical wildcard permission checks. Platform adapters remain to be ported.
+- `CommandNode` in `Core/Common` uses `Sender` for argument suggestions and handlers, extends `MapManager<String, CommandNode>`, and supports literal/argument children, permissions, and handlers. `CommandDispatcher` uses `Sender` for execution/completion, preserves hierarchical wildcard permission checks, and uses `StringFormat.lower` for case normalization. Platform adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
 ## 3. Config resources and file managers
