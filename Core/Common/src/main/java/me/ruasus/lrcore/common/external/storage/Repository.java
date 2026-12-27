@@ -8,6 +8,8 @@ import java.util.function.UnaryOperator;
 /**
  * Provides typed access to values stored in a schema.
  *
+ * <p>Repository operations are synchronous and may perform blocking I/O. Callers must execute them off the platform main thread.</p>
+ *
  * @param <K> the key type
  * @param <V> the value type
  */
