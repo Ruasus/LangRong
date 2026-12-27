@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.internal.global.storage.sql.embedded.h2;
 import com.zaxxer.hikari.HikariConfig;
 import org.h2.Driver;
 
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
@@ -12,7 +13,7 @@ public final class H2ConnectionFactory {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  public static HikariConfig create(final ConfigReader config) {
-    return SQLConnectionFactory.create(config, Driver.class, Method.Type.H2, "h2:", "");
+  public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
+    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.Type.H2, "h2:", "");
   }
 }
