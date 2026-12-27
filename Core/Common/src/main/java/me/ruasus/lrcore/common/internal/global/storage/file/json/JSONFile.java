@@ -25,14 +25,8 @@ final class JSONFile {
   }
 
   synchronized void write(final JsonObject root) {
-    final JsonObject previous = this.root;
-    this.root = root.deepCopy();
-    try {
-      save();
-    } catch (RuntimeException e) {
-      this.root = previous;
-      throw e;
-    }
+    save(root);
+    this.root = root;
   }
 
   private JsonObject load() {
@@ -48,7 +42,7 @@ final class JSONFile {
     }
   }
 
-  private void save() {
+  private void save(final JsonObject root) {
     try {
       FileAccess.write(path, writer -> JSONFormat.dump(writer, root));
     } catch (IOException e) {
