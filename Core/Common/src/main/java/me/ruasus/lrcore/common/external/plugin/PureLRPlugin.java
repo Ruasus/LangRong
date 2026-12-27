@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
@@ -175,6 +178,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     onPreEnable();
     getStorage();
     onPostEnable();
+    sendLifecycleMessage("server.message.plugin_enabled");
   }
 
   /**
@@ -195,9 +199,23 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
+      sendLifecycleMessage("server.message.plugin_disabled");
     } finally {
       releaseStorage();
     }
+  }
+
+  private void sendLifecycleMessage(final String path) {
+    final YAMLConfigManager messages = fileDispatcher.getManager(YAMLConfigManager.class);
+    if (messages == null)
+      return;
+    final String message = messages.getString("message", path, null);
+    if (message != null && !message.isEmpty())
+      bootstrap.getConsole().sendMessage(MiniMessage.miniMessage().deserialize(
+        "<white>[<b><gradient:#00FF00:#AAFFAA><plugin><reset><white>] " + message,
+        Placeholder.unparsed("plugin", getPluginName()),
+        Placeholder.parsed("prefix", messages.getString("message", "prefix", ""))
+      ));
   }
 
   /**
