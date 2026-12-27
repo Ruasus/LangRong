@@ -83,7 +83,7 @@
 - LangRong gives each INTER its own storage/backend while Core shares only matching SQL connection pools. Do not introduce a process-wide shared `Storage` facade or shared schemas/repositories.
 
 ### Current implementation state
-- Each plugin instance owns one `Storage storage` field in `PureLRPlugin`; its existing `FileDispatcher` supplies `config.yml` and triggers async open/reconciliation. Core owns `StorageManager`, per-plugin handles, and shared SQL pools; each plugin releases its handle before Core closes shared resources.
+- Each plugin instance owns one `Storage storage` field in `PureLRPlugin`; its existing `FileDispatcher` supplies `config.yml` and triggers async open/reconciliation. `PureCore` owns one `StorageDispatcher` field, which groups provider registration, `StorageManager`, and shared SQL pools; each plugin releases its handle before Core closes shared resources.
 - `StorageManager` implements the external `PluginStorageManager` contract, returning `Optional<Storage>` while keeping `StorageHandle` internal. It passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-in providers and permits plugin-specific provider registration through `PureCore.registerStorageProviders`.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.

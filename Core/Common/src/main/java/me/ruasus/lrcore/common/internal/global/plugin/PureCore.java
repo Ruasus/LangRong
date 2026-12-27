@@ -19,19 +19,13 @@ import me.ruasus.lrcore.common.internal.global.hook.HookManager;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
 import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
-import me.ruasus.lrcore.common.internal.global.storage.ImplStorageFactory;
-import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
-import me.ruasus.lrcore.common.internal.global.storage.file.FileStorageProviders;
-import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
-import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
+import me.ruasus.lrcore.common.internal.global.storage.StorageDispatcher;
 
 public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final ImplLRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
-  private final StorageFactory storageFactory = new ImplStorageFactory();
-  private final ConnectionPoolRegistry connectionPools = new ConnectionPoolRegistry();
-  private final StorageManager storageManager = new StorageManager(storageFactory, connectionPools);
+  private final StorageDispatcher storageDispatcher = new StorageDispatcher();
   private LRCore apiProvider;
   private PureEventBus<?> eventBus;
 
@@ -62,9 +56,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public void onPreEnable() {
-    SQLStorageProviders.register(storageFactory, connectionPools, getFileDispatcher().getManager(YAMLConfigManager.class));
-    FileStorageProviders.register(storageFactory);
-    registerStorageProviders(storageFactory);
+    storageDispatcher.registerProviders(getFileDispatcher().getManager(YAMLConfigManager.class), this::registerStorageProviders);
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
     ApiRegistrationUtil.register(apiProvider);
@@ -102,7 +94,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
       super.disable();
     } finally {
       try {
-        storageManager.close();
+        storageDispatcher.close();
       } finally {
         ApiRegistrationUtil.unregister();
       }
@@ -110,7 +102,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   }
 
   public final PluginStorageManager getStorageManager() {
-    return storageManager;
+    return storageDispatcher;
   }
 
   protected void registerStorageProviders(final StorageFactory factory) {}
