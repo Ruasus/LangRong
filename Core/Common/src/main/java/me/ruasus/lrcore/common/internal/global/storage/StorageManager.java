@@ -20,7 +20,7 @@ public final class StorageManager {
 
   public Optional<StorageHandle> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
     if (factory.supports(method))
-      return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, config))));
+      return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, plugin, config))));
     return Optional.empty();
   }
 
@@ -29,7 +29,7 @@ public final class StorageManager {
     if (storage != null) {
       if (!factory.supports(method))
         throw new IllegalStateException("No storage provider registered for method: " + method);
-      storage.replace(factory.create(method, config));
+      storage.replace(factory.create(method, plugin, config));
       return;
     }
     throw new IllegalStateException("Storage is not open for this plugin.");
@@ -42,7 +42,7 @@ public final class StorageManager {
     }
     final StorageHandle storage = storages.get(plugin);
     if (storage != null) {
-      storage.replace(factory.create(method, config));
+      storage.replace(factory.create(method, plugin, config));
       return Optional.of(storage);
     }
     return open(plugin, method, config);
