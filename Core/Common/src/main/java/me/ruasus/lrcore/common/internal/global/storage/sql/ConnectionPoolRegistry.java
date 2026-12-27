@@ -23,9 +23,18 @@ public final class ConnectionPoolRegistry extends MapManager<ConnectionKey, Pool
   }
 
   public synchronized void close() {
-    getAll().forEach((key, entry) -> {
-      remove(key);
-      entry.getDataSource().close();
-    });
+    RuntimeException failure = null;
+    for (final PoolEntry entry : getAll().values()) {
+      try {
+        entry.getDataSource().close();
+      } catch (final RuntimeException exception) {
+        if (failure == null)
+          failure = new IllegalStateException("Failed to close one or more SQL connection pools.");
+        failure.addSuppressed(exception);
+      }
+    }
+    removeIf(key -> true);
+    if (failure != null)
+      throw failure;
   }
 }
