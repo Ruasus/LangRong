@@ -11,7 +11,7 @@ import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
-public final class StorageHandle extends MapManager<String, RepositoryAdapter<?, ?>> implements Storage {
+public final class StorageHandle extends MapManager<String, Repository<?, ?>> implements Storage {
   private final ReadWriteLock lock = new ReentrantReadWriteLock();
   private Storage storage;
 
@@ -36,7 +36,7 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
       final Map<String, Repository<?, ?>> repositories = new HashMap<>();
       try {
         forEach((name, repository) -> repositories.put(name,
-          Objects.requireNonNull(storage.register(repository.getSchema()), "Storage provider returned a null repository.")));
+          Objects.requireNonNull(storage.register(((RepositoryAdapter<?, ?>) repository).getSchema()), "Storage provider returned a null repository.")));
       } catch (final RuntimeException | Error exception) {
         try {
           storage.close();
@@ -48,7 +48,7 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
 
       final Storage previous = this.storage;
       this.storage = storage;
-      forEach((name, repository) -> repository.replace(repositories.get(name)));
+      forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).replace(repositories.get(name)));
       previous.close();
     } finally {
       lock.writeLock().unlock();
@@ -67,11 +67,12 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
       if (storage == null)
         throw new IllegalStateException("Storage is closed.");
 
-      final RepositoryAdapter<K, V> registered = (RepositoryAdapter<K, V>) get(schema.name());
+      final Repository<?, ?> registered = get(schema.name());
       if (registered != null) {
-        if (registered.getSchema() != schema)
+        final RepositoryAdapter<K, V> adapter = (RepositoryAdapter<K, V>) registered;
+        if (adapter.getSchema() != schema)
           throw new IllegalArgumentException("A different schema is already registered: " + schema.name());
-        return registered;
+        return adapter;
       }
 
       final Repository<K, V> delegate = Objects.requireNonNull(storage.register(schema), "Storage provider returned a null repository.");
@@ -93,7 +94,7 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
       final Storage previous = storage;
       if (previous != null) {
         storage = null;
-        forEach((name, repository) -> repository.close());
+        forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).close());
         removeIf(name -> true);
         previous.close();
       }
