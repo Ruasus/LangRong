@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.internal.global.storage;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -48,5 +49,20 @@ public final class SchemaValidator {
         throw new IllegalArgumentException("Invalid value type for column " + column.name() + " in schema " + schema.name());
     }
     return values;
+  }
+
+  public static Schema.Key validateKey(final Schema<?, ?> schema, final Schema.Key key) {
+    if (key == null || key.values().size() != schema.keyColumns().size())
+      throw new IllegalArgumentException("Key does not match schema: " + schema.name());
+
+    final Map<String, Schema.Column> columns = new HashMap<>();
+    schema.columns().forEach(column -> columns.put(column.name(), column));
+    for (int i = 0; i < schema.keyColumns().size(); i++) {
+      final Object value = key.values().get(i);
+      final Schema.Column column = columns.get(schema.keyColumns().get(i));
+      if (value == null || !column.type().isInstance(value))
+        throw new IllegalArgumentException("Invalid key value for column " + column.name() + " in schema " + schema.name());
+    }
+    return key;
   }
 }
