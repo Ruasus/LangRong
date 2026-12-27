@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.internal.global.storage;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public final class SchemaValidator {
   }
 
   public static void validate(final Schema<?, ?> schema) {
-    if (schema.name() == null || schema.name().isBlank())
+    if (schema == null || schema.name() == null || schema.name().isBlank())
       throw new IllegalArgumentException("Schema name cannot be blank.");
 
     final List<Schema.Column> columns = schema.columns();
@@ -33,5 +34,19 @@ public final class SchemaValidator {
     final List<String> keys = schema.keyColumns();
     if (keys == null || keys.isEmpty() || new HashSet<>(keys).size() != keys.size() || !names.containsAll(keys))
       throw new IllegalArgumentException("Invalid primary key in schema: " + schema.name());
+  }
+
+  public static Map<String, Object> validateValues(final Schema<?, ?> schema, final Map<String, Object> values) {
+    if (values == null || values.size() != schema.columns().size())
+      throw new IllegalArgumentException("Encoded values do not match schema: " + schema.name());
+
+    for (final Schema.Column column : schema.columns()) {
+      if (!values.containsKey(column.name()))
+        throw new IllegalArgumentException("Missing encoded column in schema " + schema.name() + ": " + column.name());
+      final Object value = values.get(column.name());
+      if (value != null && !column.type().isInstance(value))
+        throw new IllegalArgumentException("Invalid value type for column " + column.name() + " in schema " + schema.name());
+    }
+    return values;
   }
 }
