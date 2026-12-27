@@ -4,6 +4,7 @@
 # Platforms & Proxies
 bukkit = "+"
 bungee = "+"
+folia = "+"
 paper = "+"
 purpur = "+"
 velocity = "+"
@@ -42,6 +43,7 @@ slf4j = "+"
 # Platforms & Proxies
 bukkit-api = { module = "org.spigotmc:spigot-api", version.ref = "bukkit" }
 bungee-api = { module = "net.md-5:bungeecord-api", version.ref = "bungee" }
+folia-api = { module = "dev.folia:folia-api", version.ref = "folia" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 purpur-api = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur" }
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
