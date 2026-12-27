@@ -37,7 +37,8 @@ public final class StorageManager {
   }
 
   public synchronized Optional<StorageHandle> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    ensureOpen();
+    if (closed)
+      return Optional.empty();
     if (!factory.supports(method)) {
       release(plugin);
       return Optional.empty();
