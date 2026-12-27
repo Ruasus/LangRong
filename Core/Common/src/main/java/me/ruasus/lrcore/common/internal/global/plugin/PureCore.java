@@ -20,6 +20,7 @@ import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayer
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
 import me.ruasus.lrcore.common.internal.global.storage.ImplStorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.StorageManager;
+import me.ruasus.lrcore.common.internal.global.storage.file.FileStorageProviders;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 
@@ -61,6 +62,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
   @Override
   public void onPreEnable() {
     SQLStorageProviders.register(storageFactory, connectionPools, getFileDispatcher().getManager(YAMLConfigManager.class));
+    FileStorageProviders.register(storageFactory);
     registerStorageProviders(storageFactory);
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
