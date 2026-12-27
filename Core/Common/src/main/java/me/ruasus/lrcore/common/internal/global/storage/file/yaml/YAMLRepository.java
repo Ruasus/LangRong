@@ -42,7 +42,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   public Optional<V> find(final K key) {
     lock.lock();
     try {
-      final Node row = find(table(file.read()), keyString(schema.encodeKey(key)));
+      final Node row = find(table(file.read()), keyString(getKeyValues(key)));
       return row instanceof MappingNode mapping ? Optional.of(decode(mapping)) : Optional.empty();
     } finally {
       lock.unlock();
@@ -113,10 +113,14 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
       final Optional<V> current = find(key);
       if (current.isEmpty() || !condition.test(current.get()))
         return false;
-      final V updated = updater.apply(current.get());
-      if (encode(current.get()).equals(encode(updated)))
+      final Map<String, Object> previous = encode(current.get());
+      final Map<String, Object> updated = encode(updater.apply(current.get()));
+      final Schema.Key keyValues = getKeyValues(key);
+      if (!keyValues.equals(getKeyValues(previous)) || !keyValues.equals(getKeyValues(updated)))
+        throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
+      if (previous.equals(updated))
         return true;
-      upsert(updated);
+      upsert(schema.decode(updated));
       return true;
     } finally {
       lock.unlock();
@@ -161,10 +165,17 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     return new Schema.Key(keys);
   }
 
+  private Schema.Key getKeyValues(final K key) {
+    final Schema.Key values = schema.encodeKey(key);
+    if (values.values().size() != schema.keyColumns().size())
+      throw new IllegalArgumentException("YAML key does not match schema: " + schema.name());
+    return values;
+  }
+
   private MappingNode toRow(final Map<String, Object> values) {
     final List<NodeTuple> entries = new ArrayList<>();
     for (final Schema.Column column : schema.columns())
-      entries.add(new NodeTuple(scalar(column.name()), scalar(String.valueOf(values.get(column.name())))));
+      entries.add(new NodeTuple(scalar(column.name()), value(values.get(column.name()), column.type())));
     return mapping(entries);
   }
 
@@ -176,8 +187,10 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   }
 
   private Object convert(final Class<?> type, final Node node) {
-    if (!(node instanceof ScalarNode scalar))
+    if (node == null || Tag.NULL.equals(node.getTag()))
       return null;
+    if (!(node instanceof ScalarNode scalar))
+      throw new IllegalArgumentException("Unsupported YAML value for column type: " + type.getName());
     final String value = scalar.getValue();
     if (type == UUID.class)
       return UUID.fromString(value);
@@ -187,7 +200,9 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
       return Long.valueOf(value);
     if (type == Boolean.class)
       return Boolean.valueOf(value);
-    return value;
+    if (type == String.class)
+      return value;
+    throw new IllegalArgumentException("Unsupported YAML column type: " + type.getName());
   }
 
   private String keyString(final Schema.Key key) {
@@ -200,6 +215,16 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
 
   private static ScalarNode scalar(final String value) {
     return new ScalarNode(Tag.STR, value, null, null, DumperOptions.ScalarStyle.DOUBLE_QUOTED);
+  }
+
+  private static Node value(final Object value, final Class<?> type) {
+    if (value == null)
+      return new ScalarNode(Tag.NULL, "null", null, null, DumperOptions.ScalarStyle.PLAIN);
+    if (type == UUID.class && value instanceof UUID || type == String.class && value instanceof String
+        || type == Integer.class && value instanceof Integer || type == Long.class && value instanceof Long
+        || type == Boolean.class && value instanceof Boolean)
+      return scalar(value.toString());
+    throw new IllegalArgumentException("Unsupported YAML value for column type: " + type.getName());
   }
 
   private static Node find(final MappingNode mapping, final String key) {
