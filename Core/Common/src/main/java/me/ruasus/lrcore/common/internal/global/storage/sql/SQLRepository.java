@@ -183,13 +183,15 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     }
   }
 
-  private boolean exists(final List<Object> keyValues) throws SQLException {
+  private boolean exists(final List<Object> keyValues) {
     final String sql = "SELECT 1 FROM " + table + " WHERE " + getKeyCondition();
     try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, keyValues);
       try (ResultSet result = statement.executeQuery()) {
         return result.next();
       }
+    } catch (final SQLException exception) {
+      throw failure(exception);
     }
   }
 
