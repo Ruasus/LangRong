@@ -7,6 +7,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.bukkit.internal.command.BukkitSender;
+import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
@@ -43,6 +45,11 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
+  }
+
+  @Override
+  public Sender getConsole() {
+    return new BukkitSender(Bukkit.getConsoleSender());
   }
 
   /**
