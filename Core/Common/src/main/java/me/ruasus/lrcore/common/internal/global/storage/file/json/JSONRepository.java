@@ -95,8 +95,8 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     try {
       final Map<String, Object> values = encode(value);
       final String key = keyString(getKeyValues(values));
-      final JsonObject root = file.read();
-      final JsonObject table = table(root);
+      final JsonObject root = copyObject(file.read());
+      final JsonObject table = copyObject(table(root));
       table.add(key, toRow(values));
       root.add(schema.name(), table);
       file.write(root);
@@ -122,8 +122,8 @@ final class JSONRepository<K, V> implements Repository<K, V> {
         throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
       if (previous.equals(updated))
         return true;
-      final JsonObject root = file.read();
-      final JsonObject table = table(root);
+      final JsonObject root = copyObject(file.read());
+      final JsonObject table = copyObject(table(root));
       table.add(keyString(keyValues), toRow(updated));
       root.add(schema.name(), table);
       file.write(root);
@@ -140,8 +140,8 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   public void delete(final K key) {
     lock.lock();
     try {
-      final JsonObject root = file.read();
-      final JsonObject table = table(root);
+      final JsonObject root = copyObject(file.read());
+      final JsonObject table = copyObject(table(root));
       if (table.remove(keyString(getKeyValues(key))) == null)
         return;
       root.add(schema.name(), table);
