@@ -41,6 +41,7 @@
 ### Accepted architecture decisions
 - Each INTER/CHILD owns an independent `Storage` instance/backend. Do not share a `Storage` facade, schema, repository, or backend runtime between plugins.
 - Each INTER chooses its own `Method.Type` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's user data directory.
+- Users who directly modify SQL data or storage files do so at their own risk and accept all resulting consequences; LangRong code has no obligation to detect or repair damage caused by those edits.
 - Core centrally owns SQL connection pools and their lifecycle. Reuse a pool only when the full effective connection configuration matches; different methods or connection settings require distinct pools.
 - A Hikari pool contains multiple physical JDBC connections. INTERs borrow connections through their own SQL storage; they do not own or close shared pools.
 - `ConnectionKey` identifies effective connection configuration: method/driver, JDBC URL, username, password identity (never log plaintext), and relevant connection parameters. Exclude `table_prefix` because it does not affect the connection.
