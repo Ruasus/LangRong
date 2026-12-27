@@ -21,7 +21,7 @@ final class JSONFile {
   }
 
   synchronized JsonObject read() {
-    return root.deepCopy();
+    return root;
   }
 
   synchronized void write(final JsonObject root) {
