@@ -5,7 +5,7 @@ storage:
     username: "root"
     password: ""
     database: "minecraft"
-    table_prefix: "lr_"
+    table_prefix: "lr_auth_"
     params: "sslMode=trust"
 
 force_request: false
