@@ -44,15 +44,15 @@
 - Users who directly modify SQL data or storage files do so at their own risk and accept all resulting consequences; LangRong code has no obligation to detect or repair damage caused by those edits.
 - Core centrally owns SQL connection pools and their lifecycle. Reuse a pool only when the full effective connection configuration matches; different methods or connection settings require distinct pools.
 - A Hikari pool contains multiple physical JDBC connections. INTERs borrow connections through their own SQL storage; they do not own or close shared pools.
-- `ConnectionKey` identifies effective connection configuration: method/driver, JDBC URL, username, password identity (never log plaintext), and relevant connection parameters. Exclude `table_prefix` because it does not affect the connection.
+- `ConnectionKey` identifies effective connection configuration: driver, JDBC URL, username/password identity, and Hikari pool sizing/timeouts. Never log credentials; its `toString()` redacts them. Exclude `table_prefix` because it does not affect the connection.
 - Pool configuration belongs only in Core config. INTER config contains its storage method and backend data settings; no `use_core_storage`, `use_core_connection`, or per-INTER pool configuration.
-- Core owns pool creation, reuse, reference counting, release, and shutdown. `PoolEntry` contains `HikariDataSource` and an `int references` count. Acquire increments; release decrements; when the count reaches zero, close and remove the pool. Synchronize acquire/release to prevent races. Do not track plugin sets or scan/count consumers.
-- Each INTER holds a stable `StorageHandle`. Hot-swap creates and validates the replacement first, then atomically replaces the active backend. If creation fails, keep the old backend. Drain in-flight operations before closing the old backend and releasing its pool. Do not migrate data implicitly.
+- Core owns pool creation, reuse, reference counting, release, and shutdown. `PoolEntry` contains `HikariDataSource` and uses `CountManager`'s atomic counter. Acquire increments; release decrements; when the count reaches zero, close and remove the pool. Synchronize acquire/release to prevent races. Do not track plugin sets or scan/count consumers.
+- Each INTER holds a stable `StorageHandle`. It caches repository adapters; hot-swap registers existing schemas in the replacement, then rebinds adapters under a write lock. If registration fails, close the replacement and keep the old backend. The write lock drains in-flight repository operations before replacement or close. Do not migrate data implicitly.
 - Core tracks active INTER storage handles and shared pools. On INTER disable, release its storage and decrement the pool reference count. On Core shutdown, release all remaining storage and pools.
 - Reconcile on config reload and plugin lifecycle changes; do not use polling. No provider means no storage creation for that method.
 - `StorageManager` orchestrates creation, reconciliation, hot-swap, release, and lifecycle. `StorageProviderRegistry` maps `Method.Type` to `StorageProvider`. `StorageRegistry` maps `LRPlugin` to `StorageHandle`. `ConnectionPoolRegistry` maps `ConnectionKey` to `PoolEntry`.
 - `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`, and `create` receives `(Method.Type, LRPlugin, ConfigReader)`. The owning plugin context is required by file backends to resolve that plugin's data directory; SQL providers may ignore it. The factory is not bound to one INTER's config.
-- Repository operations must provide atomic insert-if-absent, upsert, and conditional update on every backend.
+- Repository operations must provide atomic insert-if-absent, upsert, and conditional update on every backend. Conditional update predicates/updaters may be invoked repeatedly by SQL compare-and-set retries and must be side-effect-free; updates cannot change primary keys.
 - Schema evolution uses explicit, ordered, versioned migrations. Never infer destructive changes, conversions, renames, or transformations.
 - MessageBus is independent of the repository abstraction. It may use Core-managed pool resources, but owns reconnect, subscriptions, dedicated connections, reload, and shutdown behavior, coordinated by Core.
 - `Method.Type` remains the built-in backend identifier. Add enum values for new built-in methods rather than introducing a second identifier type without a demonstrated need.
@@ -63,12 +63,12 @@
 - Keep each INTER's storage/schema/repository ownership isolated. Cross-INTER access goes through the owning plugin's API/service; no cross-INTER transactions.
 - Unregister releases only that INTER's in-memory registrations/resources; it never deletes persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
-- Calls may be synchronous if callers schedule them off the main thread. Do not assume storage and platform executors are the same.
+- Repository and storage registration calls are synchronous and may block; callers must schedule them off the platform main thread using the bootstrap `SchedulerAdapter`. Do not assume storage and platform executors are the same. `PureLRPlugin.reconcileStorage()` schedules backend reconciliation asynchronously; lifecycle shutdown drains operations before resources are closed.
 - `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain in `internal`.
-- `Schema.Key(List<Object>)` represents multiple key values at the contract level. Composite-key support must be verified per backend; do not claim universal support until implementations enforce it.
-- The current SQL connection factories connect directly to the configured database URL. Database creation/provisioning policy is not yet designed.
+- `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, and YAML implementations support composite keys; shared `SchemaValidator` checks schema shape, encoded values, key count, non-nullness, and key value types.
+- SQL connection factories connect directly to the configured relational database URL. H2 file storage uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` and a single-connection pool. Database creation/provisioning policy is not designed.
 - `Migration` remains a design area: the current `Schema`/`Repository` contracts do not expose migration/version operations.
-- Exact schema preparation and runtime replacement APIs are not finalized. Preserve per-INTER backend ownership, Core-managed shared SQL pools, and reference-counted pool lifecycle while those details are designed.
+- Runtime replacement is implemented by `StorageHandle`; schema migration/versioning remains unimplemented. Preserve per-INTER backend ownership, Core-managed shared SQL pools, and reference-counted pool lifecycle.
 
 ### Comparison with LuckPerms
 - LuckPerms `StorageFactory` is useful as a reference for provider creation and runtime lifecycle, not as a mandate to share one backend across INTERs.
@@ -77,15 +77,16 @@
 ### Current implementation state
 - `LRPlugin.getStorage()` returns `Optional<Storage>`; `PureLRPlugin` reads `config.yml: storage.method` and requests storage from Core.
 - `PureLRPlugin.enable()` requests storage after `onPreEnable()` and before `onPostEnable()`. Disable releases the plugin's storage.
-- Config reload reconciles storage only when `config.yml` is reloaded. Reconciliation waits until the plugin is enabled and can acquire Core's manager when storage was not previously configured.
+- Config reload schedules storage reconciliation only when `config.yml` is reloaded and the plugin is enabled. Reconciliation can acquire Core's manager when storage was not previously configured; late tasks after shutdown do not reopen storage.
 - `PureCore` owns `StorageFactory` and `StorageManager`, exposes the manager through `PureAPIProvider`, registers SQL plus JSON/YAML providers before registering its API, and closes storage on Core shutdown.
-- `StorageManager` passes the owning `LRPlugin` through `open`, `replace`, and `reconcile` into `StorageFactory.create`. `StorageHandle` keeps a stable facade while the backend is replaced. Missing providers return `Optional.empty()`.
-- `StorageFactory` supports provider registration by `Method.Type` and stores plugin-aware `BiFunction<LRPlugin, ConfigReader, Storage>` providers.
+- `StorageManager` passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
+- `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-in providers and permits plugin-specific provider registration through `PureCore.registerStorageProviders`.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.
 - `SQLStorage` and `SQLRepository` provide the SQL storage and repository implementation. Core registers H2, SQLite, MariaDB, MySQL, and PostgreSQL providers.
 - `FileStorageProviders` registers JSON and YAML. `JSONStorage`/`YAMLStorage` implement `Storage`; their repository implementations provide find, find-all, insert-if-absent, upsert, conditional update, and delete.
-- `JSONFile`/`YAMLFile` are initialized lazily on the first schema registration, so creating a storage handle in the synchronous plugin-enable lifecycle does not read the data file. File access and repository operations still need to be invoked on an appropriate non-main thread by callers.
-- `PureCore.registerStorageProviders` remains an extension hook for additional providers; built-in providers are registered in `onPreEnable()`.
+- `JSONFile`/`YAMLFile` are initialized lazily on first schema registration, so creating a storage handle during synchronous plugin enable does not read data. JSON uses copy-on-write for root/table mutations; YAML uses immutable node-tree replacements. Both reject malformed table/row shapes with `StorageException` instead of silently replacing or skipping data. Supported column types are String, UUID, Integer, Long, and Boolean.
+- `PureCore.registerStorageProviders` remains an extension hook; built-in SQL and JSON/YAML providers are registered in `onPreEnable()`. SQL upsert distinguishes target-primary-key races from unrelated constraint violations; conditional update uses compare-and-set on non-key columns. SQL currently creates missing tables with `CREATE TABLE IF NOT EXISTS`; it does not migrate existing table schemas.
+- Default SQL table prefixes in bundled templates are separated by plugin (`lr_core_`, `lr_auth_`, `lr_discord_`, `lr_vanish_`); platform variants of the same plugin share a prefix. Existing user config values are preserved by template sync and are not automatically rewritten.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
