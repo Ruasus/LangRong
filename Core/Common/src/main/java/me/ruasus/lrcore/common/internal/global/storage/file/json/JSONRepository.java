@@ -46,7 +46,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
       if (row == null)
         return Optional.empty();
       if (!row.isJsonObject())
-        throw new StorageException("Invalid JSON row in schema: " + schema.name(), null);
+        throw new StorageException("Invalid JSON row in schema: " + schema.name());
       return Optional.of(decode(row.getAsJsonObject()));
     } finally {
       lock.unlock();
@@ -63,7 +63,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
       final List<V> values = new ArrayList<>();
       for (final Map.Entry<String, JsonElement> entry : table(file.read()).entrySet()) {
         if (!entry.getValue().isJsonObject())
-          throw new StorageException("Invalid JSON row in schema: " + schema.name(), null);
+          throw new StorageException("Invalid JSON row in schema: " + schema.name());
         values.add(decode(entry.getValue().getAsJsonObject()));
       }
       return values;
@@ -170,7 +170,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     if (table == null)
       return new JsonObject();
     if (!table.isJsonObject())
-      throw new StorageException("Invalid JSON table in schema: " + schema.name(), null);
+      throw new StorageException("Invalid JSON table in schema: " + schema.name());
     return table.getAsJsonObject();
   }
 
