@@ -19,10 +19,13 @@ import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
+import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
+import me.ruasus.lrcore.velocity.external.plugin.scheduler.VelocitySchedulerAdapter;
 
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
   private final PluginLogger logger;
+  private SchedulerAdapter scheduler;
 
   @Inject
   @DataDirectory
@@ -71,6 +74,16 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
 
   public ProxyServer getProxy() {
     return proxy;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public SchedulerAdapter getScheduler() {
+    if (scheduler == null)
+      scheduler = new VelocitySchedulerAdapter(proxy, container);
+    return scheduler;
   }
 
   @Subscribe
