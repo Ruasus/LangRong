@@ -11,12 +11,16 @@ public final class CommandNode extends MapManager<String, CommandNode> {
     this.permission = permission;
   }
 
-  public static CommandNode literal(final String name) {
-    return literal(name, null);
+  public static CommandNode named(final String name) {
+    return named(name, null);
   }
 
-  public static CommandNode literal(final String name, final String permission) {
+  public static CommandNode named(final String name, final String permission) {
     return new CommandNode(name, permission);
+  }
+
+  public String name() {
+    return name;
   }
 
   public String permission() {
