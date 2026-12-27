@@ -76,7 +76,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * @apiNote Call this method off the platform main thread.
    */
   public final synchronized Optional<Storage> getStorage() {
-    if (!bootstrap.isPluginEnabled(getPluginName()) || !bootstrap.isPluginEnabled("LRCore"))
+    if (!bootstrap.isPluginEnabled(getPluginName()))
       return Optional.empty();
     if (storage != null)
       return Optional.of(storage);
@@ -154,10 +154,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       sendLifecycleMessage("server.message.plugin_disabled");
     } finally {
       if (storage != null) {
-        if (bootstrap.isPluginEnabled("LRCore"))
-          LRProvider.get().getStorageManager().release(this);
-        else
-          storage.close();
+        LRProvider.get().getStorageManager().release(this);
         storage = null;
       }
     }
@@ -189,7 +186,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPostDisable() {}
 
   private synchronized Optional<Storage> reconcileStorage() {
-    if (disabled || !bootstrap.isPluginEnabled(getPluginName()) || !bootstrap.isPluginEnabled("LRCore"))
+    if (disabled || !bootstrap.isPluginEnabled(getPluginName()))
       return Optional.empty();
     final YAMLConfigManager config = configDispatcher == null ? null : configDispatcher.getManager(YAMLConfigManager.class);
     final String name = config == null ? null : config.getString("config", "storage.method", null);
