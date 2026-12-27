@@ -30,6 +30,10 @@ public final class CommandNode extends MapManager<String, CommandNode> {
     return permission;
   }
 
+  public Handler handler() {
+    return handler;
+  }
+
   public CommandNode executes(final Handler handler) {
     this.handler = handler;
     return this;
