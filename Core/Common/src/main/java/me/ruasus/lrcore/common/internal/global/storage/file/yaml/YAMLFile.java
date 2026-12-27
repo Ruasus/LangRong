@@ -38,7 +38,7 @@ final class YAMLFile {
       if (data != null)
         return data;
       throw new IOException("Storage file is not a valid YAML mapping.");
-    } catch (IOException e) {
+    } catch (IOException | RuntimeException e) {
       throw new StorageException("Failed to load YAML storage: " + path, e);
     }
   }
