@@ -139,7 +139,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     try {
       final MappingNode root = file.read();
       final MappingNode table = table(root);
-      final String keyStr = keyString(schema.encodeKey(key));
+      final String keyStr = keyString(getKeyValues(key));
       if (find(table, keyStr) == null)
         return;
       file.write(put(root, schema.name(), remove(table, keyStr)));
