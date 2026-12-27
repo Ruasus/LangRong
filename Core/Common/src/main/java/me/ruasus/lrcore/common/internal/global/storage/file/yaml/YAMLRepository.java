@@ -21,6 +21,7 @@ import org.yaml.snakeyaml.nodes.Tag;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
+import me.ruasus.lrcore.common.external.storage.StorageException;
 import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 final class YAMLRepository<K, V> implements Repository<K, V> {
@@ -44,7 +45,11 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     lock.lock();
     try {
       final Node row = find(table(file.read()), keyString(getKeyValues(key)));
-      return row instanceof MappingNode mapping ? Optional.of(decode(mapping)) : Optional.empty();
+      if (row == null)
+        return Optional.empty();
+      if (!(row instanceof MappingNode mapping))
+        throw new StorageException("Invalid YAML row in schema: " + schema.name(), null);
+      return Optional.of(decode(mapping));
     } finally {
       lock.unlock();
     }
@@ -58,9 +63,11 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     lock.lock();
     try {
       final List<V> values = new ArrayList<>();
-      for (final NodeTuple tuple : table(file.read()).getValue())
-        if (tuple.getValueNode() instanceof MappingNode row)
-          values.add(decode(row));
+      for (final NodeTuple tuple : table(file.read()).getValue()) {
+        if (!(tuple.getValueNode() instanceof MappingNode row))
+          throw new StorageException("Invalid YAML row in schema: " + schema.name(), null);
+        values.add(decode(row));
+      }
       return values;
     } finally {
       lock.unlock();
@@ -150,7 +157,11 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
 
   private MappingNode table(final MappingNode root) {
     final Node table = find(root, schema.name());
-    return table instanceof MappingNode mapping ? mapping : mapping(List.of());
+    if (table == null)
+      return mapping(List.of());
+    if (!(table instanceof MappingNode mapping))
+      throw new StorageException("Invalid YAML table in schema: " + schema.name(), null);
+    return mapping;
   }
 
   private Map<String, Object> encode(final V value) {
