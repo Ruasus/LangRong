@@ -36,8 +36,8 @@ public final class SQLStorageProviders {
       final Method.Type method, final BiFunction<LRPlugin, ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
     factory.register(method, (plugin, config) -> {
       final HikariConfig hikari = connectionFactory.apply(plugin, config);
-      hikari.setMaximumPoolSize(coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
-      hikari.setMinimumIdle(coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
+      hikari.setMaximumPoolSize(method == Method.Type.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
+      hikari.setMinimumIdle(method == Method.Type.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
       hikari.setConnectionTimeout(coreConfig.getLong("config", "storage.data.pool.connection_timeout", 5000));
       hikari.setIdleTimeout(coreConfig.getLong("config", "storage.data.pool.idle_timeout", 600000));
       hikari.setMaxLifetime(coreConfig.getLong("config", "storage.data.pool.max_lifetime", 1800000));
