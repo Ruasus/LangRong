@@ -174,10 +174,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   }
 
   private Schema.Key getKeyValues(final K key) {
-    final Schema.Key values = schema.encodeKey(key);
-    if (values.values().size() != schema.keyColumns().size())
-      throw new IllegalArgumentException("JSON key does not match schema: " + schema.name());
-    return values;
+    return SchemaValidator.validateKey(schema, schema.encodeKey(key));
   }
 
   private JsonObject toRow(final Map<String, Object> values) {
