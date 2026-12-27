@@ -5,16 +5,14 @@ import org.bukkit.entity.Player;
 
 import net.kyori.adventure.text.Component;
 
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRPlayer;
-import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
 import me.ruasus.lrcore.common.external.command.Sender;
 
 public final class PaperSender implements Sender {
-  private final LRPlayerManager playerManager;
   private final CommandSender sender;
 
-  public PaperSender(final LRPlayerManager playerManager, final CommandSender sender) {
-    this.playerManager = playerManager;
+  public PaperSender(final CommandSender sender) {
     this.sender = sender;
   }
 
@@ -23,7 +21,7 @@ public final class PaperSender implements Sender {
    */
   @Override
   public final LRPlayer getLRPlayer() {
-    return sender instanceof Player player ? playerManager.getPlayer(player.getUniqueId()) : null;
+    return sender instanceof Player player ? LRProvider.get().getLRPlayerManager().getPlayer(player.getUniqueId()) : null;
   }
 
   /**
