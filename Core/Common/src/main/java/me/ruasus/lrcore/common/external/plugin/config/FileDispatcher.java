@@ -34,8 +34,9 @@ public final class FileDispatcher extends MapManager<PureConfigManagerFactory, P
       else if (!manager.update(files, requested, directory))
         remove(factory);
     }
-    if ((names == null || names.contains("config.yml")) && plugin instanceof PureLRPlugin<?> purePlugin)
-      purePlugin.reconcileStorage();
+    if ((names == null || names.contains("config.yml")) && plugin instanceof PureLRPlugin<?> purePlugin
+        && plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
+      plugin.getBootstrap().getScheduler().executeAsync(purePlugin::reconcileStorage);
   }
 
   public <T extends PureConfigManager<?>> T getManager(final Class<T> type) {
