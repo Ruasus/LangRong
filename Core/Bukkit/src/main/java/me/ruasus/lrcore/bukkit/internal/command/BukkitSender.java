@@ -9,7 +9,7 @@ import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.common.external.command.Sender;
 
-public final class BukkitSender implements Sender {
+public class BukkitSender implements Sender {
   private final CommandSender sender;
 
   public BukkitSender(final CommandSender sender) {
@@ -36,7 +36,7 @@ public final class BukkitSender implements Sender {
    * {@inheritDoc}
    */
   @Override
-  public final void sendMessage(final Component message) {
+  public void sendMessage(final Component message) {
     // TODO Later
   }
 }
