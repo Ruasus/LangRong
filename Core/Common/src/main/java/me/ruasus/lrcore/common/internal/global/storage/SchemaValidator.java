@@ -3,17 +3,18 @@ package me.ruasus.lrcore.common.internal.global.storage;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import me.ruasus.lrcore.common.external.storage.Schema;
 
-final class SchemaValidator {
-  private static final Set<Class<?>> TYPES = Set.of(String.class, java.util.UUID.class, Integer.class, Long.class, Boolean.class);
+public final class SchemaValidator {
+  private static final Set<Class<?>> TYPES = Set.of(String.class, UUID.class, Integer.class, Long.class, Boolean.class);
 
   private SchemaValidator() {
     throw new UnsupportedOperationException("This class cannot be instantiated.");
   }
 
-  static void validate(final Schema<?, ?> schema) {
+  public static void validate(final Schema<?, ?> schema) {
     if (schema.name() == null || schema.name().isBlank())
       throw new IllegalArgumentException("Schema name cannot be blank.");
 
@@ -25,7 +26,7 @@ final class SchemaValidator {
     for (final Schema.Column column : columns) {
       if (column == null || column.name() == null || column.name().isBlank() || !names.add(column.name()))
         throw new IllegalArgumentException("Invalid or duplicate column in schema: " + schema.name());
-      if (!TYPES.contains(column.type()))
+      if (column.type() == null || !TYPES.contains(column.type()))
         throw new IllegalArgumentException("Unsupported column type in schema " + schema.name() + ": " + column.type());
     }
 
