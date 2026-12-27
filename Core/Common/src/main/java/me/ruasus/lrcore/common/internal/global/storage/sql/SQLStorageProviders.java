@@ -33,7 +33,7 @@ public final class SQLStorageProviders {
 
   private static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig,
       final Method.Type method, final Function<ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
-    factory.register(method, config -> {
+    factory.register(method, (plugin, config) -> {
       final HikariConfig hikari = connectionFactory.apply(config);
       hikari.setMaximumPoolSize(coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
       hikari.setMinimumIdle(coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
