@@ -85,10 +85,13 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public void onPreDisable() {
-    hookManager.disable();
-    ApiRegistrationUtil.unregister();
-    eventBus.close();
-    storageManager.close();
+    try {
+      hookManager.disable();
+      ApiRegistrationUtil.unregister();
+      eventBus.close();
+    } finally {
+      storageManager.close();
+    }
   }
 
   public final StorageManager getStorageManager() {
