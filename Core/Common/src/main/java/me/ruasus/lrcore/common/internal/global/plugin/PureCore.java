@@ -7,7 +7,7 @@ import me.ruasus.lrcore.common.external.api.LRCore;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.format.StringFormat;
-import me.ruasus.lrcore.common.external.plugin.PureStoragePlugin;
+import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
@@ -25,7 +25,7 @@ import me.ruasus.lrcore.common.internal.global.storage.file.FileStorageProviders
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 
-public abstract class PureCore<B extends LRPluginBootstrap> extends PureStoragePlugin<B> {
+public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
   private final ImplLRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
@@ -88,10 +88,24 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureStorageP
   public void onPreDisable() {
     try {
       hookManager.disable();
-      ApiRegistrationUtil.unregister();
-      eventBus.close();
     } finally {
-      storageManager.close();
+      eventBus.close();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public synchronized void disable() {
+    try {
+      super.disable();
+    } finally {
+      try {
+        storageManager.close();
+      } finally {
+        ApiRegistrationUtil.unregister();
+      }
     }
   }
 

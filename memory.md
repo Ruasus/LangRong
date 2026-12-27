@@ -71,7 +71,7 @@
 - Keep each INTER's storage/schema/repository ownership isolated. Cross-INTER access goes through the owning plugin's API/service; no cross-INTER transactions.
 - Unregister releases only that INTER's in-memory registrations/resources; it never deletes persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
-- Repository and storage registration calls are synchronous and may block; callers must schedule them off the platform main thread using the bootstrap `SchedulerAdapter`. Do not assume storage and platform executors are the same. `PluginStorage` schedules initial open after enable and reconciliation after config reload; lifecycle shutdown drains operations before resources are closed.
+- Repository and storage registration calls are synchronous and may block; callers must schedule them off the platform main thread using the bootstrap `SchedulerAdapter`. Do not assume storage and platform executors are the same.
 - `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain in `internal`.
 - `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, and YAML implementations support composite keys; shared `SchemaValidator` checks schema shape, encoded values, key count, non-nullness, and key value types.
 - SQL connection factories connect directly to the configured relational database URL. H2 file storage uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` and a single-connection pool. Database creation/provisioning policy is not designed.
@@ -83,10 +83,7 @@
 - LangRong gives each INTER its own storage/backend while Core shares only matching SQL connection pools. Do not introduce a process-wide shared `Storage` facade or shared schemas/repositories.
 
 ### Current implementation state
-- `LRPlugin` and `PureLRPlugin` have no storage accessor, storage fields, or storage lifecycle logic. `PureLRPlugin.disable()` is idempotent.
-- INTER storage is composed through `PureStoragePlugin` and its `PluginStorage` component in `Core/Common/external`. Only storage-enabled INTER bases (`PureCore`, `PureAuth`, `PureCustom`, `PureDiscord`, `PureHub`, `PureShield`, `PureVanish`) expose `getStorage()`. After `onPreEnable()`, initial open is scheduled asynchronously; disable releases storage after disable hooks. Calls that may open/register/reconcile storage must run off the platform main thread.
-- `FileDispatcher` notifies `ConfigReloadListener`; `PluginStorage` schedules open/reconciliation through the bootstrap `SchedulerAdapter` and checks both its own enabled state and plugin state before starting. Late tasks after disable do not reopen storage. `getStorage()` is an off-main-thread accessor because it may lazily open storage.
-- `PureCore` owns `StorageFactory` and internal `StorageManager`, registers SQL plus JSON/YAML providers before registering both API provider entrypoints, and closes storage on Core shutdown. CoreBukkit schedules both `getStorage()` and `ServerSchema` registration/upsert in the same async task.
+- Each plugin instance owns one `Storage storage` field in `PureLRPlugin`; its existing `FileDispatcher` supplies `config.yml` and triggers async open/reconciliation. Core owns `StorageManager`, per-plugin handles, and shared SQL pools; each plugin releases its handle before Core closes shared resources.
 - `StorageManager` implements the external `PluginStorageManager` contract, returning `Optional<Storage>` while keeping `StorageHandle` internal. It passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-in providers and permits plugin-specific provider registration through `PureCore.registerStorageProviders`.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.
