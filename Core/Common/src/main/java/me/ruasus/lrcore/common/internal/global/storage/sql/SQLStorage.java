@@ -56,8 +56,8 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
   @Override
   public synchronized void close() {
     if (dataSource != null) {
-      pools.release(key);
       dataSource = null;
+      pools.release(key);
     }
   }
 
