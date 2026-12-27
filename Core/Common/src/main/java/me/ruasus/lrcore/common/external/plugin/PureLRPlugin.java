@@ -12,6 +12,7 @@ import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
 /**

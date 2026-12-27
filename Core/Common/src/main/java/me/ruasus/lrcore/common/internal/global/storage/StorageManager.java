@@ -32,7 +32,6 @@ public final class StorageManager {
       storage.replace(factory.create(method, plugin, config));
       return Optional.of(storage);
     }
-    ensureOpen();
     return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, plugin, config))));
   }
 
@@ -70,8 +69,4 @@ public final class StorageManager {
       throw failure;
   }
 
-  private void ensureOpen() {
-    if (closed)
-      throw new IllegalStateException("Storage manager is closed.");
-  }
 }
