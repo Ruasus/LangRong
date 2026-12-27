@@ -145,10 +145,13 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   private synchronized void releaseStorage() {
-    if (storageManager != null)
-      storageManager.release(this);
-    storageManager = null;
-    storage = null;
+    try {
+      if (storageManager != null)
+        storageManager.release(this);
+    } finally {
+      storageManager = null;
+      storage = null;
+    }
   }
 
   /**
