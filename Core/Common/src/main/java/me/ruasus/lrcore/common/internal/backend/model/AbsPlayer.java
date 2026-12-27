@@ -15,7 +15,7 @@ public abstract class AbsPlayer<P extends PureCore<?>, S> extends PurePlayer<P, 
    */
   @Override
   public final LRServer getCurrentServer() {
-    final YAMLConfigManager config = getPlugin().getFileDispatcher().getManager(YAMLConfigManager.class);
+    final YAMLConfigManager config = getPlugin().getConfigDispatcher().getManager(YAMLConfigManager.class);
     final String id = config != null ? config.getString("config", "id", null) : null;
     return id != null ? getPlugin().getServerManager().getServer(id) : null;
   }

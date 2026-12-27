@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 
 /**
  * Defines the common metadata, lifecycle, and bootstrap access exposed by an LRPlugin.
@@ -33,11 +33,11 @@ public interface LRPlugin {
   LRPluginBootstrap getBootstrap();
 
   /**
-   * Gets the file dispatcher.
+   * Gets the config dispatcher.
    *
-   * @return the file dispatcher, or {@code null} if the plugin has not been loaded
+   * @return the config dispatcher, or {@code null} if the plugin has not been loaded
    */
-  FileDispatcher getFileDispatcher();
+  ConfigDispatcher getConfigDispatcher();
 
   /**
    * Provides bundled resource files to copy into the plugin data directory.

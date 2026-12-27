@@ -21,7 +21,7 @@ public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
    */
   @Override
   protected void setupManagers() {
-    final String id = getFileDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit");
+    final String id = getConfigDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit");
     final BukkitServer server = new BukkitServer(id);
     getServerManager().putServer(server.getId(), server);
     Bukkit.getOnlinePlayers().forEach(player -> getPlayerManager().putPlayer(player.getUniqueId(), new BukkitPlayer(this, player)));

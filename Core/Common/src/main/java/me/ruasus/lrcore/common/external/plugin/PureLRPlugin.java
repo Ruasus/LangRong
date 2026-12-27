@@ -12,7 +12,7 @@ import me.ruasus.lrcore.common.external.api.LRProvider;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
-import me.ruasus.lrcore.common.external.plugin.config.FileDispatcher;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.Storage;
@@ -24,7 +24,7 @@ import me.ruasus.lrcore.common.external.storage.Storage;
  */
 public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin, ConfigReloadListener {
   private final B bootstrap;
-  private volatile FileDispatcher fileDispatcher;
+  private volatile ConfigDispatcher configDispatcher;
   private Storage storage;
   private boolean disabled;
 
@@ -65,8 +65,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
-  public final FileDispatcher getFileDispatcher() {
-    return fileDispatcher;
+  public final ConfigDispatcher getConfigDispatcher() {
+    return configDispatcher;
   }
 
   /**
@@ -101,9 +101,9 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   @Override
   public final void load() {
     try {
-      fileDispatcher = new FileDispatcher(this);
+      configDispatcher = new ConfigDispatcher(this);
     } catch (FileAccessException e) {
-      throw new IllegalStateException("Failed to initialize file dispatcher", e);
+      throw new IllegalStateException("Failed to initialize config dispatcher", e);
     }
     onPreLoad();
     onPostLoad();
@@ -164,9 +164,9 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   protected final void sendLifecycleMessage(final String path) {
-    if (fileDispatcher == null)
+    if (configDispatcher == null)
       return;
-    final YAMLConfigManager messages = fileDispatcher.getManager(YAMLConfigManager.class);
+    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
     final String message = messages.getString("message", path, null);
@@ -191,7 +191,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   private synchronized Optional<Storage> reconcileStorage() {
     if (disabled || !bootstrap.isPluginEnabled(getPluginName()) || !bootstrap.isPluginEnabled("LRCore"))
       return Optional.empty();
-    final YAMLConfigManager config = fileDispatcher == null ? null : fileDispatcher.getManager(YAMLConfigManager.class);
+    final YAMLConfigManager config = configDispatcher == null ? null : configDispatcher.getManager(YAMLConfigManager.class);
     final String name = config == null ? null : config.getString("config", "storage.method", null);
     if (name == null || name.isBlank()) {
       if (storage != null)

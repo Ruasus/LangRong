@@ -35,8 +35,8 @@
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
 ## 3. Config resources and file managers
-- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `FileDispatcher` notifies `ConfigReloadListener` after config reload.
-- `FileDispatcher` creates a manager only when a matching resource exists.
+- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` notifies `ConfigReloadListener` after config reload.
+- `ConfigDispatcher` creates a manager only when a matching resource exists.
 - `PureConfigManager<T>`: `MapManager<String, Snapshot<T>>`, parsing, template sync, load/reload.
 - Sync restores missing static keys in template order and preserves/reports extra keys. Dynamic missing keys are not inserted; dynamic extras are not warned.
 - `SyncResult` added keys mark dirty. Reject YAML aliases/anchors where required.
@@ -83,7 +83,7 @@
 - LangRong gives each INTER its own storage/backend while Core shares only matching SQL connection pools. Do not introduce a process-wide shared `Storage` facade or shared schemas/repositories.
 
 ### Current implementation state
-- Each plugin instance owns one `Storage storage` field in `PureLRPlugin`; its existing `FileDispatcher` supplies `config.yml` and triggers async open/reconciliation. `PureCore` owns one `StorageDispatcher` field, which groups provider registration, `StorageManager`, and shared SQL pools; each plugin releases its handle before Core closes shared resources.
+- Each plugin instance owns one `Storage storage` field in `PureLRPlugin`; its existing `ConfigDispatcher` supplies `config.yml` and triggers async open/reconciliation. `PureCore` owns one `StorageDispatcher` field, which groups provider registration, `StorageManager`, and shared SQL pools; each plugin releases its handle before Core closes shared resources.
 - `StorageManager` implements the external `PluginStorageManager` contract, returning `Optional<Storage>` while keeping `StorageHandle` internal. It passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-in providers and permits plugin-specific provider registration through `PureCore.registerStorageProviders`.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.

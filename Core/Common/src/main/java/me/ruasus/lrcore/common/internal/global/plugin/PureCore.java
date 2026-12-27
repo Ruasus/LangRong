@@ -56,7 +56,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    */
   @Override
   public void onPreEnable() {
-    storageDispatcher.registerProviders(getFileDispatcher().getManager(YAMLConfigManager.class), this::registerStorageProviders);
+    storageDispatcher.registerProviders(getConfigDispatcher().getManager(YAMLConfigManager.class), this::registerStorageProviders);
     eventBus = provideEventBus();
     apiProvider = provideApiProvider();
     ApiRegistrationUtil.register(apiProvider);

@@ -12,11 +12,11 @@ import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public final class FileDispatcher extends MapManager<PureConfigManagerFactory, PureConfigManager<?>> {
+public final class ConfigDispatcher extends MapManager<PureConfigManagerFactory, PureConfigManager<?>> {
   private final LRPlugin plugin;
   private final List<PureConfigManagerFactory> factories;
 
-  public FileDispatcher(final LRPlugin plugin) throws FileAccessException {
+  public ConfigDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
     factories = ServiceLoader.load(PureConfigManagerFactory.class, plugin.getClass().getClassLoader()).stream().map(ServiceLoader.Provider::get).toList();
     reload(null);
