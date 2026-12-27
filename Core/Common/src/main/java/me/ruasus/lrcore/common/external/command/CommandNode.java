@@ -1,6 +1,8 @@
 package me.ruasus.lrcore.common.external.command;
 
-public final class CommandNode {
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
+
+public final class CommandNode extends MapManager<String, CommandNode> {
   private final String name;
   private String permission;
 
@@ -14,6 +16,11 @@ public final class CommandNode {
 
   public CommandNode permission(final String permission) {
     this.permission = permission;
+    return this;
+  }
+
+  public CommandNode then(final CommandNode child) {
+    put(child.name, child);
     return this;
   }
 }
