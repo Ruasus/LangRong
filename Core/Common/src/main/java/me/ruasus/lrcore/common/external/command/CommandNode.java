@@ -4,19 +4,23 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
 public final class CommandNode extends MapManager<String, CommandNode> {
   private final String name;
-  private String permission;
+  private final String permission;
 
-  private CommandNode(final String name) {
+  private CommandNode(final String name, final String permission) {
     this.name = name;
+    this.permission = permission;
   }
 
   public static CommandNode literal(final String name) {
-    return new CommandNode(name);
+    return literal(name, null);
   }
 
-  public CommandNode permission(final String permission) {
-    this.permission = permission;
-    return this;
+  public static CommandNode literal(final String name, final String permission) {
+    return new CommandNode(name, permission);
+  }
+
+  public String permission() {
+    return permission;
   }
 
   public CommandNode then(final CommandNode child) {
