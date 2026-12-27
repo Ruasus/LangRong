@@ -18,7 +18,6 @@ public interface Platform {
     BUKKIT(Category.BACKEND),
     BUNGEE(Category.PROXY),
     FABRIC(Category.BACKEND),
-    FOLIA(Category.BACKEND),
     FORGE(Category.BACKEND),
     NEOFORGE(Category.BACKEND),
     PAPER(Category.BACKEND),
