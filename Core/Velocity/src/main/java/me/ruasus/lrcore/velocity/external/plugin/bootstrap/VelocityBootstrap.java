@@ -22,6 +22,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 import me.ruasus.lrcore.velocity.external.plugin.scheduler.VelocitySchedulerAdapter;
+import me.ruasus.lrcore.velocity.internal.command.VelocitySender;
 
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
