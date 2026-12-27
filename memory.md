@@ -11,7 +11,7 @@
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getResourceStream`.
 - Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
-- Hub `Common` is justified by shared behavior such as `getPluginName()`. Do not force Paper/Purpur through Bukkit when they need distinct overrides.
+- Hub supports Bukkit, Paper, and Purpur backend artifacts. Bungee/Velocity proxy modules and `common.internal.proxy.plugin.AbsHub` are removed; `Hub/Common` remains for `PureHub` and backend `AbsHub`.
 
 ### Events and hooks
 - `LRPlayerJoinEvent`, `LRPlayerSwitchEvent`, and `LRPlayerQuitEvent` have API interfaces in `Core/API` and matching implementations in `Core/Common/.../common/internal/global/event/player/`. Their implementations expose the associated `LRPlayer` through `getPlayer()`.
