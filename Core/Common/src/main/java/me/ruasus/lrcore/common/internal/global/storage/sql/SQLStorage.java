@@ -13,6 +13,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
+import me.ruasus.lrcore.common.external.storage.StorageException;
 import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 public final class SQLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
@@ -37,14 +38,14 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
     SchemaValidator.validate(schema);
+    final Schema<?, ?> registered = get(schema.name());
+    if (registered != null && registered != schema)
+      throw new IllegalArgumentException("A different schema is already registered: " + schema.name());
     if (dataSource == null)
       dataSource = pools.acquire(key, config);
-    final Schema<?, ?> registered = get(schema.name());
     if (registered == null) {
       createTable(schema);
       put(schema.name(), schema);
-    } else if (registered != schema) {
-      throw new IllegalArgumentException("A different schema is already registered: " + schema.name());
     }
     return new SQLRepository<>(dataSource, dialect, schema, tablePrefix + schema.name());
   }
@@ -72,7 +73,7 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
     try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
       statement.execute(sql);
     } catch (final SQLException exception) {
-      throw new IllegalStateException("Failed to create SQL table: " + schema.name(), exception);
+      throw new StorageException("Failed to create SQL table: " + schema.name(), exception);
     }
   }
 
