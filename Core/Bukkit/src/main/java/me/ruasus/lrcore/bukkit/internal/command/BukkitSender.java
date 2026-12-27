@@ -10,7 +10,7 @@ import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.common.external.command.Sender;
 
 public class BukkitSender implements Sender {
-  private final CommandSender sender;
+  protected final CommandSender sender;
 
   public BukkitSender(final CommandSender sender) {
     this.sender = sender;
