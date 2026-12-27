@@ -165,10 +165,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   }
 
   private Schema.Key getKeyValues(final K key) {
-    final Schema.Key values = schema.encodeKey(key);
-    if (values.values().size() != schema.keyColumns().size())
-      throw new IllegalArgumentException("YAML key does not match schema: " + schema.name());
-    return values;
+    return SchemaValidator.validateKey(schema, schema.encodeKey(key));
   }
 
   private MappingNode toRow(final Map<String, Object> values) {
