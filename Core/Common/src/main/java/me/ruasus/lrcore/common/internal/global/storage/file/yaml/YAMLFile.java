@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.internal.global.storage.file.yaml;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -23,18 +22,12 @@ final class YAMLFile {
   }
 
   synchronized MappingNode read() {
-    return copy(root);
+    return root;
   }
 
   synchronized void write(final MappingNode root) {
-    final MappingNode previous = this.root;
-    this.root = copy(root);
-    try {
-      save();
-    } catch (RuntimeException e) {
-      this.root = previous;
-      throw e;
-    }
+    save(root);
+    this.root = root;
   }
 
   private MappingNode load() {
@@ -50,24 +43,11 @@ final class YAMLFile {
     }
   }
 
-  private void save() {
+  private void save(final MappingNode root) {
     try {
       FileAccess.write(path, writer -> YAMLFormat.dump(writer, root));
     } catch (IOException e) {
       throw new StorageException("Failed to save YAML storage: " + path, e);
-    }
-  }
-
-  private MappingNode copy(final MappingNode source) {
-    try {
-      final StringWriter writer = new StringWriter();
-      YAMLFormat.dump(writer, source);
-      final MappingNode copy = YAMLFormat.load(new StringReader(writer.toString()));
-      if (copy != null)
-        return copy;
-      throw new IOException("Storage data could not be copied.");
-    } catch (IOException e) {
-      throw new StorageException("Failed to copy YAML storage: " + path, e);
     }
   }
 
