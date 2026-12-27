@@ -27,7 +27,7 @@ public interface Sender {
   default TagResolver audienceResolver(final String type) {
     final LRPlayer player = getLRPlayer();
     if (player == null)
-      return Placeholder.unparsed(type + "_name", "Console");
+      return Placeholder.unparsed(type + "_name", "System");
     final LRServer previous = player.getPreviousServer();
     final LRServer current = player.getCurrentServer();
     return TagResolver.resolver(
