@@ -2,6 +2,7 @@ package me.ruasus.lrcore.common.internal.global.storage;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -15,13 +16,14 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
   private Storage storage;
 
   public StorageHandle(final Storage storage) {
-    this.storage = storage;
+    this.storage = Objects.requireNonNull(storage, "Storage cannot be null.");
   }
 
   /**
    * Replaces the active storage.
    */
   public void replace(final Storage storage) {
+    Objects.requireNonNull(storage, "Storage cannot be null.");
     lock.writeLock().lock();
     try {
       if (this.storage == null) {
@@ -33,9 +35,14 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
 
       final Map<String, Repository<?, ?>> repositories = new HashMap<>();
       try {
-        forEach((name, repository) -> repositories.put(name, storage.register(repository.getSchema())));
+        forEach((name, repository) -> repositories.put(name,
+          Objects.requireNonNull(storage.register(repository.getSchema()), "Storage provider returned a null repository.")));
       } catch (final RuntimeException | Error exception) {
-        storage.close();
+        try {
+          storage.close();
+        } catch (final RuntimeException | Error closeException) {
+          exception.addSuppressed(closeException);
+        }
         throw exception;
       }
 
@@ -54,6 +61,7 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
   @Override
   @SuppressWarnings("unchecked")
   public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+    SchemaValidator.validate(schema);
     lock.writeLock().lock();
     try {
       if (storage == null)
@@ -66,7 +74,8 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
         return registered;
       }
 
-      final RepositoryAdapter<K, V> repository = new RepositoryAdapter<>(lock.readLock(), schema, storage.register(schema));
+      final Repository<K, V> delegate = Objects.requireNonNull(storage.register(schema), "Storage provider returned a null repository.");
+      final RepositoryAdapter<K, V> repository = new RepositoryAdapter<>(lock.readLock(), schema, delegate);
       put(schema.name(), repository);
       return repository;
     } finally {
@@ -85,6 +94,7 @@ public final class StorageHandle extends MapManager<String, RepositoryAdapter<?,
       if (previous != null) {
         storage = null;
         forEach((name, repository) -> repository.close());
+        removeIf(name -> true);
         previous.close();
       }
     } finally {
