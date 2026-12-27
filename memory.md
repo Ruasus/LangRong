@@ -96,6 +96,7 @@
 - Key paths: `Core/Common/.../common/managers/{CoreRDBMS,CoreMessenger}.java`; `another/Core/Common/.../external/{storage,messaging}/`.
 
 ## 6. Scheduling
+- Folia is registered as a backend platform. `Core/Folia` depends on `CorePaper`; `FoliaBootstrap` extends `PaperBootstrap` and reports `Platform.Type.FOLIA`. It currently inherits the Paper/Bukkit scheduler; Folia-specific scheduling remains to be implemented.
 - Current source: `SchedulerAdapter` (`async`, `executeAsync`).
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
 - Direction: one common abstraction from bootstrap, platform implementations, context-aware dispatch.
