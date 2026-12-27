@@ -25,12 +25,10 @@ public final class CommandDispatcher {
       sender.sendMessage(Component.translatable("sender.message.no_permission"));
       return;
     }
-
     CommandNode node = root;
     CommandNode.Handler handler = root.handler();
     int start = 0;
     int index = 0;
-
     while (index < args.size()) {
       final CommandNode child = node.get(StringFormat.lower(args.get(index)));
       if (child == null)
@@ -39,16 +37,13 @@ public final class CommandDispatcher {
         sender.sendMessage(Component.translatable("sender.message.no_permission"));
         return;
       }
-
       node = child;
       index++;
-
       if (node.handler() != null) {
         handler = node.handler();
         start = index;
       }
     }
-
     if (handler != null)
       handler.run(sender, new ArrayList<>(args.subList(start, args.size())));
   }
