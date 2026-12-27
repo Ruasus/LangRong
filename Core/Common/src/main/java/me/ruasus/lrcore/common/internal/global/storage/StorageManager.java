@@ -5,10 +5,12 @@ import java.util.Optional;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
+import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
+import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 
-public final class StorageManager {
+public final class StorageManager implements PluginStorageManager {
   private final StorageFactory factory;
   private final ConnectionPoolRegistry pools;
   private final StorageRegistry storages = new StorageRegistry();
@@ -19,14 +21,22 @@ public final class StorageManager {
     this.pools = pools;
   }
 
-  public synchronized Optional<StorageHandle> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public synchronized Optional<Storage> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
     ensureOpen();
     if (factory.supports(method))
       return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, plugin, config))));
     return Optional.empty();
   }
 
-  public synchronized Optional<StorageHandle> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public synchronized Optional<Storage> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
     if (closed)
       return Optional.empty();
     if (!factory.supports(method)) {
@@ -41,6 +51,10 @@ public final class StorageManager {
     return open(plugin, method, config);
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
   public synchronized void release(final LRPlugin plugin) {
     if (closed)
       return;

@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.internal.global.file;
+package me.ruasus.lrcore.common.external.file;
 
 import java.io.IOException;
 import java.io.Reader;

@@ -6,7 +6,7 @@ import net.luckperms.api.model.user.User;
 import me.ruasus.lrcore.api.event.EventSubscription;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetSuffixEvent;
-import me.ruasus.lrcore.common.external.hook.Hook;
+import me.ruasus.lrcore.common.internal.global.hook.Hook;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 
 /**

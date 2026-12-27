@@ -2,19 +2,20 @@ package me.ruasus.lrcore.common.internal.global.plugin;
 
 import java.util.List;
 
-import me.ruasus.lrcore.api.LRCore;
 import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
+import me.ruasus.lrcore.common.external.api.LRCore;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.format.StringFormat;
-import me.ruasus.lrcore.common.external.hook.HookManager;
-import me.ruasus.lrcore.common.external.plugin.PureLRPlugin;
+import me.ruasus.lrcore.common.external.plugin.PureStoragePlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
+import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.api.ApiRegistrationUtil;
 import me.ruasus.lrcore.common.internal.global.api.PureAPIProvider;
 import me.ruasus.lrcore.common.internal.global.event.server.ImplLRServersLoadedEvent;
+import me.ruasus.lrcore.common.internal.global.hook.HookManager;
 import me.ruasus.lrcore.common.internal.global.hook.luckperms.LuckPermsHook;
 import me.ruasus.lrcore.common.internal.global.model.manager.player.ImplLRPlayerManager;
 import me.ruasus.lrcore.common.internal.global.model.manager.server.ImplLRServerManager;
@@ -24,7 +25,7 @@ import me.ruasus.lrcore.common.internal.global.storage.file.FileStorageProviders
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 
-public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin<B> {
+public abstract class PureCore<B extends LRPluginBootstrap> extends PureStoragePlugin<B> {
   private final ImplLRPlayerManager playerManager = new ImplLRPlayerManager();
   private final ImplLRServerManager serverManager = new ImplLRServerManager();
   private final HookManager hookManager;
@@ -94,15 +95,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
     }
   }
 
-  public final StorageManager getStorageManager() {
-    return storageManager;
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  protected final StorageManager provideStorageManager() {
+  public final PluginStorageManager getStorageManager() {
     return storageManager;
   }
 

@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.hook;
+package me.ruasus.lrcore.common.internal.global.hook;
 
 /**
  * Represents an optional integration with an external plugin or service.

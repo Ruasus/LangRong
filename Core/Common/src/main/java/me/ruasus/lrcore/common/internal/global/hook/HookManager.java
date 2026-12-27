@@ -1,4 +1,4 @@
-package me.ruasus.lrcore.common.external.hook;
+package me.ruasus.lrcore.common.internal.global.hook;
 
 import java.util.ArrayList;
 import java.util.List;

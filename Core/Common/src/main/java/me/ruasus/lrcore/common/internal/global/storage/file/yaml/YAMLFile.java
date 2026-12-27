@@ -10,7 +10,7 @@ import org.yaml.snakeyaml.nodes.MappingNode;
 import me.ruasus.lrcore.common.external.format.YAMLFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.StorageException;
-import me.ruasus.lrcore.common.internal.global.file.FileAccess;
+import me.ruasus.lrcore.common.external.file.FileAccess;
 
 final class YAMLFile {
   private final Path path;

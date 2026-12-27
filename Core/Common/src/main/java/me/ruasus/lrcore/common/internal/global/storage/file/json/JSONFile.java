@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import com.google.gson.JsonObject;
 
 import me.ruasus.lrcore.common.external.format.JSONFormat;
-import me.ruasus.lrcore.common.internal.global.file.FileAccess;
+import me.ruasus.lrcore.common.external.file.FileAccess;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.StorageException;
 

@@ -7,7 +7,9 @@
 - Avoid unnecessary blank lines; keep closely related fields together.
 
 ## 2. Core architecture
-- `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?> `, and `PureEventBus<?> `.
+- `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?>`, and `PureEventBus<?>`.
+- Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped directly by responsibility (such as `api`, `plugin`, `storage`, `event`), not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
+- 3RD uses `Core/API`; INTER uses `Core/API` plus `Core/Common/external` and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getResourceStream`.
 - Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
@@ -16,7 +18,9 @@
 ### Events and hooks
 - `LRPlayerJoinEvent`, `LRPlayerSwitchEvent`, and `LRPlayerQuitEvent` have API interfaces in `Core/API` and matching implementations in `Core/Common/.../common/internal/global/event/player/`. Their implementations expose the associated `LRPlayer` through `getPlayer()`.
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
+- `Hook` and `HookManager` are Core runtime components in `common.internal.global.hook`; external INTER contracts do not contain Core hook implementations.
 - Hook package: `common.internal.global.hook`. Check availability through `bootstrap.isPluginEnabled(...)`.
+- Provider entrypoints: `Core/API.LRProvider` exposes public `LRCore` to 3RD; `Core/Common/external/api.LRProvider` exposes an INTER `LRCore` extending the public contract with `PluginStorageManager`. One `PureAPIProvider` instance implements the INTER contract and is registered in both providers.
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
 
 ### Player and command design
@@ -31,7 +35,7 @@
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
 ## 3. Config resources and file managers
-- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`.
+- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `FileDispatcher` notifies `ConfigReloadListener` after config reload.
 - `FileDispatcher` creates a manager only when a matching resource exists.
 - `PureConfigManager<T>`: `MapManager<String, Snapshot<T>>`, parsing, template sync, load/reload.
 - Sync restores missing static keys in template order and preserves/reports extra keys. Dynamic missing keys are not inserted; dynamic extras are not warned.
@@ -67,7 +71,7 @@
 - Keep each INTER's storage/schema/repository ownership isolated. Cross-INTER access goes through the owning plugin's API/service; no cross-INTER transactions.
 - Unregister releases only that INTER's in-memory registrations/resources; it never deletes persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
-- Repository and storage registration calls are synchronous and may block; callers must schedule them off the platform main thread using the bootstrap `SchedulerAdapter`. Do not assume storage and platform executors are the same. `PureLRPlugin.reconcileStorage()` schedules backend reconciliation asynchronously; lifecycle shutdown drains operations before resources are closed.
+- Repository and storage registration calls are synchronous and may block; callers must schedule them off the platform main thread using the bootstrap `SchedulerAdapter`. Do not assume storage and platform executors are the same. `PluginStorage` schedules backend reconciliation asynchronously after config reload; lifecycle shutdown drains operations before resources are closed.
 - `Schema.Column` uses `Class<?>`; SQL and file/document type mapping remain in `internal`.
 - `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, and YAML implementations support composite keys; shared `SchemaValidator` checks schema shape, encoded values, key count, non-nullness, and key value types.
 - SQL connection factories connect directly to the configured relational database URL. H2 file storage uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` and a single-connection pool. Database creation/provisioning policy is not designed.
@@ -79,11 +83,11 @@
 - LangRong gives each INTER its own storage/backend while Core shares only matching SQL connection pools. Do not introduce a process-wide shared `Storage` facade or shared schemas/repositories.
 
 ### Current implementation state
-- `LRPlugin.getStorage()` returns `Optional<Storage>`; `PureLRPlugin` reads `config.yml: storage.method` and requests storage from Core.
-- `PureLRPlugin.enable()` requests storage after `onPreEnable()` and before `onPostEnable()`. Disable releases the plugin's storage.
-- Config reload schedules storage reconciliation only when `config.yml` is reloaded and the plugin is enabled. Reconciliation can acquire Core's manager when storage was not previously configured; late tasks after shutdown do not reopen storage.
-- `PureCore` owns `StorageFactory` and `StorageManager`, exposes the manager through `PureAPIProvider`, registers SQL plus JSON/YAML providers before registering its API, and closes storage on Core shutdown.
-- `StorageManager` passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
+- `LRPlugin` and `PureLRPlugin` have no storage accessor, storage fields, or storage lifecycle logic.
+- INTER storage is composed through `PureStoragePlugin` and its `PluginStorage` component in `Core/Common/external`. Only storage-enabled INTER bases (`PureCore`, `PureAuth`, `PureCustom`, `PureDiscord`, `PureHub`, `PureShield`, `PureVanish`) expose `getStorage()`. Storage opens after `onPreEnable()` and releases after disable hooks.
+- `FileDispatcher` notifies `ConfigReloadListener`; `PluginStorage` schedules reconciliation only when `config.yml` is reloaded and the plugin is enabled. Late tasks after shutdown do not reopen storage.
+- `PureCore` owns `StorageFactory` and internal `StorageManager`, registers SQL plus JSON/YAML providers before registering both API provider entrypoints, and closes storage on Core shutdown.
+- `StorageManager` implements the external `PluginStorageManager` contract, returning `Optional<Storage>` while keeping `StorageHandle` internal. It passes the owning `LRPlugin` through `open` and `reconcile` into `StorageFactory.create`. `StorageHandle` caches stable repository adapters and rebinds them when the backend is replaced. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-in providers and permits plugin-specific provider registration through `PureCore.registerStorageProviders`.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.
 - `SQLStorage` and `SQLRepository` provide the SQL storage and repository implementation. Core registers H2, SQLite, MariaDB, MySQL, and PostgreSQL providers.
