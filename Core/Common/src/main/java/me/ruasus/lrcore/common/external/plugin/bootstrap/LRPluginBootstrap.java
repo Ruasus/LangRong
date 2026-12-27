@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
@@ -46,6 +47,13 @@ public interface LRPluginBootstrap {
    * @return the plugin logger
    */
   PluginLogger getPluginLogger();
+
+  /**
+   * Gets the platform console sender.
+   *
+   * @return the console sender
+   */
+  Sender getConsole();
 
   /**
    * Gets the platform scheduler adapter.
