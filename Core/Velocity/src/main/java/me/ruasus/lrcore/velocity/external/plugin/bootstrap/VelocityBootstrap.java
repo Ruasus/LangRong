@@ -13,6 +13,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
@@ -66,6 +67,11 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
+  }
+
+  @Override
+  public Sender getConsole() {
+    return new VelocitySender(proxy.getConsoleCommandSource());
   }
 
   @Override
