@@ -117,8 +117,11 @@ final class SQLRepository<K, V> implements Repository<K, V> {
       final Map<String, Object> updated = encode(updater.apply(current.get()));
       if (!keyValues.equals(getKeyValues(previous)) || !keyValues.equals(getKeyValues(updated)))
         throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
-      if (previous.equals(updated))
-        return true;
+      if (previous.equals(updated)) {
+        if (matches(previous, keyValues))
+          return true;
+        continue;
+      }
       try {
         if (compareAndSet(key, previous, updated))
           return true;
