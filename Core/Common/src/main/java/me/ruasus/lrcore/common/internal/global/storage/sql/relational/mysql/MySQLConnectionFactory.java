@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql.relational.mysql;
 
-import com.mysql.jdbc.Driver;
+import com.mysql.cj.jdbc.Driver;
 import com.zaxxer.hikari.HikariConfig;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
