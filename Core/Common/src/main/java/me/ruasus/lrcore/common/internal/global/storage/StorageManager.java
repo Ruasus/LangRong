@@ -62,9 +62,26 @@ public final class StorageManager {
     if (closed)
       return;
     closed = true;
-    storages.getAll().values().forEach(StorageHandle::close);
+    RuntimeException failure = null;
+    for (final StorageHandle storage : storages.getAll().values()) {
+      try {
+        storage.close();
+      } catch (final RuntimeException exception) {
+        if (failure == null)
+          failure = new IllegalStateException("Failed to close one or more plugin storages.");
+        failure.addSuppressed(exception);
+      }
+    }
     storages.removeIf(plugin -> true);
-    pools.close();
+    try {
+      pools.close();
+    } catch (final RuntimeException exception) {
+      if (failure == null)
+        failure = new IllegalStateException("Failed to close storage resources.");
+      failure.addSuppressed(exception);
+    }
+    if (failure != null)
+      throw failure;
   }
 
   private void ensureOpen() {
