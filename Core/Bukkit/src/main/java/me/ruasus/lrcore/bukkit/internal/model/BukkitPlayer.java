@@ -2,8 +2,6 @@ package me.ruasus.lrcore.bukkit.internal.model;
 
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
@@ -36,7 +34,7 @@ public final class BukkitPlayer extends AbsPlayer<CoreBukkit, Player> {
    */
   @Override
   public final String getAvatar() {
-    return Avatars.get(getUUID(), getOfflinePlayer().getPlayerProfile().getTextures().getSkin());
+    return Avatars.get(getUUID(), getSession().getPlayerProfile().getTextures().getSkin());
   }
 
   /**
@@ -53,9 +51,5 @@ public final class BukkitPlayer extends AbsPlayer<CoreBukkit, Player> {
   @Override
   public final long getPing() {
     return getSession().getPing();
-  }
-
-  private OfflinePlayer getOfflinePlayer() {
-    return Bukkit.getOfflinePlayer(getUUID());
   }
 }

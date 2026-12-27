@@ -38,11 +38,8 @@ public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
    */
   @Override
   public final String getAvatar() {
-    final ProxiedPlayer player = getSession();
-    if (player == null)
-      return Avatars.get(getUUID());
     try {
-      final Object pendingConnection = player.getPendingConnection();
+      final Object pendingConnection = getSession().getPendingConnection();
       final Field profileField = pendingConnection.getClass().getDeclaredField("loginProfile");
       profileField.setAccessible(true);
       final Object profile = profileField.get(pendingConnection);
