@@ -48,7 +48,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
       if (row == null)
         return Optional.empty();
       if (!(row instanceof MappingNode mapping))
-        throw new StorageException("Invalid YAML row in schema: " + schema.name(), null);
+        throw new StorageException("Invalid YAML row in schema: " + schema.name());
       return Optional.of(decode(mapping));
     } finally {
       lock.unlock();
@@ -65,7 +65,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
       final List<V> values = new ArrayList<>();
       for (final NodeTuple tuple : table(file.read()).getValue()) {
         if (!(tuple.getValueNode() instanceof MappingNode row))
-          throw new StorageException("Invalid YAML row in schema: " + schema.name(), null);
+          throw new StorageException("Invalid YAML row in schema: " + schema.name());
         values.add(decode(row));
       }
       return values;
@@ -160,7 +160,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     if (table == null)
       return mapping(List.of());
     if (!(table instanceof MappingNode mapping))
-      throw new StorageException("Invalid YAML table in schema: " + schema.name(), null);
+      throw new StorageException("Invalid YAML table in schema: " + schema.name());
     return mapping;
   }
 
