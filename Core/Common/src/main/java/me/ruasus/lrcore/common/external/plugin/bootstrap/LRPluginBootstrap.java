@@ -47,6 +47,11 @@ public interface LRPluginBootstrap {
    */
   PluginLogger getPluginLogger();
 
+  /**
+   * Gets the platform scheduler adapter.
+   *
+   * @return the scheduler adapter
+   */
   SchedulerAdapter getScheduler();
 
   /**
