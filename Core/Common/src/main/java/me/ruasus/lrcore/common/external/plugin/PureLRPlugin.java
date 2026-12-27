@@ -76,10 +76,12 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * @apiNote Call this method off the platform main thread.
    */
   public final synchronized Optional<Storage> getStorage() {
-    if (disabled || !bootstrap.isPluginEnabled(getPluginName()) || !bootstrap.isPluginEnabled("LRCore"))
+    if (!bootstrap.isPluginEnabled(getPluginName()) || !bootstrap.isPluginEnabled("LRCore"))
       return Optional.empty();
     if (storage != null)
       return Optional.of(storage);
+    if (disabled)
+      return Optional.empty();
     return reconcileStorage();
   }
 
