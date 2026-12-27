@@ -22,7 +22,7 @@
 ### Player and command design
 - Common `Sender` wrapper instead of `LRAudience` for command execution; `CommandDispatcher`/`CommandNode` operate on the invoking caller.
 - `Sender.getLRPlayer()` returns `null` when the sender is not represented by a registered `LRPlayer`; handlers must explicitly check it before player-only logic.
-- Paper and Bukkit command sender adapters wrap their native `CommandSender`, delegate permission checks, and resolve registered players through `LRProvider.get().getLRPlayerManager()`. Paper currently forwards Adventure `Component` messages; Bukkit's `sendMessage` is marked `// TODO Later`.
+- Paper, Bukkit, Bungee, and Velocity command sender adapters wrap their native platform senders, delegate permission checks, and resolve registered players through `LRProvider.get().getLRPlayerManager()`. Paper and Velocity forward Adventure `Component` messages; Bukkit and Bungee `sendMessage` are marked `// TODO Later`.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
 - `CommandNode` in `Core/Common` uses `Sender` for argument suggestions and handlers, extends `MapManager<String, CommandNode>`, and supports literal/argument children, permissions, and handlers. `CommandDispatcher` uses `Sender` for execution/completion, preserves hierarchical wildcard permission checks, and uses `StringFormat.lower` for case normalization. Platform adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
