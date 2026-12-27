@@ -5,6 +5,7 @@ import java.nio.file.Path;
 
 import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
+import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
 /**
  * Provides platform-specific services and information to an LRPlugin.
@@ -45,6 +46,8 @@ public interface LRPluginBootstrap {
    * @return the plugin logger
    */
   PluginLogger getPluginLogger();
+
+  SchedulerAdapter getScheduler();
 
   /**
    * Opens a bundled resource as an input stream.
