@@ -7,7 +7,7 @@
 - Avoid unnecessary blank lines; keep closely related fields together.
 
 ## 2. Core architecture
-- `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?>`, and `PureEventBus<?>`.
+- `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?> `, and `PureEventBus<?> `.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getResourceStream`.
 - Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
@@ -50,7 +50,7 @@
 - Core tracks active INTER storage handles and shared pools. On INTER disable, release its storage and decrement the pool reference count. On Core shutdown, release all remaining storage and pools.
 - Reconcile on config reload and plugin lifecycle changes; do not use polling. No provider means no storage creation for that method.
 - `StorageManager` orchestrates creation, reconciliation, hot-swap, release, and lifecycle. `StorageProviderRegistry` maps `Method.Type` to `StorageProvider`. `StorageRegistry` maps `LRPlugin` to `StorageHandle`. `ConnectionPoolRegistry` maps `ConnectionKey` to `PoolEntry`.
-- `StorageFactory` registers providers and creates a backend from the selected method/config; it must not be bound to one INTER's plugin config.
+- `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`, and `create` receives `(Method.Type, LRPlugin, ConfigReader)`. The owning plugin context is required by file backends to resolve that plugin's data directory; SQL providers may ignore it. The factory is not bound to one INTER's config.
 - Repository operations must provide atomic insert-if-absent, upsert, and conditional update on every backend.
 - Schema evolution uses explicit, ordered, versioned migrations. Never infer destructive changes, conversions, renames, or transformations.
 - MessageBus is independent of the repository abstraction. It may use Core-managed pool resources, but owns reconnect, subscriptions, dedicated connections, reload, and shutdown behavior, coordinated by Core.
@@ -76,14 +76,15 @@
 - `LRPlugin.getStorage()` returns `Optional<Storage>`; `PureLRPlugin` reads `config.yml: storage.method` and requests storage from Core.
 - `PureLRPlugin.enable()` requests storage after `onPreEnable()` and before `onPostEnable()`. Disable releases the plugin's storage.
 - Config reload reconciles storage only when `config.yml` is reloaded. Reconciliation waits until the plugin is enabled and can acquire Core's manager when storage was not previously configured.
-- `PureCore` owns `StorageFactory` and `StorageManager`, exposes the manager through `PureAPIProvider`, calls `registerStorageProviders` before registering its API, and closes storage on Core shutdown.
-- `StorageManager` handles open, replace, reconcile, release, and close. `StorageHandle` keeps a stable facade while the backend is replaced. Missing providers return `Optional.empty()`.
-- `StorageFactory` supports provider registration by `Method.Type` and creates a backend from the selected method and plugin config.
+- `PureCore` owns `StorageFactory` and `StorageManager`, exposes the manager through `PureAPIProvider`, registers SQL plus JSON/YAML providers before registering its API, and closes storage on Core shutdown.
+- `StorageManager` passes the owning `LRPlugin` through `open`, `replace`, and `reconcile` into `StorageFactory.create`. `StorageHandle` keeps a stable facade while the backend is replaced. Missing providers return `Optional.empty()`.
+- `StorageFactory` supports provider registration by `Method.Type` and stores plugin-aware `BiFunction<LRPlugin, ConfigReader, Storage>` providers.
 - `StorageManager` owns active plugin handles and the Core-managed `ConnectionPoolRegistry`. Matching SQL connection configurations reuse a pool through reference counting.
-- `SQLStorage` currently manages a pooled `DataSource` and dialect only; no concrete SQL `Storage`/`Repository` adapter is registered yet.
-- `JSONFile` and `YAMLFile` persist file roots, but their `JSONStorage`/`YAMLStorage` managers are not yet `Storage`/`Repository` implementations.
-- `PureCore.registerStorageProviders` is currently an empty hook, and no built-in providers are registered. Configured methods such as H2 or MariaDB therefore do not yet produce a usable storage backend.
-- Repository atomicity, schema preparation, migrations, and the remaining file formats are still implementation work.
+- `SQLStorage` and `SQLRepository` provide the SQL storage and repository implementation. Core registers H2, SQLite, MariaDB, MySQL, and PostgreSQL providers.
+- `FileStorageProviders` registers JSON and YAML. `JSONStorage`/`YAMLStorage` implement `Storage`; their repository implementations provide find, find-all, insert-if-absent, upsert, conditional update, and delete.
+- `JSONFile`/`YAMLFile` are initialized lazily on the first schema registration, so creating a storage handle in the synchronous plugin-enable lifecycle does not read the data file. File access and repository operations still need to be invoked on an appropriate non-main thread by callers.
+- HOCON and TOML remain unregistered file formats. Repository schema migrations/versioning and remaining type mapping details are still open.
+- `PureCore.registerStorageProviders` remains an extension hook for additional providers; built-in providers are registered in `onPreEnable()`.
 
 ## 5. Legacy evidence (`d7282fb`)
 - Root: static Hikari pool in `CoreRDBMS`, one per process. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration were ambiguous.
@@ -92,7 +93,7 @@
 - Key paths: `Core/Common/.../common/managers/{CoreRDBMS,CoreMessenger}.java`; `another/Core/Common/.../external/{storage,messaging}/`.
 
 ## 6. Scheduling
-- Current source: `SchedulerAdapter` (`async`, `executeAsync`), `SchedulerTask` (`cancel`).
+- Current source: `SchedulerAdapter` (`async`, `executeAsync`).
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
 - Direction: one common abstraction from bootstrap, platform implementations, context-aware dispatch.
 - No `LRLocation` solely for scheduling. Do not assume Storage and platform executors are the same.
