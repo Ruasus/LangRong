@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import javax.sql.DataSource;
 
@@ -14,6 +13,7 @@ import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
+import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 public final class SQLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
   private final ConnectionPoolRegistry pools;
@@ -36,6 +36,7 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
    */
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+    SchemaValidator.validate(schema);
     if (dataSource == null)
       dataSource = pools.acquire(key, config);
     final Schema<?, ?> registered = get(schema.name());
@@ -60,13 +61,6 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
   }
 
   private void createTable(final Schema<?, ?> schema) {
-    if (schema.name().isBlank() || schema.columns().isEmpty() || schema.keyColumns().isEmpty())
-      throw new IllegalArgumentException("Invalid SQL schema: " + schema.name());
-
-    final List<String> names = schema.columns().stream().map(Schema.Column::name).toList();
-    if (new HashSet<>(names).size() != names.size() || !new HashSet<>(names).containsAll(schema.keyColumns()))
-      throw new IllegalArgumentException("Invalid columns or primary key in SQL schema: " + schema.name());
-
     final List<String> definitions = new ArrayList<>();
     for (final Schema.Column column : schema.columns())
       definitions.add(dialect.quote(column.name()) + " " + getType(column.type()));
