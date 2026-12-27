@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.external.plugin;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -13,8 +12,6 @@ import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
-import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
-import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
 /**
@@ -82,7 +79,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       return Optional.of(storage);
     if (disabled)
       return Optional.empty();
-    return reconcileStorage();
+    storage = LRProvider.get().getStorageManager().reconcile(this).orElse(null);
+    return Optional.ofNullable(storage);
   }
 
   /**
@@ -92,7 +90,12 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public final void onConfigReload(final List<String> names) {
     if (names != null && !names.contains("config.yml"))
       return;
-    bootstrap.getScheduler().executeAsync(() -> reconcileStorage());
+    bootstrap.getScheduler().executeAsync(() -> {
+      synchronized (this) {
+        if (!disabled)
+          storage = LRProvider.get().getStorageManager().reconcile(this).orElse(null);
+      }
+    });
   }
 
   /**
@@ -125,7 +128,12 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   @Override
   public void enable() {
     onPreEnable();
-    bootstrap.getScheduler().executeAsync(() -> reconcileStorage());
+    bootstrap.getScheduler().executeAsync(() -> {
+      synchronized (this) {
+        if (!disabled)
+          storage = LRProvider.get().getStorageManager().reconcile(this).orElse(null);
+      }
+    });
     onPostEnable();
     sendLifecycleMessage("server.message.plugin_enabled");
   }
@@ -185,24 +193,4 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    */
   public void onPostDisable() {}
 
-  private synchronized Optional<Storage> reconcileStorage() {
-    if (disabled || !bootstrap.isPluginEnabled(getPluginName()))
-      return Optional.empty();
-    final YAMLConfigManager config = configDispatcher == null ? null : configDispatcher.getManager(YAMLConfigManager.class);
-    final String name = config == null ? null : config.getString("config", "storage.method", null);
-    if (name == null || name.isBlank()) {
-      if (storage != null)
-        LRProvider.get().getStorageManager().release(this);
-      storage = null;
-      return Optional.empty();
-    }
-    final Method.Type method;
-    try {
-      method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
-    } catch (final IllegalArgumentException exception) {
-      throw new IllegalStateException("Unknown storage method: " + name, exception);
-    }
-    storage = LRProvider.get().getStorageManager().reconcile(this, method, config).orElse(null);
-    return Optional.ofNullable(storage);
-  }
 }

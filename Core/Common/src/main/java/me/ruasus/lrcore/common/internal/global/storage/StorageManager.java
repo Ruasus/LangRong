@@ -5,12 +5,11 @@ import java.util.Optional;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
-import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 
-public final class StorageManager implements PluginStorageManager {
+public final class StorageManager {
   private final StorageFactory factory;
   private final ConnectionPoolRegistry pools;
   private final StorageRegistry storages = new StorageRegistry();
@@ -21,21 +20,6 @@ public final class StorageManager implements PluginStorageManager {
     this.pools = pools;
   }
 
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public synchronized Optional<Storage> open(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    ensureOpen();
-    if (factory.supports(method))
-      return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, plugin, config))));
-    return Optional.empty();
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
   public synchronized Optional<Storage> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
     if (closed)
       return Optional.empty();
@@ -48,13 +32,10 @@ public final class StorageManager implements PluginStorageManager {
       storage.replace(factory.create(method, plugin, config));
       return Optional.of(storage);
     }
-    return open(plugin, method, config);
+    ensureOpen();
+    return Optional.of(storages.getOrMake(plugin, ignored -> new StorageHandle(factory.create(method, plugin, config))));
   }
 
-  /**
-   * {@inheritDoc}
-   */
-  @Override
   public synchronized void release(final LRPlugin plugin) {
     if (closed)
       return;
