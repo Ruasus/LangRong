@@ -82,7 +82,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Override
   public SchedulerAdapter getScheduler() {
     if (scheduler == null)
-      scheduler = new VelocitySchedulerAdapter(proxy, container);
+      scheduler = new VelocitySchedulerAdapter(this);
     return scheduler;
   }
 
