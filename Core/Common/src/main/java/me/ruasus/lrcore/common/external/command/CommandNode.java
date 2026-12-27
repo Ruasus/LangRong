@@ -1,10 +1,13 @@
 package me.ruasus.lrcore.common.external.command;
 
+import java.util.List;
+
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
 public final class CommandNode extends MapManager<String, CommandNode> {
   private final String name;
   private final String permission;
+  private Handler handler;
 
   private CommandNode(final String name, final String permission) {
     this.name = name;
@@ -27,8 +30,18 @@ public final class CommandNode extends MapManager<String, CommandNode> {
     return permission;
   }
 
+  public CommandNode executes(final Handler handler) {
+    this.handler = handler;
+    return this;
+  }
+
   public CommandNode then(final CommandNode child) {
     put(child.name, child);
     return this;
+  }
+
+  @FunctionalInterface
+  public interface Handler {
+    void run(Sender sender, List<String> args);
   }
 }
