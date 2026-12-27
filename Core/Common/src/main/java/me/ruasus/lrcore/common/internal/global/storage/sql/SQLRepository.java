@@ -90,7 +90,13 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     final Map<String, Object> values = encode(value);
     final List<Object> keyValues = getKeyValues(values);
     while (true) {
-      if (updateValues(values, keyValues))
+      final boolean updated;
+      try {
+        updated = updateValues(values, keyValues);
+      } catch (final SQLException exception) {
+        throw failure(exception);
+      }
+      if (updated)
         return;
       try {
         insert(values);
@@ -172,7 +178,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     return matches(values, keyValues);
   }
 
-  private boolean matches(final Map<String, Object> values, final List<Object> keyValues) throws SQLException {
+  private boolean matches(final Map<String, Object> values, final List<Object> keyValues) {
     final String sql = "SELECT " + getColumns() + " FROM " + table + " WHERE " + getKeyCondition();
     try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
       bind(statement, keyValues);
@@ -184,6 +190,8 @@ final class SQLRepository<K, V> implements Repository<K, V> {
             return false;
         return true;
       }
+    } catch (final SQLException exception) {
+      throw failure(exception);
     }
   }
 
