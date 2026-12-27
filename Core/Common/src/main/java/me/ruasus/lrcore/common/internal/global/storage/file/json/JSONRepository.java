@@ -19,6 +19,7 @@ import com.google.gson.JsonPrimitive;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
+import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 final class JSONRepository<K, V> implements Repository<K, V> {
   private static final Gson GSON = new Gson();
@@ -156,11 +157,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   }
 
   private Map<String, Object> encode(final V value) {
-    final Map<String, Object> values = schema.encode(value);
-    for (final Schema.Column column : schema.columns())
-      if (!values.containsKey(column.name()))
-        throw new IllegalArgumentException("Missing encoded JSON column: " + column.name());
-    return values;
+    return SchemaValidator.validateValues(schema, schema.encode(value));
   }
 
   private Schema.Key getKeyValues(final Map<String, Object> values) {
