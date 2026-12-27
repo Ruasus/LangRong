@@ -6,6 +6,7 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 
 import me.ruasus.lrcore.common.external.format.StringFormat;
+import me.ruasus.lrcore.common.external.utils.Perms;
 
 public final class CommandDispatcher {
   private final CommandNode root;
@@ -16,7 +17,7 @@ public final class CommandDispatcher {
 
   private boolean allowed(final Sender sender, final CommandNode node) {
     final String permission = node.permission();
-    return permission == null || sender.hasPermission(permission);
+    return permission == null || Perms.has(sender::hasPermission, permission);
   }
 
   public void execute(final Sender sender, final List<String> args) {
