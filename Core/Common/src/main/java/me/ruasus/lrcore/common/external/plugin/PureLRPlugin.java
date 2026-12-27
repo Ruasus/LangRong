@@ -206,6 +206,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   private void sendLifecycleMessage(final String path) {
+    if (fileDispatcher == null)
+      return;
     final YAMLConfigManager messages = fileDispatcher.getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
