@@ -19,12 +19,12 @@
 - Hook package: `common.internal.global.hook`. Check availability through `bootstrap.isPluginEnabled(...)`.
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
 
-### Player and command design (directions, verify in source)
+### Player and command design
 - Common `Sender` wrapper instead of `LRAudience` for command execution; `CommandDispatcher`/`CommandNode` operate on the invoking caller.
-- Final `Sender` contract is open. `LRPlayer getLRPlayer()` returns `null` for non-players; no `Optional` there until the sender design is complete.
+- `Sender.getLRPlayer()` returns `null` when the sender is not represented by a registered `LRPlayer`; handlers must explicitly check it before player-only logic.
 - Platform adapters wrap and retain the native source. Keep native types out of the common contract.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
-- First command API is narrow: `CommandNode.literal(String)`, `CommandNode.permission(String)`.
+- `CommandNode` in `Core/Common` now uses `Sender` for argument suggestions and handlers, extends `MapManager<String, CommandNode>`, and supports literal/argument children, permissions, and handlers. Dispatcher and platform adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
 ## 3. Config resources and file managers
