@@ -24,6 +24,7 @@
 - `Sender.getLRPlayer()` returns `null` when the sender is not represented by a registered `LRPlayer`; handlers must explicitly check it before player-only logic.
 - `BukkitSender` wraps Bukkit `CommandSender`; `PaperSender` extends it and overrides Adventure `Component` message delivery. Bungee and Velocity have their own sender adapters. Bukkit and Bungee `sendMessage` remain marked `// TODO Later`; Paper and Velocity forward messages.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
+- `LRPlayer` exposes `getAvatar()` and `getCurrentServer()` alongside `getPreviousServer()`. Bukkit derives the avatar from the player profile; Bungee reads the login profile texture; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxy platforms resolve the active server connection.
 - `CommandNode` in `Core/Common` uses `Sender` for argument suggestions and handlers, extends `MapManager<String, CommandNode>`, and supports literal/argument children, permissions, and handlers. `CommandDispatcher` uses `Sender` for execution/completion, preserves hierarchical wildcard permission checks, and uses `StringFormat.lower` for case normalization. Platform adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/player/context and MiniMessage design must not assume Bukkit.
 
