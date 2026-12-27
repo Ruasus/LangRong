@@ -12,10 +12,13 @@ import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
+import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
+import me.ruasus.lrcore.bungee.external.plugin.scheduler.BungeeSchedulerAdapter;
 
 public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   private LRPlugin plugin;
   private PluginLogger logger;
+  private final SchedulerAdapter scheduler = new BungeeSchedulerAdapter(this);
 
   @Override
   public Platform.Type getType() {
@@ -40,6 +43,14 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public SchedulerAdapter getScheduler() {
+    return scheduler;
   }
 
   @Override
