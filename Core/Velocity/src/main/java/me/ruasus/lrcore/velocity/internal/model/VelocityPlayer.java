@@ -36,8 +36,7 @@ public final class VelocityPlayer extends AbsPlayer<CoreVelocity, Player> {
    */
   @Override
   public final String getAvatar() {
-    final Player player = getSession();
-    return Avatars.get(getUUID(), player != null ? player.getGameProfile().getProperties().stream().filter(property -> property.getName().equals("textures")).map(GameProfile.Property::getValue).findFirst().orElse(null) : null);
+    return Avatars.get(getUUID(), getSession().getGameProfile().getProperties().stream().filter(property -> property.getName().equals("textures")).map(GameProfile.Property::getValue).findFirst().orElse(null));
   }
 
   /**
@@ -45,8 +44,7 @@ public final class VelocityPlayer extends AbsPlayer<CoreVelocity, Player> {
    */
   @Override
   public final LRServer getCurrentServer() {
-    final Player player = getSession();
-    return player != null ? player.getCurrentServer().map(connection -> getPlugin().getServerManager().getServer(connection.getServerInfo().getName())).orElse(null) : null;
+    return getSession().getCurrentServer().map(connection -> getPlugin().getServerManager().getServer(connection.getServerInfo().getName())).orElse(null);
   }
 
   /**
