@@ -8,7 +8,7 @@
 
 ## 2. Core architecture
 - `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?> `, and `PureEventBus<?> `.
-- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getResourceStream`.
+- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getResourceStream`.
 - Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
 - Hub supports Bukkit, Paper, and Purpur backend artifacts. Bungee/Velocity proxy modules and `common.internal.proxy.plugin.AbsHub` are removed; `Hub/Common` remains for `PureHub` and backend `AbsHub`.
@@ -21,8 +21,9 @@
 
 ### Player and command design
 - Common `Sender` wrapper instead of `LRAudience` for command execution; `CommandDispatcher`/`CommandNode` operate on the invoking caller.
-- `Sender.audienceResolver(String type)` supplies MiniMessage placeholders for the represented player and falls back to `<type>_name = Console` without an `LRPlayer`. Server placeholders are named `_previous_server` and `_current_server`.
+- `Sender.audienceResolver(String type)` supplies MiniMessage placeholders for the represented player and falls back to `<type>_name = System` without an `LRPlayer`. Server placeholders are named `_previous_server` and `_current_server`.
 - `Sender.getLRPlayer()` returns `null` when the sender is not represented by a registered `LRPlayer`; handlers must explicitly check it before player-only logic.
+- `getConsole()` returns the platform console wrapped in its platform `Sender` adapter. Paper and Velocity forward Adventure `Component` messages; Bukkit and Bungee `sendMessage` remain `// TODO Later`.
 - `BukkitSender` wraps Bukkit `CommandSender`; `PaperSender` extends it and overrides Adventure `Component` message delivery. Bungee and Velocity have their own sender adapters. Bukkit and Bungee `sendMessage` remain marked `// TODO Later`; Paper and Velocity forward messages.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
 - `LRPlayer` exposes `getAvatar()` and `getCurrentServer()` alongside `getPreviousServer()`. Bukkit derives the avatar from the player profile; Bungee reads the login profile texture; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxy platforms resolve the active server connection.
