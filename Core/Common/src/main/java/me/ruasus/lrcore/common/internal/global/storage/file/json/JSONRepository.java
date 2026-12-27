@@ -40,7 +40,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   public Optional<V> find(final K key) {
     lock.lock();
     try {
-      final JsonElement row = table(file.read()).get(keyString(schema.encodeKey(key)));
+      final JsonElement row = table(file.read()).get(keyString(getKeyValues(key)));
       return row != null && row.isJsonObject() ? Optional.of(decode(row.getAsJsonObject())) : Optional.empty();
     } finally {
       lock.unlock();
@@ -114,10 +114,18 @@ final class JSONRepository<K, V> implements Repository<K, V> {
       final Optional<V> current = find(key);
       if (current.isEmpty() || !condition.test(current.get()))
         return false;
-      final V updated = updater.apply(current.get());
-      if (encode(current.get()).equals(encode(updated)))
+      final Map<String, Object> previous = encode(current.get());
+      final Map<String, Object> updated = encode(updater.apply(current.get()));
+      final Schema.Key keyValues = getKeyValues(key);
+      if (!keyValues.equals(getKeyValues(previous)) || !keyValues.equals(getKeyValues(updated)))
+        throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
+      if (previous.equals(updated))
         return true;
-      upsert(updated);
+      final JsonObject root = file.read();
+      final JsonObject table = table(root);
+      table.add(keyString(keyValues), toRow(updated));
+      root.add(schema.name(), table);
+      file.write(root);
       return true;
     } finally {
       lock.unlock();
@@ -133,7 +141,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     try {
       final JsonObject root = file.read();
       final JsonObject table = table(root);
-      if (table.remove(keyString(schema.encodeKey(key))) == null)
+      if (table.remove(keyString(getKeyValues(key))) == null)
         return;
       root.add(schema.name(), table);
       file.write(root);
@@ -162,10 +170,17 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     return new Schema.Key(keys);
   }
 
+  private Schema.Key getKeyValues(final K key) {
+    final Schema.Key values = schema.encodeKey(key);
+    if (values.values().size() != schema.keyColumns().size())
+      throw new IllegalArgumentException("JSON key does not match schema: " + schema.name());
+    return values;
+  }
+
   private JsonObject toRow(final Map<String, Object> values) {
     final JsonObject row = new JsonObject();
     for (final Schema.Column column : schema.columns())
-      row.add(column.name(), toElement(values.get(column.name())));
+      row.add(column.name(), toElement(values.get(column.name()), column.type()));
     return row;
   }
 
@@ -180,18 +195,20 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     return GSON.toJson(key.values());
   }
 
-  private JsonElement toElement(final Object value) {
+  private JsonElement toElement(final Object value, final Class<?> type) {
     if (value == null)
       return JsonNull.INSTANCE;
-    if (value instanceof UUID uuid)
+    if (type == UUID.class && value instanceof UUID uuid)
       return new JsonPrimitive(uuid.toString());
-    if (value instanceof String string)
+    if (type == String.class && value instanceof String string)
       return new JsonPrimitive(string);
-    if (value instanceof Boolean bool)
+    if (type == Boolean.class && value instanceof Boolean bool)
       return new JsonPrimitive(bool);
-    if (value instanceof Number number)
+    if (type == Integer.class && value instanceof Integer number)
       return new JsonPrimitive(number);
-    throw new IllegalArgumentException("Unsupported JSON value type: " + value.getClass().getName());
+    if (type == Long.class && value instanceof Long number)
+      return new JsonPrimitive(number);
+    throw new IllegalArgumentException("Unsupported JSON value for column type: " + type.getName());
   }
 
   private Object fromElement(final Class<?> type, final JsonElement element) {
@@ -205,6 +222,8 @@ final class JSONRepository<K, V> implements Repository<K, V> {
       return element.getAsLong();
     if (type == Boolean.class)
       return element.getAsBoolean();
-    return element.getAsString();
+    if (type == String.class)
+      return element.getAsString();
+    throw new IllegalArgumentException("Unsupported JSON column type: " + type.getName());
   }
 }
