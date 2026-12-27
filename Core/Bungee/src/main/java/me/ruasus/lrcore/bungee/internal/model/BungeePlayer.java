@@ -68,10 +68,7 @@ public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
    */
   @Override
   public final LRServer getCurrentServer() {
-    final ProxiedPlayer player = getSession();
-    if (player == null)
-      return null;
-    final Server server = player.getServer();
+    final Server server = getSession().getServer();
     return server != null ? getPlugin().getServerManager().getServer(server.getInfo().getName()) : null;
   }
 
