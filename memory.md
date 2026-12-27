@@ -55,6 +55,7 @@
 - Schema evolution uses explicit, ordered, versioned migrations. Never infer destructive changes, conversions, renames, or transformations.
 - MessageBus is independent of the repository abstraction. It may use Core-managed pool resources, but owns reconnect, subscriptions, dedicated connections, reload, and shutdown behavior, coordinated by Core.
 - `Method.Type` remains the built-in backend identifier. Add enum values for new built-in methods rather than introducing a second identifier type without a demonstrated need.
+- Built-in file methods are JSON and YAML; embedded methods are H2 and SQLite; relational methods are MariaDB, MySQL, and PostgreSQL.
 - Provider registration is centralized in Core's internal registry. Do not expose internal storage registries to 3RD. A public provider SPI for 3RD is deferred and requires an explicit API design.
 
 ### Implementation targets and open details
@@ -83,7 +84,6 @@
 - `SQLStorage` and `SQLRepository` provide the SQL storage and repository implementation. Core registers H2, SQLite, MariaDB, MySQL, and PostgreSQL providers.
 - `FileStorageProviders` registers JSON and YAML. `JSONStorage`/`YAMLStorage` implement `Storage`; their repository implementations provide find, find-all, insert-if-absent, upsert, conditional update, and delete.
 - `JSONFile`/`YAMLFile` are initialized lazily on the first schema registration, so creating a storage handle in the synchronous plugin-enable lifecycle does not read the data file. File access and repository operations still need to be invoked on an appropriate non-main thread by callers.
-- HOCON and TOML remain unregistered file formats. Repository schema migrations/versioning and remaining type mapping details are still open.
 - `PureCore.registerStorageProviders` remains an extension hook for additional providers; built-in providers are registered in `onPreEnable()`.
 
 ## 5. Legacy evidence (`d7282fb`)
