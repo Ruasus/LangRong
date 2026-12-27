@@ -208,7 +208,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private boolean compareAndSet(final K key, final Map<String, Object> previous, final Map<String, Object> updated) throws SQLException {
-    final List<Schema.Column> columns = schema.columns();
+    final List<Schema.Column> columns = schema.columns().stream().filter(column -> !schema.keyColumns().contains(column.name())).toList();
     final String assignments = String.join(", ", columns.stream().map(column -> dialect.quote(column.name()) + " = ?").toList());
     final List<String> conditions = new ArrayList<>();
     for (final Schema.Column column : columns) {
