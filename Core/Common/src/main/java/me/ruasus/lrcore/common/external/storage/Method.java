@@ -7,9 +7,7 @@ public interface Method {
     H2(Category.EMBEDDED),
     SQLITE(Category.EMBEDDED),
     JSON(Category.FILE),
-    HOCON(Category.FILE),
     YAML(Category.FILE),
-    TOML(Category.FILE),
     MARIADB(Category.RELATIONAL),
     MYSQL(Category.RELATIONAL),
     POSTGRESQL(Category.RELATIONAL);
