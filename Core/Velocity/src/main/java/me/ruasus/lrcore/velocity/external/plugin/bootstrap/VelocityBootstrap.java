@@ -25,7 +25,7 @@ import me.ruasus.lrcore.velocity.external.plugin.scheduler.VelocitySchedulerAdap
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
   private final PluginLogger logger;
-  private SchedulerAdapter scheduler;
+  private final SchedulerAdapter scheduler;
 
   @Inject
   @DataDirectory
@@ -40,6 +40,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Inject
   public VelocityBootstrap(Logger logger) {
     this.logger = new Slf4jLogger(logger);
+    this.scheduler = new VelocitySchedulerAdapter(this);
   }
 
   @Override
@@ -81,8 +82,6 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
    */
   @Override
   public SchedulerAdapter getScheduler() {
-    if (scheduler == null)
-      scheduler = new VelocitySchedulerAdapter(this);
     return scheduler;
   }
 
