@@ -232,7 +232,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private List<Object> getKeyValues(final K key) {
-    return getKeyValues(schema.encodeKey(key).values());
+    return SchemaValidator.validateKey(schema, schema.encodeKey(key)).values();
   }
 
   private List<Object> getKeyValues(final Map<String, Object> values) {
@@ -240,12 +240,6 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     if (keys.stream().anyMatch(Objects::isNull))
       throw new IllegalArgumentException("SQL primary keys cannot be null: " + schema.name());
     return keys;
-  }
-
-  private List<Object> getKeyValues(final List<Object> values) {
-    if (values.size() != schema.keyColumns().size() || values.stream().anyMatch(Objects::isNull))
-      throw new IllegalArgumentException("SQL key does not match schema: " + schema.name());
-    return values;
   }
 
   private String getColumns() {
