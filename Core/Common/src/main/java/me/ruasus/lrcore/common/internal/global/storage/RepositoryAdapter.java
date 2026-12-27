@@ -5,18 +5,33 @@ import java.util.Optional;
 import java.util.concurrent.locks.Lock;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
+import me.ruasus.lrcore.common.external.storage.Schema;
 
 final class RepositoryAdapter<K, V> implements Repository<K, V> {
   private final Lock lock;
-  private final Supplier<Repository<K, V>> repository;
+  private final Schema<K, V> schema;
+  private Repository<K, V> repository;
 
-  RepositoryAdapter(final Lock lock, final Supplier<Repository<K, V>> repository) {
+  RepositoryAdapter(final Lock lock, final Schema<K, V> schema, final Repository<K, V> repository) {
     this.lock = lock;
+    this.schema = schema;
     this.repository = repository;
+  }
+
+  Schema<K, V> getSchema() {
+    return schema;
+  }
+
+  @SuppressWarnings("unchecked")
+  void replace(final Repository<?, ?> repository) {
+    this.repository = (Repository<K, V>) repository;
+  }
+
+  void close() {
+    repository = null;
   }
 
   /**
@@ -76,7 +91,9 @@ final class RepositoryAdapter<K, V> implements Repository<K, V> {
   private <T> T use(final Function<Repository<K, V>, T> action) {
     lock.lock();
     try {
-      return action.apply(repository.get());
+      if (repository == null)
+        throw new IllegalStateException("Storage is closed.");
+      return action.apply(repository);
     } finally {
       lock.unlock();
     }
