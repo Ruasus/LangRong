@@ -37,7 +37,7 @@ final class JSONFile {
       if (data != null)
         return data;
       throw new IOException("Storage file is not a valid JSON object.");
-    } catch (IOException e) {
+    } catch (IOException | RuntimeException e) {
       throw new StorageException("Failed to load JSON storage: " + path, e);
     }
   }
