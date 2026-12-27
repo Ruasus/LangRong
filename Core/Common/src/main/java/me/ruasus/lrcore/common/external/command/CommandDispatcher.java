@@ -2,7 +2,8 @@ package me.ruasus.lrcore.common.external.command;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+
+import me.ruasus.lrcore.common.external.format.StringFormat;
 
 public final class CommandDispatcher {
   private final CommandNode root;
@@ -16,14 +17,14 @@ public final class CommandDispatcher {
       return List.of();
     CommandNode node = root;
     for (int index = 0; index < args.size() - 1; index++) {
-      CommandNode child = node.children().get(args.get(index).toLowerCase(Locale.ROOT));
+      CommandNode child = node.children().get(StringFormat.lower(args.get(index)));
       if (child == null)
         child = node.argumentChild();
       if (child == null || !allowed(sender, child))
         return List.of();
       node = child;
     }
-    String partial = args.isEmpty() ? "" : args.get(args.size() - 1).toLowerCase(Locale.ROOT);
+    String partial = args.isEmpty() ? "" : StringFormat.lower(args.get(args.size() - 1));
     List<String> suggestions = new ArrayList<>();
     for (CommandNode child : node.children().values())
       if (allowed(sender, child) && child.name().startsWith(partial))
@@ -32,7 +33,7 @@ public final class CommandDispatcher {
     if (argument == null || !allowed(sender, argument))
       return suggestions;
     for (String option : argument.suggestions().apply(sender, partial))
-      if (option.toLowerCase(Locale.ROOT).startsWith(partial))
+      if (StringFormat.lower(option).startsWith(partial))
         suggestions.add(option);
     return suggestions;
   }
@@ -48,7 +49,7 @@ public final class CommandDispatcher {
     int index = 0;
     while (index < args.size()) {
       String token = args.get(index);
-      CommandNode child = node.children().get(token.toLowerCase(Locale.ROOT));
+      CommandNode child = node.children().get(StringFormat.lower(token));
       if (child == null) {
         child = node.argumentChild();
         if (child == null)
