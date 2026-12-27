@@ -21,6 +21,20 @@ public interface LRPlayer {
   String getName();
 
   /**
+   * Gets the player's avatar URL.
+   *
+   * @return the avatar URL
+   */
+  String getAvatar();
+
+  /**
+   * Gets the server the player is currently connected to.
+   *
+   * @return the current server, or {@code null} if no current server is available
+   */
+  LRServer getCurrentServer();
+
+  /**
    * Gets the server the player was previously connected to.
    *
    * @return the previous server, or {@code null} if no previous server is available
