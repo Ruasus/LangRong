@@ -40,7 +40,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   @Inject
   public VelocityBootstrap(Logger logger) {
     this.logger = new Slf4jLogger(logger);
-    this.scheduler = new VelocitySchedulerAdapter(this);
+    scheduler = new VelocitySchedulerAdapter(this);
   }
 
   @Override
