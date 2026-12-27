@@ -12,8 +12,11 @@ import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 public final class PluginStorage {
   private PluginStorageManager manager;
   private Storage storage;
+  private boolean enabled;
 
   public synchronized Optional<Storage> getStorage(final LRPlugin plugin) {
+    if (!enabled || !plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
+      return Optional.empty();
     if (storage != null)
       return Optional.of(storage);
     final YAMLConfigManager config = getConfig(plugin);
@@ -31,8 +34,12 @@ public final class PluginStorage {
     return opened;
   }
 
-  public void enable(final LRPlugin plugin) {
-    getStorage(plugin);
+  public synchronized void enable(final LRPlugin plugin) {
+    enabled = true;
+    plugin.getBootstrap().getScheduler().executeAsync(() -> {
+      if (plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
+        getStorage(plugin);
+    });
   }
 
   public void onConfigReload(final LRPlugin plugin, final List<String> names) {
@@ -44,7 +51,7 @@ public final class PluginStorage {
   }
 
   public synchronized void reconcile(final LRPlugin plugin) {
-    if (!plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
+    if (!enabled || !plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
       return;
     final YAMLConfigManager config = getConfig(plugin);
     final Method.Type method = config == null ? null : getMethod(config);
@@ -59,6 +66,7 @@ public final class PluginStorage {
   }
 
   public synchronized void disable(final LRPlugin plugin) {
+    enabled = false;
     try {
       if (manager != null)
         manager.release(plugin);

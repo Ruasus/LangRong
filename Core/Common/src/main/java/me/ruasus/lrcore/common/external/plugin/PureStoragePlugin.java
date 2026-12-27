@@ -19,6 +19,7 @@ public abstract class PureStoragePlugin<B extends LRPluginBootstrap> extends Pur
    * Gets this plugin's storage.
    *
    * @return the plugin storage, or empty if no provider is registered for its configured method
+   * @apiNote Call this method off the platform main thread.
    */
   public final Optional<Storage> getStorage() {
     return storage.getStorage(this);
@@ -41,9 +42,7 @@ public abstract class PureStoragePlugin<B extends LRPluginBootstrap> extends Pur
   @Override
   public final void disable() {
     try {
-      onPreDisable();
-      onPostDisable();
-      sendLifecycleMessage("server.message.plugin_disabled");
+      super.disable();
     } finally {
       storage.disable(this);
     }

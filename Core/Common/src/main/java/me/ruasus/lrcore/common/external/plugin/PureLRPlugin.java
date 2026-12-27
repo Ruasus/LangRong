@@ -19,6 +19,7 @@ import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin {
   private final B bootstrap;
   private volatile FileDispatcher fileDispatcher;
+  private boolean disabled;
 
   /**
    * Creates a plugin bound to the supplied platform bootstrap.
@@ -48,15 +49,15 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   /**
    * {@inheritDoc}
    */
+  @Override
   public List<String> provideResources() {
     return new ArrayList<>(List.of("message.yml"));
   }
 
   /**
-   * Gets the file dispatcher.
-   *
-   * @return the file dispatcher, or {@code null} if the plugin has not been loaded
+   * {@inheritDoc}
    */
+  @Override
   public final FileDispatcher getFileDispatcher() {
     return fileDispatcher;
   }
@@ -109,7 +110,10 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
-  public void disable() {
+  public synchronized void disable() {
+    if (disabled)
+      return;
+    disabled = true;
     onPreDisable();
     onPostDisable();
     sendLifecycleMessage("server.message.plugin_disabled");
