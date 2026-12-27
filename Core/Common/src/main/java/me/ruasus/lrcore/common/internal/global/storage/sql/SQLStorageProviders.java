@@ -1,9 +1,10 @@
 package me.ruasus.lrcore.common.internal.global.storage.sql;
 
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 import com.zaxxer.hikari.HikariConfig;
 
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
@@ -32,9 +33,9 @@ public final class SQLStorageProviders {
   }
 
   private static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig,
-      final Method.Type method, final Function<ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
+      final Method.Type method, final BiFunction<LRPlugin, ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
     factory.register(method, (plugin, config) -> {
-      final HikariConfig hikari = connectionFactory.apply(config);
+      final HikariConfig hikari = connectionFactory.apply(plugin, config);
       hikari.setMaximumPoolSize(coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
       hikari.setMinimumIdle(coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
       hikari.setConnectionTimeout(coreConfig.getLong("config", "storage.data.pool.connection_timeout", 5000));
