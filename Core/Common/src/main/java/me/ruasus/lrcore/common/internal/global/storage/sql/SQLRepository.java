@@ -70,12 +70,12 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   @Override
   public boolean insertIfAbsent(final V value) {
     final Map<String, Object> values = encode(value);
-    getKeyValues(values);
+    final List<Object> keyValues = getKeyValues(values);
     try {
       insert(values);
       return true;
     } catch (final SQLException exception) {
-      if (isConstraintViolation(exception))
+      if (isConstraintViolation(exception) && exists(keyValues))
         return false;
       throw failure(exception);
     }
@@ -89,13 +89,13 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     final Map<String, Object> values = encode(value);
     final List<Object> keyValues = getKeyValues(values);
     while (true) {
+      if (updateValues(values, keyValues))
+        return;
       try {
-        if (updateValues(values, keyValues))
-          return;
         insert(values);
         return;
       } catch (final SQLException exception) {
-        if (!isConstraintViolation(exception))
+        if (!isConstraintViolation(exception) || !exists(keyValues))
           throw failure(exception);
       }
     }
@@ -106,6 +106,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
    */
   @Override
   public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
+    final List<Object> keyValues = getKeyValues(key);
     while (true) {
       final Optional<V> current = find(key);
       if (current.isEmpty() || !condition.test(current.get()))
@@ -113,6 +114,8 @@ final class SQLRepository<K, V> implements Repository<K, V> {
 
       final Map<String, Object> previous = encode(current.get());
       final Map<String, Object> updated = encode(updater.apply(current.get()));
+      if (!keyValues.equals(getKeyValues(previous)) || !keyValues.equals(getKeyValues(updated)))
+        throw new IllegalArgumentException("An update cannot change primary key values: " + schema.name());
       if (previous.equals(updated))
         return true;
       try {
@@ -180,6 +183,16 @@ final class SQLRepository<K, V> implements Repository<K, V> {
     }
   }
 
+  private boolean exists(final List<Object> keyValues) throws SQLException {
+    final String sql = "SELECT 1 FROM " + table + " WHERE " + getKeyCondition();
+    try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      bind(statement, keyValues);
+      try (ResultSet result = statement.executeQuery()) {
+        return result.next();
+      }
+    }
+  }
+
   private boolean compareAndSet(final K key, final Map<String, Object> previous, final Map<String, Object> updated) throws SQLException {
     final List<Schema.Column> columns = schema.columns();
     final String assignments = String.join(", ", columns.stream().map(column -> dialect.quote(column.name()) + " = ?").toList());
@@ -220,17 +233,20 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private List<Object> getKeyValues(final K key) {
-    final List<Object> values = schema.encodeKey(key).values();
-    if (values.size() != schema.keyColumns().size())
-      throw new IllegalArgumentException("SQL key does not match schema: " + schema.name());
-    return values;
+    return getKeyValues(schema.encodeKey(key).values());
   }
 
   private List<Object> getKeyValues(final Map<String, Object> values) {
     final List<Object> keys = schema.keyColumns().stream().map(values::get).toList();
-    if (keys.stream().anyMatch(value -> value == null))
+    if (keys.stream().anyMatch(Objects::isNull))
       throw new IllegalArgumentException("SQL primary keys cannot be null: " + schema.name());
     return keys;
+  }
+
+  private List<Object> getKeyValues(final List<Object> values) {
+    if (values.size() != schema.keyColumns().size() || values.stream().anyMatch(Objects::isNull))
+      throw new IllegalArgumentException("SQL key does not match schema: " + schema.name());
+    return values;
   }
 
   private String getColumns() {
