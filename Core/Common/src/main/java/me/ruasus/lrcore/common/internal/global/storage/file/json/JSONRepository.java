@@ -1,0 +1,210 @@
+package me.ruasus.lrcore.common.internal.global.storage.file.json;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+
+import me.ruasus.lrcore.common.external.storage.Repository;
+import me.ruasus.lrcore.common.external.storage.Schema;
+
+final class JSONRepository<K, V> implements Repository<K, V> {
+  private static final Gson GSON = new Gson();
+
+  private final JSONFile file;
+  private final ReentrantLock lock;
+  private final Schema<K, V> schema;
+
+  JSONRepository(final JSONFile file, final ReentrantLock lock, final Schema<K, V> schema) {
+    this.file = file;
+    this.lock = lock;
+    this.schema = schema;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public Optional<V> find(final K key) {
+    lock.lock();
+    try {
+      final JsonElement row = table(file.read()).get(keyString(schema.encodeKey(key)));
+      return row != null && row.isJsonObject() ? Optional.of(decode(row.getAsJsonObject())) : Optional.empty();
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public List<V> findAll() {
+    lock.lock();
+    try {
+      final List<V> values = new ArrayList<>();
+      for (final Map.Entry<String, JsonElement> entry : table(file.read()).entrySet())
+        values.add(decode(entry.getValue().getAsJsonObject()));
+      return values;
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public boolean insertIfAbsent(final V value) {
+    lock.lock();
+    try {
+      final Map<String, Object> values = encode(value);
+      final String key = keyString(getKeyValues(values));
+      final JsonObject root = file.read();
+      final JsonObject table = table(root);
+      if (table.has(key))
+        return false;
+      table.add(key, toRow(values));
+      root.add(schema.name(), table);
+      file.write(root);
+      return true;
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void upsert(final V value) {
+    lock.lock();
+    try {
+      final Map<String, Object> values = encode(value);
+      final String key = keyString(getKeyValues(values));
+      final JsonObject root = file.read();
+      final JsonObject table = table(root);
+      table.add(key, toRow(values));
+      root.add(schema.name(), table);
+      file.write(root);
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
+    lock.lock();
+    try {
+      final Optional<V> current = find(key);
+      if (current.isEmpty() || !condition.test(current.get()))
+        return false;
+      final V updated = updater.apply(current.get());
+      if (encode(current.get()).equals(encode(updated)))
+        return true;
+      upsert(updated);
+      return true;
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void delete(final K key) {
+    lock.lock();
+    try {
+      final JsonObject root = file.read();
+      final JsonObject table = table(root);
+      if (table.remove(keyString(schema.encodeKey(key))) == null)
+        return;
+      root.add(schema.name(), table);
+      file.write(root);
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  private JsonObject table(final JsonObject root) {
+    final JsonElement table = root.get(schema.name());
+    return table != null && table.isJsonObject() ? table.getAsJsonObject() : new JsonObject();
+  }
+
+  private Map<String, Object> encode(final V value) {
+    final Map<String, Object> values = schema.encode(value);
+    for (final Schema.Column column : schema.columns())
+      if (!values.containsKey(column.name()))
+        throw new IllegalArgumentException("Missing encoded JSON column: " + column.name());
+    return values;
+  }
+
+  private Schema.Key getKeyValues(final Map<String, Object> values) {
+    final List<Object> keys = schema.keyColumns().stream().map(values::get).toList();
+    if (keys.stream().anyMatch(Objects::isNull))
+      throw new IllegalArgumentException("JSON primary keys cannot be null: " + schema.name());
+    return new Schema.Key(keys);
+  }
+
+  private JsonObject toRow(final Map<String, Object> values) {
+    final JsonObject row = new JsonObject();
+    for (final Schema.Column column : schema.columns())
+      row.add(column.name(), toElement(values.get(column.name())));
+    return row;
+  }
+
+  private V decode(final JsonObject row) {
+    final Map<String, Object> values = new LinkedHashMap<>();
+    for (final Schema.Column column : schema.columns())
+      values.put(column.name(), fromElement(column.type(), row.get(column.name())));
+    return schema.decode(values);
+  }
+
+  private String keyString(final Schema.Key key) {
+    return GSON.toJson(key.values());
+  }
+
+  private JsonElement toElement(final Object value) {
+    if (value == null)
+      return JsonNull.INSTANCE;
+    if (value instanceof UUID uuid)
+      return new JsonPrimitive(uuid.toString());
+    if (value instanceof String string)
+      return new JsonPrimitive(string);
+    if (value instanceof Boolean bool)
+      return new JsonPrimitive(bool);
+    if (value instanceof Number number)
+      return new JsonPrimitive(number);
+    throw new IllegalArgumentException("Unsupported JSON value type: " + value.getClass().getName());
+  }
+
+  private Object fromElement(final Class<?> type, final JsonElement element) {
+    if (element == null || element.isJsonNull())
+      return null;
+    if (type == UUID.class)
+      return UUID.fromString(element.getAsString());
+    if (type == Integer.class)
+      return element.getAsInt();
+    if (type == Long.class)
+      return element.getAsLong();
+    if (type == Boolean.class)
+      return element.getAsBoolean();
+    return element.getAsString();
+  }
+}
