@@ -14,6 +14,7 @@
 - Hub `Common` is justified by shared behavior such as `getPluginName()`. Do not force Paper/Purpur through Bukkit when they need distinct overrides.
 
 ### Events and hooks
+- Player lifecycle event API porting is in progress. `LRPlayerJoinEvent` now exists in `Core/API`; its implementation and switch/quit event contracts remain pending.
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
 - Hook package: `common.internal.global.hook`. Check availability through `bootstrap.isPluginEnabled(...)`.
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
