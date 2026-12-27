@@ -2,8 +2,6 @@ package me.ruasus.lrcore.velocity.external.plugin.scheduler;
 
 import java.util.concurrent.Executor;
 
-import com.velocitypowered.api.proxy.ProxyServer;
-
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 
