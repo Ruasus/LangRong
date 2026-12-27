@@ -19,6 +19,7 @@ import com.google.gson.JsonPrimitive;
 
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
+import me.ruasus.lrcore.common.external.storage.StorageException;
 import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 final class JSONRepository<K, V> implements Repository<K, V> {
@@ -42,7 +43,11 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     lock.lock();
     try {
       final JsonElement row = table(file.read()).get(keyString(getKeyValues(key)));
-      return row != null && row.isJsonObject() ? Optional.of(decode(row.getAsJsonObject())) : Optional.empty();
+      if (row == null)
+        return Optional.empty();
+      if (!row.isJsonObject())
+        throw new StorageException("Invalid JSON row in schema: " + schema.name(), null);
+      return Optional.of(decode(row.getAsJsonObject()));
     } finally {
       lock.unlock();
     }
@@ -56,8 +61,11 @@ final class JSONRepository<K, V> implements Repository<K, V> {
     lock.lock();
     try {
       final List<V> values = new ArrayList<>();
-      for (final Map.Entry<String, JsonElement> entry : table(file.read()).entrySet())
+      for (final Map.Entry<String, JsonElement> entry : table(file.read()).entrySet()) {
+        if (!entry.getValue().isJsonObject())
+          throw new StorageException("Invalid JSON row in schema: " + schema.name(), null);
         values.add(decode(entry.getValue().getAsJsonObject()));
+      }
       return values;
     } finally {
       lock.unlock();
@@ -159,7 +167,11 @@ final class JSONRepository<K, V> implements Repository<K, V> {
 
   private JsonObject table(final JsonObject root) {
     final JsonElement table = root.get(schema.name());
-    return table != null && table.isJsonObject() ? table.getAsJsonObject() : new JsonObject();
+    if (table == null)
+      return new JsonObject();
+    if (!table.isJsonObject())
+      throw new StorageException("Invalid JSON table in schema: " + schema.name(), null);
+    return table.getAsJsonObject();
   }
 
   private Map<String, Object> encode(final V value) {
