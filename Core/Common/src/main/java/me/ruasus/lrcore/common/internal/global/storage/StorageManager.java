@@ -26,16 +26,6 @@ public final class StorageManager {
     return Optional.empty();
   }
 
-  public synchronized void replace(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
-    ensureOpen();
-    final StorageHandle storage = storages.get(plugin);
-    if (storage == null)
-      throw new IllegalStateException("Storage is not open for this plugin.");
-    if (!factory.supports(method))
-      throw new IllegalStateException("No storage provider registered for method: " + method);
-    storage.replace(factory.create(method, plugin, config));
-  }
-
   public synchronized Optional<StorageHandle> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
     if (closed)
       return Optional.empty();
