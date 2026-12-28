@@ -16,18 +16,23 @@ import me.ruasus.lrcore.common.external.storage.Storage;
 public final class StorageHandle extends MapManager<String, Repository<?, ?>> implements Storage {
   private final LRPlugin plugin;
   private final ConfigDispatcher dispatcher;
+  private final ConfigDispatcher coreDispatcher;
   private final PureStorageManager storageManager;
   private final ReadWriteLock lock = new ReentrantReadWriteLock();
   private final Runnable reloadListener = this::reload;
   private Storage storage;
   private volatile boolean closed;
 
-  public StorageHandle(final LRPlugin plugin, final ConfigDispatcher dispatcher, final PureStorageManager storageManager, final Storage storage) {
+  public StorageHandle(final LRPlugin plugin, final ConfigDispatcher dispatcher, final ConfigDispatcher coreDispatcher,
+      final PureStorageManager storageManager, final Storage storage) {
     this.plugin = plugin;
     this.dispatcher = dispatcher;
+    this.coreDispatcher = coreDispatcher;
     this.storageManager = storageManager;
     this.storage = storage;
     dispatcher.addReloadListener(reloadListener);
+    if (dispatcher != coreDispatcher)
+      coreDispatcher.addReloadListener(reloadListener);
   }
 
   private void reload() {
@@ -112,6 +117,8 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
   public void close() {
     closed = true;
     dispatcher.removeReloadListener(reloadListener);
+    if (dispatcher != coreDispatcher)
+      coreDispatcher.removeReloadListener(reloadListener);
     lock.writeLock().lock();
     try {
       forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).close());
