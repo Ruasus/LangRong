@@ -14,13 +14,9 @@ public final class LRProvider {
    * Gets the currently registered core instance.
    *
    * @return the loaded core instance
-   * @throws IllegalStateException if the core has not been loaded
    */
   public static LRCore get() {
-    LRCore current = instance;
-    if (current != null)
-      return current;
-    throw new IllegalStateException("LRCore is not loaded.");
+    return instance;
   }
 
   /**
