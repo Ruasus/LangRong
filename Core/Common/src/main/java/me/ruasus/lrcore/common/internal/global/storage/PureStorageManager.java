@@ -19,7 +19,6 @@ import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 public final class PureStorageManager implements StorageManager {
   private final StorageFactory factory = new ImplStorageFactory();
   private final ConnectionPoolRegistry pools = new ConnectionPoolRegistry();
-  private boolean closed;
 
   public void registerProviders(final ConfigReader config, final Consumer<StorageFactory> registrar) {
     SQLStorageProviders.register(factory, pools, config);
@@ -42,8 +41,6 @@ public final class PureStorageManager implements StorageManager {
   }
 
   synchronized Optional<Storage> createBackend(final LRPlugin plugin) {
-    if (closed)
-      return Optional.empty();
     final ConfigDispatcher dispatcher = plugin.getConfigDispatcher();
     final YAMLConfigManager config = dispatcher == null ? null : dispatcher.getManager(YAMLConfigManager.class);
     final String name = config == null ? null : config.getString("config", "storage.method", null);
@@ -60,10 +57,7 @@ public final class PureStorageManager implements StorageManager {
     return Optional.of(factory.create(method, plugin, config));
   }
 
-  public synchronized void close() {
-    if (closed)
-      return;
-    closed = true;
+  public void close() {
     pools.close();
   }
 }
