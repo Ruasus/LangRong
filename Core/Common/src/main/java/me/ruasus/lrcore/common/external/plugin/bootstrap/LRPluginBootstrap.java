@@ -56,6 +56,13 @@ public interface LRPluginBootstrap {
   Sender getConsole();
 
   /**
+   * Registers a platform-native event listener for this plugin.
+   *
+   * @param listener the platform-native listener instance
+   */
+  void registerListener(Object listener);
+
+  /**
    * Gets the platform scheduler adapter.
    *
    * @return the scheduler adapter
