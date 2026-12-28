@@ -28,14 +28,28 @@ public interface Schema<K, V> {
 
   /**
    * Encodes a key into values ordered exactly like {@link #keyColumns()}.
+   * The result must be deterministic and match the primary-key values produced by {@link #encode(Object)}.
    *
    * @param key the repository key
    * @return the ordered, non-null primary-key values
    */
   Key encodeKey(K key);
 
+  /**
+   * Encodes every declared column using its declared Java type. Primary-key values must match
+   * {@link #encodeKey(Object)} for the key represented by this value.
+   *
+   * @param value the value to encode
+   * @return the encoded column values
+   */
   Map<String, Object> encode(V value);
 
+  /**
+   * Decodes the column values produced by {@link #encode(Object)}.
+   *
+   * @param row the encoded column values
+   * @return the decoded value
+   */
   V decode(Map<String, Object> row);
 
   record Column(String name, Class<?> type) {}
