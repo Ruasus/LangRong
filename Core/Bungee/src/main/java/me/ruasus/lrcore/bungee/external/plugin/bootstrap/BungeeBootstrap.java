@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import net.md_5.bungee.api.ProxyServer;
+import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
@@ -50,6 +51,14 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   @Override
   public Sender getConsole() {
     return new BungeeSender(ProxyServer.getInstance().getConsole(), plugin);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void registerListener(final Object listener) {
+    ProxyServer.getInstance().getPluginManager().registerListener(this, (Listener) listener);
   }
 
   /**
