@@ -56,7 +56,7 @@
 
 ## 3. Config resources and file managers
 
-- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` supports reload subscriptions, and storage handles subscribe directly rather than making plugins implement a listener.
+- `provideResources()` returns `ArrayList<String>` on the plugin contract and overrides so `StringFormat.concat` can append in place. Entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` supports reload subscriptions, and storage handles subscribe directly rather than making plugins implement a listener.
 - `ConfigDispatcher` creates a manager only when a matching resource exists.
 - `PureConfigManager<T>`: `MapManager<String, Snapshot<T>>`, parsing, template sync, load/reload.
 - Sync restores missing static keys in template order and preserves/reports extra keys. Dynamic missing keys are not inserted; dynamic extras are not warned.
@@ -96,7 +96,7 @@
 - Unregister releases only in-memory registrations/resources, never persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
 - Repository and storage registration calls are synchronous and may block; schedule them off the main thread via `SchedulerAdapter`. Do not assume storage and platform executors are the same.
-- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`.
+- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`. Schema validation runs once at `StorageHandle.register()`, not again inside each backend's `Storage.register()`.
 - `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, YAML support composite keys; `SchemaValidator` checks shape, encoded values, key count, non-nullness, key types.
 - SQL factories connect to the configured URL. H2 uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` with a single-connection pool. Database provisioning policy is not designed.
 - `Schema`/`Repository` expose no migration/version operations; migration is unimplemented. Runtime replacement is done by `StorageHandle`.
