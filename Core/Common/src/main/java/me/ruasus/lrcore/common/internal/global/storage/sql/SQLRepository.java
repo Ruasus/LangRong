@@ -72,13 +72,16 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   public boolean insertIfAbsent(final V value) {
     final Map<String, Object> values = encode(value);
     final List<Object> keyValues = getKeyValues(values);
-    try {
-      insert(values);
-      return true;
-    } catch (final SQLException exception) {
-      if (isConstraintViolation(exception) && exists(keyValues))
-        return false;
-      throw failure(exception);
+    while (true) {
+      try {
+        insert(values);
+        return true;
+      } catch (final SQLException exception) {
+        if (!isConstraintViolation(exception))
+          throw failure(exception);
+        if (exists(keyValues))
+          return false;
+      }
     }
   }
 
@@ -102,8 +105,10 @@ final class SQLRepository<K, V> implements Repository<K, V> {
         insert(values);
         return;
       } catch (final SQLException exception) {
-        if (!isConstraintViolation(exception) || !exists(keyValues))
+        if (!isConstraintViolation(exception))
           throw failure(exception);
+        if (exists(keyValues))
+          continue;
       }
     }
   }
