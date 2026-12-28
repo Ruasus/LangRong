@@ -6,17 +6,16 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
-import me.ruasus.lrcore.common.external.listener.PureListener;
-import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
-public class BukkitListener extends PureListener implements Listener {
-  public BukkitListener(LRPlugin plugin) {
-    super(plugin);
+public class BukkitListener implements Listener {
+  private final CoreBukkit plugin;
+
+  public BukkitListener(CoreBukkit plugin) {
+    this.plugin = plugin;
   }
 
   @EventHandler
   public void onPlayerJoin(PlayerJoinEvent event) {
-    final CoreBukkit plugin = (CoreBukkit) getPlugin();
     plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new BukkitPlayer(plugin, event.getPlayer()));
   }
 }
