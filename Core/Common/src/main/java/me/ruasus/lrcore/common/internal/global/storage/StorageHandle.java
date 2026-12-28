@@ -109,8 +109,6 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
    */
   @Override
   public void close() {
-    if (closed)
-      return;
     closed = true;
     dispatcher.removeReloadListener(reloadListener);
     lock.writeLock().lock();
