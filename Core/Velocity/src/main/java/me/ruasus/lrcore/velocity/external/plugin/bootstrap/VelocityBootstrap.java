@@ -84,6 +84,11 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   }
 
   @Override
+  public void unregisterListener() {
+    proxy.getEventManager().unregisterListeners(this);
+  }
+
+  @Override
   public InputStream getResourceStream(String name) {
     return getClass().getClassLoader().getResourceAsStream(name);
   }
