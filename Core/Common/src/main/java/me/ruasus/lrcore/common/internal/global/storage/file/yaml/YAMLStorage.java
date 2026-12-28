@@ -20,7 +20,7 @@ public final class YAMLStorage implements Storage {
    * {@inheritDoc}
    */
   @Override
-  public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+  public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
     if (file == null)
       file = new YAMLFile(plugin);
     return new YAMLRepository<>(file, lock, schema);
