@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.kyori.adventure.text.minimessage.MiniMessage;
-
 import me.ruasus.lrcore.common.external.api.LRProvider;
-import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
@@ -136,7 +133,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       }
     });
     onPostEnable();
-    sendLifecycleMessage("server.message.plugin_enabled");
+    bootstrap.getConsole().sendMessage("server.message.plugin_enabled");
   }
 
   /**
@@ -160,26 +157,13 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
-      sendLifecycleMessage("server.message.plugin_disabled");
+      bootstrap.getConsole().sendMessage("server.message.plugin_disabled");
     } finally {
       if (storage != null) {
         LRProvider.get().getStorageManager().release(this);
         storage = null;
       }
     }
-  }
-
-  protected final void sendLifecycleMessage(final String path) {
-    if (configDispatcher == null)
-      return;
-    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
-    if (messages == null)
-      return;
-    bootstrap.getConsole().sendMessage(
-      messages.getString("message", path, null),
-      messages.getString("message", "prefix", null),
-      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] ")
-    );
   }
 
   /**
