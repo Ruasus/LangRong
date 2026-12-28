@@ -14,6 +14,6 @@ public final class MariaDBConnectionFactory {
   }
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
-    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.Type.MARIADB, "mariadb://", "localhost:3306");
+    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.MARIADB, "mariadb://", "localhost:3306");
   }
 }
