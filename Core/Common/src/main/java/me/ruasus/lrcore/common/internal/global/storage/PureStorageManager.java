@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.StorageManager;
@@ -18,9 +18,11 @@ import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 public final class PureStorageManager implements StorageManager {
   private final StorageFactory factory = new ImplStorageFactory();
   private final ConnectionPoolRegistry pools = new ConnectionPoolRegistry();
+  private ConfigDispatcher coreDispatcher;
 
-  public void registerProviders(final ConfigReader config, final Consumer<StorageFactory> registrar) {
-    SQLStorageProviders.register(factory, pools, config);
+  public void registerProviders(final ConfigDispatcher dispatcher, final Consumer<StorageFactory> registrar) {
+    coreDispatcher = dispatcher;
+    SQLStorageProviders.register(factory, pools, dispatcher.getManager(YAMLConfigManager.class));
     FileStorageProviders.register(factory);
     registrar.accept(factory);
   }
@@ -31,7 +33,7 @@ public final class PureStorageManager implements StorageManager {
   @Override
   public Optional<Storage> create(final LRPlugin plugin) {
     synchronized (plugin) {
-      return createBackend(plugin).map(storage -> new StorageHandle(plugin, plugin.getConfigDispatcher(), this, storage));
+      return createBackend(plugin).map(storage -> new StorageHandle(plugin, plugin.getConfigDispatcher(), coreDispatcher, this, storage));
     }
   }
 
