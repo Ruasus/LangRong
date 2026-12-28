@@ -1,6 +1,6 @@
 package me.ruasus.lrdiscord.bungee.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrdiscord.common.internal.proxy.plugin.AbsDiscord;
 import me.ruasus.lrcore.bungee.external.plugin.bootstrap.BungeeBootstrap;
@@ -15,7 +15,7 @@ public final class DiscordBungee extends AbsDiscord<BungeeBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
