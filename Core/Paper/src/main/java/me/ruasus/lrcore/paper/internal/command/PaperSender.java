@@ -5,10 +5,11 @@ import org.bukkit.command.CommandSender;
 import net.kyori.adventure.text.Component;
 
 import me.ruasus.lrcore.bukkit.internal.command.BukkitSender;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class PaperSender extends BukkitSender {
-  public PaperSender(final CommandSender sender) {
-    super(sender);
+  public PaperSender(final CommandSender sender, final LRPlugin plugin) {
+    super(sender, plugin);
   }
 
   /**
