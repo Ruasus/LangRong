@@ -110,7 +110,7 @@
 - `FileStorageProviders` registers JSON and YAML (`JSONStorage`/`YAMLStorage`) with find, find-all, insert-if-absent, upsert, conditional update, delete.
 - `JSONFile`/`YAMLFile` initialize lazily on first schema registration. JSON uses copy-on-write; YAML uses immutable node-tree replacement. Both throw `StorageException` on malformed table/row shapes. Column types: String, UUID, Integer, Long, Boolean.
 - SQL upsert distinguishes primary-key races from other constraint violations; conditional update uses compare-and-set on non-key columns. Missing tables use `CREATE TABLE IF NOT EXISTS`; existing schemas are not migrated.
-- Bundled table prefixes: `lr_core_`, `lr_auth_`, `lr_discord_`, `lr_vanish_`; platform variants share. Template sync preserves existing user values.
+- Bundled table prefixes: `lr_core_`, `lr_discord_`, `lr_vanish_`; platform variants share. Template sync preserves existing user values.
 
 ## 5. Legacy evidence (`LangRong-old` `d7282fb`)
 
