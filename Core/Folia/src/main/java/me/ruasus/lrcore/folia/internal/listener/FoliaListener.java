@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.folia.internal.listener;
 
-import org.bukkit.event.Listener;
+import me.ruasus.lrcore.paper.internal.listener.PaperListener;
 
-public class FoliaListener implements Listener {
+public class FoliaListener extends PaperListener {
 }
