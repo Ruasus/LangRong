@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
-public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
+public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap, Listener {
   private LRPlugin plugin;
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BungeeSchedulerAdapter(this);
@@ -57,8 +57,8 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
    * {@inheritDoc}
    */
   @Override
-  public void registerListener(final Object listener) {
-    ProxyServer.getInstance().getPluginManager().registerListener(this, (Listener) listener);
+  public void registerListener() {
+    ProxyServer.getInstance().getPluginManager().registerListener(this, this);
   }
 
   /**
