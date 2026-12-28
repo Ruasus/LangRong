@@ -72,7 +72,7 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
 
   @Override
   public Sender getConsole() {
-    return new VelocitySender(proxy.getConsoleCommandSource());
+    return new VelocitySender(proxy.getConsoleCommandSource(), plugin);
   }
 
   @Override
