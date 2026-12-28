@@ -79,8 +79,8 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
    * {@inheritDoc}
    */
   @Override
-  public void registerListener(final Object listener) {
-    proxy.getEventManager().register(container, listener);
+  public void registerListener() {
+    proxy.getEventManager().register(container, this);
   }
 
   @Override
