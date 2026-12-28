@@ -55,9 +55,6 @@ public interface LRPluginBootstrap {
    */
   Sender getConsole();
 
-  /**
-   * Registers this bootstrap as a platform-native event listener.
-   */
   void registerListener();
 
   /**
