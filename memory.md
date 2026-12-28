@@ -69,7 +69,7 @@
 ### Accepted architecture decisions
 
 - Each INTER/CHILD owns an independent `Storage` instance/backend. No shared `Storage` facade, schema, repository, or backend runtime.
-- Each INTER chooses its `Method.Type` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's data directory.
+- Each INTER chooses its `Method` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's data directory.
 - Users who directly modify SQL data or storage files accept all consequences; LangRong need not detect or repair such damage.
 - Core owns SQL pools and lifecycle. Reuse a pool only when the full effective connection configuration matches.
 - A Hikari pool holds multiple JDBC connections. INTERs borrow through their own SQL storage and never own or close shared pools.
@@ -79,12 +79,12 @@
 - Each INTER holds a stable `StorageHandle` that caches repository adapters; hot-swap registers existing schemas in the replacement, then rebinds under a write lock. On registration failure, close the replacement and keep the old backend. The write lock drains in-flight operations before replacement/close. No implicit data migration.
 - Core tracks active handles and pools. INTER disable releases its storage and decrements the pool; Core shutdown releases the rest.
 - Reconcile on config reload and plugin lifecycle changes; no polling. No provider means no storage for that method.
-- `StorageManager` orchestrates creation, reconciliation, hot-swap, release. `StorageProviderRegistry`: `Method.Type` → `StorageProvider`. `StorageRegistry`: `LRPlugin` → `StorageHandle`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
-- `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`; `create` receives `(Method.Type, LRPlugin, ConfigReader)`. File backends need the plugin context; SQL may ignore it. Factory is not bound to one INTER's config.
+- `StorageManager` orchestrates creation, reconciliation, hot-swap, release. `StorageProviderRegistry`: `Method` → `StorageProvider`. `StorageRegistry`: `LRPlugin` → `StorageHandle`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
+- `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`; `create` receives `(Method, LRPlugin, ConfigReader)`. File backends need the plugin context; SQL may ignore it. Factory is not bound to one INTER's config.
 - Repositories provide atomic insert-if-absent, upsert, and conditional update on every backend. Predicates/updaters may rerun under SQL compare-and-set, must be side-effect-free, and cannot change primary keys.
 - Schema evolution uses explicit, ordered, versioned migrations; never infer destructive changes, conversions, renames, transformations.
 - MessageBus is independent of repositories; may use Core pools but owns reconnect, subscriptions, dedicated connections, reload, shutdown, coordinated by Core.
-- `Method.Type` is the built-in backend identifier; add enum values rather than a second identifier without demonstrated need.
+- `Method` is the built-in backend identifier; add enum values rather than a second identifier without demonstrated need.
 - File: JSON, YAML. Embedded: H2, SQLite. Relational: MariaDB, MySQL, PostgreSQL.
 - Provider registration is in Core's internal registry, not exposed to 3RD. A public 3RD provider SPI is deferred.
 
@@ -107,7 +107,7 @@
 
 - `PureLRPlugin` has one `Storage storage` field; reconciles on enable and config reload, releases on disable. `PureCore` owns one `StorageDispatcher` grouping provider registration, `StorageManager`, and SQL pools.
 - `StorageDispatcher` implements `PluginStorageManager`, reads the owning plugin's `config.yml`, delegates to `StorageManager`. `StorageManager` keeps `StorageHandle` internal and passes the `LRPlugin` to `StorageFactory.create`. Missing providers return `Optional.empty()`.
-- `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
+- `ImplStorageFactory` extends `MapManager<Method, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
 - `SQLStorage`/`SQLRepository` implement SQL; H2, SQLite, MariaDB, MySQL, PostgreSQL registered.
 - `FileStorageProviders` registers JSON and YAML (`JSONStorage`/`YAMLStorage`) with find, find-all, insert-if-absent, upsert, conditional update, delete.
 - `JSONFile`/`YAMLFile` initialize lazily on first schema registration. JSON uses copy-on-write; YAML uses immutable node-tree replacement. Both throw `StorageException` on malformed table/row shapes. Column types: String, UUID, Integer, Long, Boolean.
