@@ -25,19 +25,19 @@ public final class SQLStorageProviders {
   }
 
   public static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig) {
-    register(factory, pools, coreConfig, Method.Type.H2, H2ConnectionFactory::create, new H2Dialect());
-    register(factory, pools, coreConfig, Method.Type.SQLITE, SQLiteConnectionFactory::create, new SQLiteDialect());
-    register(factory, pools, coreConfig, Method.Type.MARIADB, MariaDBConnectionFactory::create, new MariaDBDialect());
-    register(factory, pools, coreConfig, Method.Type.MYSQL, MySQLConnectionFactory::create, new MySQLDialect());
-    register(factory, pools, coreConfig, Method.Type.POSTGRESQL, PostgreSQLConnectionFactory::create, new PostgreSQLDialect());
+    register(factory, pools, coreConfig, Method.H2, H2ConnectionFactory::create, new H2Dialect());
+    register(factory, pools, coreConfig, Method.SQLITE, SQLiteConnectionFactory::create, new SQLiteDialect());
+    register(factory, pools, coreConfig, Method.MARIADB, MariaDBConnectionFactory::create, new MariaDBDialect());
+    register(factory, pools, coreConfig, Method.MYSQL, MySQLConnectionFactory::create, new MySQLDialect());
+    register(factory, pools, coreConfig, Method.POSTGRESQL, PostgreSQLConnectionFactory::create, new PostgreSQLDialect());
   }
 
   private static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig,
-      final Method.Type method, final BiFunction<LRPlugin, ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
+      final Method method, final BiFunction<LRPlugin, ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
     factory.register(method, (plugin, config) -> {
       final HikariConfig hikari = connectionFactory.apply(plugin, config);
-      hikari.setMaximumPoolSize(method == Method.Type.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
-      hikari.setMinimumIdle(method == Method.Type.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
+      hikari.setMaximumPoolSize(method == Method.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
+      hikari.setMinimumIdle(method == Method.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
       hikari.setConnectionTimeout(coreConfig.getLong("config", "storage.data.pool.connection_timeout", 5000));
       hikari.setIdleTimeout(coreConfig.getLong("config", "storage.data.pool.idle_timeout", 600000));
       hikari.setMaxLifetime(coreConfig.getLong("config", "storage.data.pool.max_lifetime", 1800000));
