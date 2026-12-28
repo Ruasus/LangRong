@@ -9,12 +9,12 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 
-public final class ImplStorageFactory extends MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>> implements StorageFactory {
+public final class ImplStorageFactory extends MapManager<Method, BiFunction<LRPlugin, ConfigReader, Storage>> implements StorageFactory {
   /**
    * {@inheritDoc}
    */
   @Override
-  public void register(final Method.Type method, final BiFunction<LRPlugin, ConfigReader, Storage> provider) {
+  public void register(final Method method, final BiFunction<LRPlugin, ConfigReader, Storage> provider) {
     put(method, provider);
   }
 
@@ -22,7 +22,7 @@ public final class ImplStorageFactory extends MapManager<Method.Type, BiFunction
    * {@inheritDoc}
    */
   @Override
-  public boolean supports(final Method.Type method) {
+  public boolean supports(final Method method) {
     return contains(method);
   }
 
@@ -30,7 +30,7 @@ public final class ImplStorageFactory extends MapManager<Method.Type, BiFunction
    * {@inheritDoc}
    */
   @Override
-  public Storage create(final Method.Type method, final LRPlugin plugin, final ConfigReader config) {
+  public Storage create(final Method method, final LRPlugin plugin, final ConfigReader config) {
     final BiFunction<LRPlugin, ConfigReader, Storage> provider = get(method);
     if (provider != null)
       return provider.apply(plugin, config);
