@@ -20,7 +20,7 @@
 
 ### Events and hooks
 
-- Bukkit `BukkitListener` stores `CoreBukkit`, handles `PlayerJoinEvent`, and caches `BukkitPlayer` through `CoreBukkit.getPlayerManager().putPlayer`. Listener registration is not yet implemented. Startup online players are seeded in `CoreBukkit.setupManagers()`.
+- Bukkit `BukkitListener` stores `CoreBukkit`; `PlayerJoinEvent` caches `BukkitPlayer` and `PlayerQuitEvent` removes the UUID from the player manager. Bungee `BungeeListener` and Velocity `VelocityListener` similarly cache on `PostLoginEvent` and remove on `PlayerDisconnectEvent` / `DisconnectEvent`. Listener registration is not yet implemented. Startup online players are seeded in `CoreBukkit.setupManagers()`.
 - `LRPlayerJoinEvent`, `LRPlayerSwitchEvent`, `LRPlayerQuitEvent` have API interfaces in `Core/API` and implementations in `Core/Common` `common.internal.global.event.player`, exposing `LRPlayer` through `getPlayer()`.
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
 - `Hook`/`HookManager` are Core runtime components in `common.internal.global.hook`; external INTER contracts hold no hook implementations. Check availability through `bootstrap.isPluginEnabled(...)`.
