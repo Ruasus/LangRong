@@ -42,7 +42,7 @@ public final class PureStorageManager implements StorageManager {
   }
 
   synchronized Optional<Storage> createBackend(final LRPlugin plugin) {
-    if (closed || !plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
+    if (closed)
       return Optional.empty();
     final ConfigDispatcher dispatcher = plugin.getConfigDispatcher();
     final YAMLConfigManager config = dispatcher == null ? null : dispatcher.getManager(YAMLConfigManager.class);
