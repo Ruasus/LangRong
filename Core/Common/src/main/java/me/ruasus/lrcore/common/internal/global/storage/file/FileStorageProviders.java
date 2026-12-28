@@ -11,7 +11,7 @@ public final class FileStorageProviders {
   }
 
   public static void register(final StorageFactory factory) {
-    factory.register(Method.Type.JSON, (plugin, config) -> new JSONStorage(plugin));
-    factory.register(Method.Type.YAML, (plugin, config) -> new YAMLStorage(plugin));
+    factory.register(Method.JSON, (plugin, config) -> new JSONStorage(plugin));
+    factory.register(Method.YAML, (plugin, config) -> new YAMLStorage(plugin));
   }
 }
