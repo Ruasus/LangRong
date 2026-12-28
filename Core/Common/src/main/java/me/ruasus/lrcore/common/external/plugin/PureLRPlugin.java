@@ -6,8 +6,10 @@ import java.util.Optional;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import me.ruasus.lrcore.common.external.api.LRProvider;
+import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
@@ -167,6 +169,14 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
         storage = null;
       }
     }
+  }
+
+  public final void sendMessage(final Sender sender, final String path, final TagResolver... tags) {
+    if (configDispatcher == null)
+      return;
+    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
+    if (messages != null)
+      sender.sendMessage(messages.getString("message", path, null), messages.getString("message", "prefix", null), tags);
   }
 
   protected final void sendLifecycleMessage(final String path) {
