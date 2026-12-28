@@ -45,6 +45,14 @@ public interface Sender {
     );
   }
 
+  default TagResolver serverResolver(final LRServer server) {
+    return TagResolver.resolver(
+      Placeholder.unparsed("lr_server_id", server.getId()),
+      Placeholder.parsed("lr_server_display", server.getDisplay()),
+      Placeholder.parsed("lr_server_max_players", String.valueOf(server.getMaxPlayers()))
+    );
+  }
+
   default Optional<Component> parse(final String message, final String prefix, final TagResolver... tags) {
     if (message == null || message.isEmpty())
       return Optional.empty();
