@@ -32,11 +32,7 @@ public final class PureStorageManager implements StorageManager {
   @Override
   public Optional<Storage> create(final LRPlugin plugin) {
     synchronized (plugin) {
-      final Optional<Storage> storage = createBackend(plugin);
-      if (storage.isEmpty())
-        return Optional.empty();
-      final ConfigDispatcher dispatcher = plugin.getConfigDispatcher();
-      return Optional.of(new StorageHandle(plugin, dispatcher, this, storage.get()));
+      return createBackend(plugin).map(storage -> new StorageHandle(plugin, plugin.getConfigDispatcher(), this, storage));
     }
   }
 
