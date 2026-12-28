@@ -2,7 +2,6 @@ package me.ruasus.lrcore.common.internal.global.storage;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -26,7 +25,7 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
     this.plugin = plugin;
     this.dispatcher = dispatcher;
     this.storageManager = storageManager;
-    this.storage = Objects.requireNonNull(storage, "Storage cannot be null.");
+    this.storage = storage;
     dispatcher.addReloadListener(reloadListener);
   }
 
