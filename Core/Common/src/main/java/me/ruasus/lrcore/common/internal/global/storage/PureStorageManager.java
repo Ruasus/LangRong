@@ -9,14 +9,14 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
-import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
+import me.ruasus.lrcore.common.external.storage.StorageManager;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.file.FileStorageProviders;
 import me.ruasus.lrcore.common.internal.global.storage.sql.ConnectionPoolRegistry;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLStorageProviders;
 
-public final class StorageDispatcher implements PluginStorageManager {
+public final class PureStorageManager implements StorageManager {
   private final StorageFactory factory = new ImplStorageFactory();
   private final ConnectionPoolRegistry pools = new ConnectionPoolRegistry();
   private boolean closed;

@@ -9,7 +9,7 @@
 
 ## 2. Core architecture
 
-- `PureCore` implements `common.external.api.LRCore`, extending `Core/API.LRCore` with the Core-owned `PluginStorageManager` service for INTERs. The service creates plugin-owned storage; Core does not own per-plugin storage handles.
+- `PureCore` implements `common.external.api.LRCore`, extending `Core/API.LRCore` with the Core-owned `StorageManager` service for INTERs. The service creates plugin-owned storage; Core does not own per-plugin storage handles.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
@@ -79,7 +79,7 @@
 - Each INTER holds and closes its own stable `StorageHandle`, which caches repository adapters and subscribes to its own `ConfigDispatcher`; hot-swap registers existing schemas in the replacement, then rebinds under a write lock. On registration failure, close the replacement and keep the old backend. The write lock drains in-flight operations before replacement/close. No implicit data migration.
 - Core does not track plugin storage handles. INTER disable closes its own handle and decrements its pool reference; Core shutdown closes only the remaining shared pools.
 - Existing storage handles rebuild on `config.yml` reload; `getStorage()` lazily creates the backend on enable or first access. No polling. No provider means no storage for that method.
-- `StorageDispatcher` creates plugin-local handles and owns the provider factory plus `ConnectionPoolRegistry`; there is no per-plugin `StorageManager` or `StorageRegistry`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
+- `PureStorageManager` creates plugin-local handles and owns the provider factory plus `ConnectionPoolRegistry`; there is no per-plugin `StorageManager` or `StorageRegistry`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
 - `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`; `create` receives `(Method, LRPlugin, ConfigReader)`. File backends need the plugin context; SQL may ignore it. Factory is not bound to one INTER's config.
 - Repositories provide atomic insert-if-absent, upsert, and conditional update on every backend. Predicates/updaters may rerun under SQL compare-and-set, must be side-effect-free, and cannot change primary keys.
 - Schema evolution uses explicit, ordered, versioned migrations; never infer destructive changes, conversions, renames, transformations.
@@ -105,8 +105,8 @@
 
 ### Current implementation state
 
-- `PureLRPlugin` has one plugin-owned `Storage storage` field; it closes the handle on disable. `StorageHandle` subscribes to its plugin's `ConfigDispatcher` and handles reload/hot-swap. `PureCore` owns one `StorageDispatcher` grouping provider registration and shared SQL pools.
-- `StorageDispatcher` implements `PluginStorageManager`, reads the owning plugin's `config.yml`, creates a plugin-local `StorageHandle`, and passes `LRPlugin` to `StorageFactory.create`. It does not retain plugin/handle references. Missing providers return `Optional.empty()`.
+- `PureLRPlugin` has one plugin-owned `Storage storage` field; it closes the handle on disable. `StorageHandle` subscribes to its plugin's `ConfigDispatcher` and handles reload/hot-swap. `PureCore` owns one `PureStorageManager` grouping provider registration and shared SQL pools.
+- `PureStorageManager` implements `StorageManager`, reads the owning plugin's `config.yml`, creates a plugin-local `StorageHandle`, and passes `LRPlugin` to `StorageFactory.create`. It does not retain plugin/handle references. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
 - `SQLStorage`/`SQLRepository` implement SQL; H2, SQLite, MariaDB, MySQL, PostgreSQL registered.
 - `FileStorageProviders` registers JSON and YAML (`JSONStorage`/`YAMLStorage`) with find, find-all, insert-if-absent, upsert, conditional update, delete.
