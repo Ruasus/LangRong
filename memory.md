@@ -1,12 +1,14 @@
 # LangRong — project memory
 
 ## 1. Design latitude
+
 - Legacy code is evidence of behavior and requirements, not a blueprint.
 - Keep accepted architecture decisions distinct from implementation status and open design questions.
 - The project is not in production; prefer clean replacement over preserving weak architecture for compatibility.
 - Avoid unnecessary blank lines; keep closely related fields together.
 
 ## 2. Core architecture
+
 - `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?>`, and `PureEventBus<?>`.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
@@ -16,6 +18,7 @@
 - Hub supports Bukkit, Paper, and Purpur backend artifacts. Bungee/Velocity Hub modules and `common.internal.proxy.plugin.AbsHub` are removed; `Hub/Common` keeps `PureHub` and backend `AbsHub`.
 
 ### Events and hooks
+
 - `LRPlayerJoinEvent`, `LRPlayerSwitchEvent`, `LRPlayerQuitEvent` have API interfaces in `Core/API` and implementations in `Core/Common` `common.internal.global.event.player`, exposing `LRPlayer` through `getPlayer()`.
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
 - `Hook`/`HookManager` are Core runtime components in `common.internal.global.hook`; external INTER contracts hold no hook implementations. Check availability through `bootstrap.isPluginEnabled(...)`.
@@ -23,6 +26,7 @@
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
 
 ### Player, command, and message design
+
 - Common `Sender` wrapper instead of `LRAudience`; `CommandDispatcher`/`CommandNode` operate on the invoking caller.
 - `Sender.getPlugin()` returns the owning `LRPlugin`; every platform adapter stores it (`BukkitSender`, inherited by `PaperSender`; separate Bungee/Velocity adapters).
 - `Sender.audienceResolver(type)` supplies MiniMessage placeholders, falling back to `<type>_name = System` without an `LRPlayer`. Server placeholders: `_previous_server`, `_current_server`. `Sender` also has `serverResolver(LRServer)` and `parse` overloads.
@@ -36,7 +40,17 @@
 - `CommandNode` uses `Sender` for suggestions and handlers, extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/context and MiniMessage design must not assume Bukkit.
 
+### Sender layering (proposed, not accepted, not committed; checked at `c2b6c42`)
+
+- User idea: one type owns sending, `LRPlayer` and console implement/extend it, another holds data. Advice: apply at delivery level (`LRAudience`), not `Sender`. Awaiting decision.
+- Delivery: `Core/API.LRAudience` (`hasPermission`, `sendMessage(Component)`). `LRPlayer` extends it. One platform wrapper over the native command source covers console, command block, RCON.
+- Messaging: final `common.external.command.Sender` holds `LRPlugin` + `LRAudience`. `LRPlayer` never extends `Sender`: it is Core-owned and shared, but message config is per INTER.
+- Differs from reverted `e9f1f17`: the wrapper covers every non-player source, not only console.
+- Open: Bukkit/Bungee Component delivery; main-thread delivery for non-player, non-console sources.
+- Evidence: v1 static `BaseMessage` on Adventure `Audience`; v2 `AbsAudience`; LuckPerms `4e7b97a` `Sender`/`AbstractSender`/`SenderFactory` (composition).
+
 ## 3. Config resources and file managers
+
 - `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` notifies `ConfigReloadListener` after config reload.
 - `ConfigDispatcher` creates a manager only when a matching resource exists.
 - `PureConfigManager<T>`: `MapManager<String, Snapshot<T>>`, parsing, template sync, load/reload.
@@ -49,6 +63,7 @@
 ## 4. Storage
 
 ### Accepted architecture decisions
+
 - Each INTER/CHILD owns an independent `Storage` instance/backend. No shared `Storage` facade, schema, repository, or backend runtime.
 - Each INTER chooses its `Method.Type` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's data directory.
 - Users who directly modify SQL data or storage files accept all consequences; LangRong need not detect or repair such damage.
@@ -70,6 +85,7 @@
 - Provider registration is in Core's internal registry, not exposed to 3RD. A public 3RD provider SPI is deferred.
 
 ### Implementation targets and open details
+
 - Keep each INTER's storage/schema/repository ownership isolated. Cross-INTER access goes through the owner's API/service; no cross-INTER transactions.
 - Unregister releases only in-memory registrations/resources, never persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
@@ -80,9 +96,11 @@
 - `Schema`/`Repository` expose no migration/version operations; migration is unimplemented. Runtime replacement is done by `StorageHandle`.
 
 ### Comparison with LuckPerms
+
 - LuckPerms `StorageFactory` is a reference for provider creation and lifecycle, not for sharing one backend. No process-wide shared `Storage` facade or shared schemas/repositories.
 
 ### Current implementation state
+
 - `PureLRPlugin` has one `Storage storage` field; reconciles on enable and config reload, releases on disable. `PureCore` owns one `StorageDispatcher` grouping provider registration, `StorageManager`, and SQL pools.
 - `StorageDispatcher` implements `PluginStorageManager`, reads the owning plugin's `config.yml`, delegates to `StorageManager`. `StorageManager` keeps `StorageHandle` internal and passes the `LRPlugin` to `StorageFactory.create`. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method.Type, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
@@ -93,6 +111,7 @@
 - Bundled table prefixes: `lr_core_`, `lr_auth_`, `lr_discord_`, `lr_vanish_`; platform variants share. Template sync preserves existing user values.
 
 ## 5. Legacy evidence (`LangRong-old` `d7282fb`)
+
 - Root: static Hikari pool in `CoreRDBMS`. Auth, Discord, Vanish extended shared `lr_players`/`lr_servers`; ownership and migration ambiguous.
 - Root operations: Auth conditional update then insert-ignore; Vanish upsert; Discord player/server metadata; Core server data and SQL message polling. Auth SQL async.
 - `another`: `Database`, static `SQL`, read/write locks, closed enum/switch, `PollingMessageBus`, `PostgresMessageBus` with dedicated `LISTEN` connection. `ServerRepository` not shown wired. Reuse build-then-publish only.
@@ -100,6 +119,7 @@
 - Key paths: `Core/Common/.../common/managers/{CoreRDBMS,CoreMessenger}.java`; `another/Core/Common/.../external/{storage,messaging}/`.
 
 ## 6. Scheduling
+
 - Folia is a registered backend platform. `Core/Folia` depends on `CorePaper`; `FoliaBootstrap` extends `PaperBootstrap`, reports `Platform.Type.FOLIA`, selects `FoliaSchedulerAdapter` using `Server.getAsyncScheduler()`. No runtime `isFolia()` probe.
 - Current `SchedulerAdapter`: `async`, `executeAsync`.
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
