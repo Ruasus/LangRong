@@ -1,6 +1,6 @@
 package me.ruasus.lrdiscord.velocity.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrdiscord.common.internal.proxy.plugin.AbsDiscord;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
@@ -15,7 +15,7 @@ public final class DiscordVelocity extends AbsDiscord<VelocityBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml", "discord.json");
   }
 }
