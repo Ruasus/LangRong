@@ -41,15 +41,19 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   public Optional<V> find(final K key) {
     lock.lock();
     try {
-      final JsonElement row = table(file.read()).get(keyString(getKeyValues(key)));
-      if (row == null)
-        return Optional.empty();
-      if (!row.isJsonObject())
-        throw new StorageException("Invalid JSON row in schema: " + schema.name());
-      return Optional.of(decode(row.getAsJsonObject()));
+      return findValue(key);
     } finally {
       lock.unlock();
     }
+  }
+
+  private Optional<V> findValue(final K key) {
+    final JsonElement row = table(file.read()).get(keyString(getKeyValues(key)));
+    if (row == null)
+      return Optional.empty();
+    if (!row.isJsonObject())
+      throw new StorageException("Invalid JSON row in schema: " + schema.name());
+    return Optional.of(decode(row.getAsJsonObject()));
   }
 
   /**
@@ -119,7 +123,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
     lock.lock();
     try {
-      final Optional<V> current = find(key);
+      final Optional<V> current = findValue(key);
       if (current.isEmpty() || !condition.test(current.get()))
         return false;
       final Map<String, Object> previous = encode(current.get());
