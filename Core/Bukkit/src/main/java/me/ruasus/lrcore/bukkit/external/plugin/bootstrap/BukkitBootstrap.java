@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
-public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
+public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap, Listener {
   protected LRPlugin plugin;
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BukkitSchedulerAdapter(this);
@@ -57,8 +57,8 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
    * {@inheritDoc}
    */
   @Override
-  public void registerListener(final Object listener) {
-    Bukkit.getPluginManager().registerEvents((Listener) listener, this);
+  public void registerListener() {
+    Bukkit.getPluginManager().registerEvents(this, this);
   }
 
   /**
