@@ -1,6 +1,6 @@
 package me.ruasus.lrdiscord.purpur.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrdiscord.common.internal.backend.plugin.AbsDiscord;
 import me.ruasus.lrcore.purpur.external.plugin.bootstrap.PurpurBootstrap;
@@ -15,7 +15,7 @@ public final class DiscordPurpur extends AbsDiscord<PurpurBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
