@@ -14,6 +14,6 @@ public final class PostgreSQLConnectionFactory {
   }
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
-    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.Type.POSTGRESQL, "postgresql://", "localhost:5432");
+    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.POSTGRESQL, "postgresql://", "localhost:5432");
   }
 }
