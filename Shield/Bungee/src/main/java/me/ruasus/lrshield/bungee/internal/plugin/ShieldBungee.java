@@ -1,6 +1,6 @@
 package me.ruasus.lrshield.bungee.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrshield.common.internal.proxy.plugin.AbsShield;
 import me.ruasus.lrcore.bungee.external.plugin.bootstrap.BungeeBootstrap;
@@ -15,7 +15,7 @@ public final class ShieldBungee extends AbsShield<BungeeBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "groups.yml");
   }
 }
