@@ -15,6 +15,6 @@ public class PaperBootstrap extends BukkitBootstrap {
 
   @Override
   public Sender getConsole() {
-    return new PaperSender(Bukkit.getConsoleSender());
+    return new PaperSender(Bukkit.getConsoleSender(), plugin);
   }
 }
