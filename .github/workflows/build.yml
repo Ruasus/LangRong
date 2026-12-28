@@ -28,11 +28,10 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Gradle 9.9.4
-        run: |
-          curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-9.9.4-bin.zip --output "$RUNNER_TEMP/gradle.zip"
-          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-9.9.4/bin" >> "$GITHUB_PATH"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: current
 
       - name: Compile CoreCommon
         run: gradle :CoreCommon:compileJava --no-daemon --configure-on-demand --stacktrace
