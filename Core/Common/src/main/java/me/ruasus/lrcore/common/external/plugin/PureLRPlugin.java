@@ -108,9 +108,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
-  public void enable() {
+  public final void enable() {
     onPreEnable();
-    bootstrap.getScheduler().executeAsync(this::getStorage);
     onPostEnable();
     bootstrap.getConsole().sendMessage("server.message.plugin_enabled");
   }
