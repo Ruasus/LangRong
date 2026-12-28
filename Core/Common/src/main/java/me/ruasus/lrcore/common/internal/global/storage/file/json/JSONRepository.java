@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
@@ -179,10 +178,7 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   }
 
   private Schema.Key getKeyValues(final Map<String, Object> values) {
-    final List<Object> keys = schema.keyColumns().stream().map(values::get).toList();
-    if (keys.stream().anyMatch(Objects::isNull))
-      throw new IllegalArgumentException("JSON primary keys cannot be null: " + schema.name());
-    return new Schema.Key(keys);
+    return new Schema.Key(schema.keyColumns().stream().map(values::get).toList());
   }
 
   private Schema.Key getKeyValues(final K key) {
