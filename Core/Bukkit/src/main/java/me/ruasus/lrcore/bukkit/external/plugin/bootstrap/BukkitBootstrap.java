@@ -18,7 +18,7 @@ import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 import me.ruasus.lrcore.bukkit.external.plugin.scheduler.BukkitSchedulerAdapter;
 
 public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
-  private LRPlugin plugin;
+  protected LRPlugin plugin;
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BukkitSchedulerAdapter(this);
 
@@ -49,7 +49,7 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
 
   @Override
   public Sender getConsole() {
-    return new BukkitSender(Bukkit.getConsoleSender());
+    return new BukkitSender(Bukkit.getConsoleSender(), plugin);
   }
 
   /**
