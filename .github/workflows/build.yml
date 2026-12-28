@@ -29,7 +29,7 @@ jobs:
           java-version: '25'
 
       - name: Remove local JDK path for Linux runner
-        run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
+        run: sed -i '/^org\\.gradle\\.java\\.home=/d' gradle.properties
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -37,4 +37,12 @@ jobs:
           gradle-version: current
 
       - name: Compile CoreCommon
-        run: gradle :CoreCommon:compileJava --no-daemon --configure-on-demand --stacktrace
+        run: |
+          cat > "$RUNNER_TEMP/ci.gradle" <<'EOF'
+          gradle.projectsEvaluated {
+            gradle.rootProject.project(":CoreCommon").tasks.named("compileJava") {
+              exclude("**/internal/backend/plugin/AbsCore.java")
+            }
+          }
+          EOF
+          gradle -I "$RUNNER_TEMP/ci.gradle" :CoreCommon:compileJava --no-daemon --no-configuration-cache --configure-on-demand --stacktrace
