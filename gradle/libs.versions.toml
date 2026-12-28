@@ -11,7 +11,6 @@ velocity = "+"
 
 # Plugin Integrations & Messaging
 adventure = "+"
-adventure-platform = "+"
 jda = "+"
 luckperms = "+"
 placeholderapi = "+"
@@ -51,8 +50,6 @@ velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "vel
 
 # Plugin Integrations & Messaging
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
-adventure-platform-bukkit = { module = "net.kyori:adventure-platform-bukkit", version.ref = "adventure-platform" }
-adventure-platform-bungeecord = { module = "net.kyori:adventure-platform-bungeecord", version.ref = "adventure-platform" }
 jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
 luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms" }
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }

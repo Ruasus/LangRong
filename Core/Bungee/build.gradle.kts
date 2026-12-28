@@ -9,7 +9,6 @@ dependencies {
   compileOnly(libs.skinsrestorer.api)
   implementation(libs.adventure.minimessage)
   implementation(project(":CoreCommon"))
-  "bridge"(libs.adventure.platform.bungeecord)
 }
 
 tasks {

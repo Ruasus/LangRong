@@ -8,7 +8,6 @@ dependencies {
   compileOnly(libs.auto.service)
   compileOnly(libs.bukkit.api)
   compileOnly(libs.placeholderapi)
-  "bridge"(libs.adventure.platform.bukkit)
 }
 
 tasks {

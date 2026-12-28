@@ -38,7 +38,7 @@
 - `send(String path, TagResolver... tags)` (committed): port of legacy `BaseMessage.send(plugin, Audience, path, tags)`; resolves the same config and prefix, sends through the current `Sender`, and omits the plugin header. Keep separate from lifecycle messaging; do not combine with broadcast, kick, or title.
 - Open: `CommandDispatcher` sends `Component.translatable("sender.message.no_permission")` instead of the `message.yml` path.
 - `Sender.getLRPlayer()` returns `null` when unregistered/not a player; handlers must check before player-only logic.
-- `getConsole()` returns the platform console in its `Sender` adapter. Paper and Velocity forward Adventure `Component`; Bukkit and Bungee `sendMessage(Component)` remain `// TODO Later`.
+- `getConsole()` returns the platform console in its `Sender` adapter. Paper and Velocity forward Adventure `Component`; Bukkit and Bungee `sendMessage(Component)` remain `// TODO Later`. No Adventure Platform bridge dependencies or Gradle bridge configuration are used.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
 - `LRPlayer` exposes `getAvatar()`, `getCurrentServer()`, `getPreviousServer()`. Bukkit derives avatar from player profile; Bungee reads login profile texture; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxies resolve the active server connection.
 - `CommandNode` uses `Sender` for suggestions and handlers, extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
@@ -52,7 +52,6 @@
 - Differs from reverted `e9f1f17`: the wrapper covers every non-player source, not only console.
 - Open: Bukkit/Bungee Component delivery; main-thread delivery for non-player, non-console sources.
 - Evidence: v1 static `BaseMessage` on Adventure `Audience`; v2 `AbsAudience`; LuckPerms `4e7b97a` `Sender`/`AbstractSender`/`SenderFactory` (composition).
-- Bridge build (committed): root `build.gradle.kts` creates one `bridge` configuration per subproject immediately after applying `java-library`, then extends that subproject’s `compileOnly` and `runtimeClasspath`. `Core/Bukkit` and `Core/Bungee` only add their respective Adventure Platform dependency with `"bridge"(...)`; neither declares the configuration locally. Their Shadow jars package the bridge without exposing it to dependent platform modules. Keep Bukkit classes that reference the bridge out of Paper’s class-loading path. The observed bridge release is 4.4.1 while the catalog resolves Adventure 5.x; 5.2.0 is stated to restore binary compatibility for code built against 4.x, but this pairing has not been runtime-tested.
 
 ## 3. Config resources and file managers
 

@@ -52,21 +52,9 @@ allprojects {
 subprojects {
   apply(plugin = "java-library")
 
-  val bridge by configurations.creating
-  configurations.named("compileOnly") {
-    extendsFrom(bridge)
-  }
-  configurations.named("runtimeClasspath") {
-    extendsFrom(bridge)
-  }
-
   val pluginName = "LR" + projectDir.parentFile.name
   val module = projectDir.name
-  val platform = when (module) {
-    "BungeeCord" -> "Bungee"
-    else -> module
-  }
-  val main = "me.ruasus.lrcore.${platform.lowercase()}.external.plugin.bootstrap.${platform}Bootstrap"
+  val main = "me.ruasus.lrcore.${module.lowercase()}.external.plugin.bootstrap.${module}Bootstrap"
 
   group = "ruasus.langrong"
   version = pluginVersions[projectDir.parentFile.name] ?: error("Missing version for plugin: ${projectDir.parentFile.name}")
