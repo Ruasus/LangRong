@@ -178,7 +178,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   private MappingNode toRow(final Map<String, Object> values) {
     final List<NodeTuple> entries = new ArrayList<>();
     for (final Schema.Column column : schema.columns())
-      entries.add(new NodeTuple(scalar(column.name()), value(values.get(column.name()), column.type())));
+      entries.add(new NodeTuple(scalar(column.name()), value(values.get(column.name()))));
     return mapping(entries);
   }
 
@@ -220,14 +220,10 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
     return new ScalarNode(Tag.STR, value, null, null, DumperOptions.ScalarStyle.DOUBLE_QUOTED);
   }
 
-  private static Node value(final Object value, final Class<?> type) {
+  private static Node value(final Object value) {
     if (value == null)
       return new ScalarNode(Tag.NULL, "null", null, null, DumperOptions.ScalarStyle.PLAIN);
-    if (type == UUID.class && value instanceof UUID || type == String.class && value instanceof String
-        || type == Integer.class && value instanceof Integer || type == Long.class && value instanceof Long
-        || type == Boolean.class && value instanceof Boolean)
-      return scalar(value.toString());
-    throw new IllegalArgumentException("Unsupported YAML value for column type: " + type.getName());
+    return scalar(value.toString());
   }
 
   private static Node find(final MappingNode mapping, final String key) {
