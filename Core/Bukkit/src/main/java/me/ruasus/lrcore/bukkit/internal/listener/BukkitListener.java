@@ -16,6 +16,7 @@ public class BukkitListener extends PureListener implements Listener {
 
   @EventHandler
   public void onPlayerJoin(PlayerJoinEvent event) {
-    ((CoreBukkit) getPlugin()).getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new BukkitPlayer((CoreBukkit) getPlugin(), event.getPlayer()));
+    final CoreBukkit plugin = (CoreBukkit) getPlugin();
+    plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new BukkitPlayer(plugin, event.getPlayer()));
   }
 }
