@@ -49,7 +49,7 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
 
   @Override
   public Sender getConsole() {
-    return new BungeeSender(ProxyServer.getInstance().getConsole());
+    return new BungeeSender(ProxyServer.getInstance().getConsole(), plugin);
   }
 
   /**
