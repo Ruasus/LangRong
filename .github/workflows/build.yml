@@ -1,40 +1,22 @@
-name: Core storage compile
+name: Build
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
-  compile:
-    name: Compile CoreCommon
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
-
-      - name: Remove local JDK path for Linux runner
-        run: sed -i '/^org\\.gradle\\.java\\.home=/d' gradle.properties
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: current
-
-      - name: Compile CoreCommon
-        run: gradle :CoreCommon:compileJava --no-daemon --configure-on-demand --stacktrace
+      - run: |
+          sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
+          gradle :CoreCommon:compileJava --configure-on-demand
