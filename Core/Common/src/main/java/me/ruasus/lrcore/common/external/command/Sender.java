@@ -61,7 +61,7 @@ public interface Sender {
    * Checks whether this sender has the specified permission.
    *
    * @param permission the permission to check
-   * @return `true` if the sender has the specified permission
+   * @return {@code true} if the sender has this permission
    */
   boolean hasPermission(String permission);
 
