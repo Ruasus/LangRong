@@ -4,9 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import me.ruasus.lrcore.common.external.api.LRProvider;
 import me.ruasus.lrcore.common.external.command.Sender;
@@ -138,8 +136,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       }
     });
     onPostEnable();
-    sendMessage(bootstrap.getConsole(), "server.message.plugin_enabled",
-      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] "));
+    sendLifecycleMessage("server.message.plugin_enabled");
   }
 
   /**
@@ -163,8 +160,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
-      sendMessage(bootstrap.getConsole(), "server.message.plugin_disabled",
-        MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] "));
+      sendLifecycleMessage("server.message.plugin_disabled");
     } finally {
       if (storage != null) {
         LRProvider.get().getStorageManager().release(this);
@@ -173,17 +169,17 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     }
   }
 
-  public final void sendMessage(final Sender sender, final String path, final Component header, final TagResolver... tags) {
+  protected final void sendLifecycleMessage(final String path) {
     if (configDispatcher == null)
       return;
     final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
-    sender.parse(
+    bootstrap.getConsole().sendMessage(
       messages.getString("message", path, null),
       messages.getString("message", "prefix", null),
-      tags
-    ).ifPresent(component -> sender.sendMessage(header != null ? header.append(component) : component));
+      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] ")
+    );
   }
 
   /**
