@@ -131,3 +131,7 @@
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
 - Direction: one common abstraction from bootstrap, platform implementations, context-aware dispatch.
 - No `LRLocation` solely for scheduling.
+
+## 7. Build and CI
+
+- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, installs the current stable Gradle through `gradle/actions/setup-gradle`, then runs `gradle build --no-daemon` for all modules. The repository does not currently include a Gradle Wrapper.
