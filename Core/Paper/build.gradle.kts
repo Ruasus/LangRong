@@ -3,7 +3,9 @@ plugins {
 }
 
 dependencies {
+  annotationProcessor(libs.auto.service)
   api(project(":CoreBukkit"))
+  compileOnly(libs.auto.service)
   compileOnly(libs.paper.api)
 }
 
