@@ -15,7 +15,7 @@
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
 - `LRPluginLoader` selects the `LRPluginFactory<B>` whose bootstrap type exactly matches the nearest class in the bootstrap superclass chain. Do not use `ServiceLoader.findFirst()` or numeric priority; the shaded Paper jar contains both Bukkit and Paper factories, so `PaperBootstrap` must select `CorePaperFactory`.
-- Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
+- Platform lifecycle is expected to invoke `disable()` once; do not add a separate disabled flag or idempotence guard to `PureLRPlugin`. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
 - Hub supports Bukkit, Paper, and Purpur backend artifacts. Bungee/Velocity Hub modules and `common.internal.proxy.plugin.AbsHub` are removed; `Hub/Common` keeps `PureHub` and backend `AbsHub`.
 
