@@ -43,15 +43,19 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   public Optional<V> find(final K key) {
     lock.lock();
     try {
-      final Node row = find(table(file.read()), keyString(getKeyValues(key)));
-      if (row == null)
-        return Optional.empty();
-      if (!(row instanceof MappingNode mapping))
-        throw new StorageException("Invalid YAML row in schema: " + schema.name());
-      return Optional.of(decode(mapping));
+      return findValue(key);
     } finally {
       lock.unlock();
     }
+  }
+
+  private Optional<V> findValue(final K key) {
+    final Node row = find(table(file.read()), keyString(getKeyValues(key)));
+    if (row == null)
+      return Optional.empty();
+    if (!(row instanceof MappingNode mapping))
+      throw new StorageException("Invalid YAML row in schema: " + schema.name());
+    return Optional.of(decode(mapping));
   }
 
   /**
@@ -117,7 +121,7 @@ final class YAMLRepository<K, V> implements Repository<K, V> {
   public boolean update(final K key, final Predicate<V> condition, final UnaryOperator<V> updater) {
     lock.lock();
     try {
-      final Optional<V> current = find(key);
+      final Optional<V> current = findValue(key);
       if (current.isEmpty() || !condition.test(current.get()))
         return false;
       final Map<String, Object> previous = encode(current.get());
