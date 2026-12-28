@@ -6,6 +6,9 @@ import java.util.Map;
 /**
  * Defines the structure and value mapping of a repository.
  *
+ * <p>The values returned by {@link #name()}, {@link #columns()}, and {@link #keyColumns()} must remain stable after registration.
+ * Schema implementations should expose immutable metadata.</p>
+ *
  * <p>Supported column types are {@link String}, {@link java.util.UUID}, {@link Integer}, {@link Long}, and {@link Boolean}.</p>
  *
  * @param <K> the key type
