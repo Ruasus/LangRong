@@ -9,9 +9,7 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class MySQLConnectionFactory {
-  private MySQLConnectionFactory() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private MySQLConnectionFactory() {}
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
     return SQLConnectionFactory.create(plugin, config, Driver.class, Method.MYSQL, "mysql://", "localhost:3306");
