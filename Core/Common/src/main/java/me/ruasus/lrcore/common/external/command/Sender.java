@@ -69,6 +69,14 @@ public interface Sender {
     ));
   }
 
+  default void sendMessage(final String message, final String prefix, final TagResolver... tags) {
+    parse(message, prefix, tags).ifPresent(this::sendMessage);
+  }
+
+  default void sendMessage(final String message, final TagResolver... tags) {
+    parse(message, tags).ifPresent(this::sendMessage);
+  }
+
   /**
    * Checks whether this sender has the specified permission.
    *
