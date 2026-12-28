@@ -247,10 +247,7 @@ final class SQLRepository<K, V> implements Repository<K, V> {
   }
 
   private List<Object> getKeyValues(final Map<String, Object> values) {
-    final List<Object> keys = schema.keyColumns().stream().map(values::get).toList();
-    if (keys.stream().anyMatch(Objects::isNull))
-      throw new IllegalArgumentException("SQL primary keys cannot be null: " + schema.name());
-    return keys;
+    return schema.keyColumns().stream().map(values::get).toList();
   }
 
   private String getColumns() {
