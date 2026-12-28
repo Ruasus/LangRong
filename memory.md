@@ -25,7 +25,7 @@
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
 - `Hook`/`HookManager` are Core runtime components in `common.internal.global.hook`; external INTER contracts hold no hook implementations. Check availability through `bootstrap.isPluginEnabled(...)`.
 - `Core/API.LRProvider` is the single entry point shared by 3RD and INTER. `PureCore` registers itself during enable and unregisters itself during disable; there is no Common API provider, API adapter, or reflection registration utility.
-- `Core/API.LRBackendCore` contains backend-only authentication-manager access; proxy Core does not implement it. `Platform` is an enum returned directly by `LRPluginBootstrap.getType()` and `LRCore.getPlatform()`.
+- `LRCore.getAuthenticatePluginManager()` is public to 3RD; backend Core overrides it, while the default implementation throws on proxy platforms. INTER and 3RD may register/unregister authenticated plugins.
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
 
 ### Player, command, and message design
