@@ -69,12 +69,8 @@ public interface Sender {
     ));
   }
 
-  default void sendMessage(final String message, final String prefix, final TagResolver... tags) {
-    parse(message, prefix, tags).ifPresent(this::sendMessage);
-  }
-
-  default void sendMessage(final String message, final TagResolver... tags) {
-    parse(message, tags).ifPresent(this::sendMessage);
+  default void sendMessage(final String message, final String prefix, final Component header, final TagResolver... tags) {
+    parse(message, prefix, tags).ifPresent(component -> sendMessage(header != null ? header.append(component) : component));
   }
 
   /**
