@@ -14,6 +14,6 @@ public final class H2ConnectionFactory {
   }
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
-    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.Type.H2, "h2:file:", "");
+    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.H2, "h2:file:", "");
   }
 }
