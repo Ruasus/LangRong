@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import org.bukkit.Bukkit;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -59,6 +60,11 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap, Li
   @Override
   public void registerListener() {
     Bukkit.getPluginManager().registerEvents(this, this);
+  }
+
+  @Override
+  public void unregisterListener() {
+    HandlerList.unregisterAll(this);
   }
 
   /**
