@@ -55,9 +55,6 @@ public interface LRPluginBootstrap {
    */
   Sender getConsole();
 
-  void registerListener();
-
-  void unregisterListener();
 
   /**
    * Gets the platform scheduler adapter.
