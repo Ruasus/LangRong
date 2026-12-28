@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.purpur.internal.listener;
 
-import org.bukkit.event.Listener;
+import me.ruasus.lrcore.paper.internal.listener.PaperListener;
 
-public class PurpurListener implements Listener {
+public class PurpurListener extends PaperListener {
 }
