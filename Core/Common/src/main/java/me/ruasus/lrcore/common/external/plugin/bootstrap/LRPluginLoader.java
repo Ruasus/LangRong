@@ -25,7 +25,7 @@ public final class LRPluginLoader {
    * @throws IllegalStateException if no LRPluginFactory is registered
    */
   @SuppressWarnings("unchecked")
-  public static <B extends LRPluginBootstrap> PureLRPlugin<B> load(B bootstrap) {
+  public static <B extends LRPluginBootstrap> PureLRPlugin<?> load(B bootstrap) {
     final var providers = ServiceLoader.load(LRPluginFactory.class, bootstrap.getClass().getClassLoader()).stream().toList();
     for (Class<?> type = bootstrap.getClass(); type != null; type = type.getSuperclass())
       for (final var provider : providers)

@@ -14,5 +14,5 @@ public interface LRPluginFactory<B extends LRPluginBootstrap> {
    * @param bootstrap the platform bootstrap
    * @return the created plugin
    */
-  PureLRPlugin<B> create(B bootstrap);
+  PureLRPlugin<?> create(B bootstrap);
 }
