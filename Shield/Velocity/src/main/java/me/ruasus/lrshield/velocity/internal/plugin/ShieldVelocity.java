@@ -1,6 +1,6 @@
 package me.ruasus.lrshield.velocity.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrshield.common.internal.proxy.plugin.AbsShield;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
@@ -15,7 +15,7 @@ public final class ShieldVelocity extends AbsShield<VelocityBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "groups.yml");
   }
 }
