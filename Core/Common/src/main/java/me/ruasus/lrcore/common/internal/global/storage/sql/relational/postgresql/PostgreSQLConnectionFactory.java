@@ -9,9 +9,7 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class PostgreSQLConnectionFactory {
-  private PostgreSQLConnectionFactory() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private PostgreSQLConnectionFactory() {}
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
     return SQLConnectionFactory.create(plugin, config, Driver.class, Method.POSTGRESQL, "postgresql://", "localhost:5432");
