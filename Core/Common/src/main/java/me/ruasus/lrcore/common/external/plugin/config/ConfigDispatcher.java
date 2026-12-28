@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.stream.Stream;
@@ -15,6 +16,7 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 public final class ConfigDispatcher extends MapManager<PureConfigManagerFactory, PureConfigManager<?>> {
   private final LRPlugin plugin;
   private final List<PureConfigManagerFactory> factories;
+  private final List<Runnable> reloadListeners = new ArrayList<>();
 
   public ConfigDispatcher(final LRPlugin plugin) throws FileAccessException {
     this.plugin = plugin;
@@ -34,8 +36,16 @@ public final class ConfigDispatcher extends MapManager<PureConfigManagerFactory,
       else if (!manager.update(files, requested, directory))
         remove(factory);
     }
-    if ((names == null || names.contains("config.yml")) && plugin instanceof ConfigReloadListener listener)
-      listener.onConfigReload(names);
+    if (names == null || names.contains("config.yml"))
+      List.copyOf(reloadListeners).forEach(Runnable::run);
+  }
+
+  public synchronized void addReloadListener(final Runnable listener) {
+    reloadListeners.add(listener);
+  }
+
+  public synchronized void removeReloadListener(final Runnable listener) {
+    reloadListeners.remove(listener);
   }
 
   public <T extends PureConfigManager<?>> T getManager(final Class<T> type) {

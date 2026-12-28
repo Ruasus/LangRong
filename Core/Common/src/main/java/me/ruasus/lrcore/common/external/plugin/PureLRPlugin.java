@@ -5,11 +5,10 @@ import java.util.List;
 import java.util.Optional;
 
 import me.ruasus.lrcore.api.LRProvider;
+import me.ruasus.lrcore.common.external.api.LRCore;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
-import me.ruasus.lrcore.common.external.plugin.config.ConfigReloadListener;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
-import me.ruasus.lrcore.common.external.storage.PluginStorageManager;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
 /**
@@ -17,7 +16,7 @@ import me.ruasus.lrcore.common.external.storage.Storage;
  *
  * @param <B> the platform bootstrap type
  */
-public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin, ConfigReloadListener {
+public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlugin {
   private final B bootstrap;
   private volatile ConfigDispatcher configDispatcher;
   private Storage storage;
@@ -71,29 +70,11 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * @apiNote Call this method off the platform main thread.
    */
   public final synchronized Optional<Storage> getStorage() {
-    if (!bootstrap.isPluginEnabled(getPluginName()))
+    if (disabled || !bootstrap.isPluginEnabled(getPluginName()))
       return Optional.empty();
-    if (storage != null)
-      return Optional.of(storage);
-    if (disabled)
-      return Optional.empty();
-    storage = ((PluginStorageManager) LRProvider.get()).reconcile(this).orElse(null);
+    if (storage == null)
+      storage = ((LRCore) LRProvider.get()).getStorageManager().create(this).orElse(null);
     return Optional.ofNullable(storage);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public final void onConfigReload(final List<String> names) {
-    if (names != null && !names.contains("config.yml"))
-      return;
-    bootstrap.getScheduler().executeAsync(() -> {
-      synchronized (this) {
-        if (!disabled)
-          storage = ((PluginStorageManager) LRProvider.get()).reconcile(this).orElse(null);
-      }
-    });
   }
 
   /**
@@ -126,12 +107,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   @Override
   public void enable() {
     onPreEnable();
-    bootstrap.getScheduler().executeAsync(() -> {
-      synchronized (this) {
-        if (!disabled)
-          storage = ((PluginStorageManager) LRProvider.get()).reconcile(this).orElse(null);
-      }
-    });
+    bootstrap.getScheduler().executeAsync(this::getStorage);
     onPostEnable();
     bootstrap.getConsole().sendMessage("server.message.plugin_enabled");
   }
@@ -142,7 +118,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPreEnable() {}
 
   /**
-   * Called after the plugin's pre-enable hook.
+   * Called after the plugin's post-enable hook.
    */
   public void onPostEnable() {}
 
@@ -160,7 +136,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       bootstrap.getConsole().sendMessage("server.message.plugin_disabled");
     } finally {
       if (storage != null) {
-        ((PluginStorageManager) LRProvider.get()).release(this);
+        storage.close();
         storage = null;
       }
     }
@@ -172,8 +148,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPreDisable() {}
 
   /**
-   * Called after the plugin's pre-disable hook.
+   * Called after the plugin's post-disable hook.
    */
   public void onPostDisable() {}
-
 }

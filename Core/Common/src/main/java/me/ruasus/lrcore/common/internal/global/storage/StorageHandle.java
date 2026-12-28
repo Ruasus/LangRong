@@ -3,40 +3,62 @@ package me.ruasus.lrcore.common.internal.global.storage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Supplier;
 
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
 
 public final class StorageHandle extends MapManager<String, Repository<?, ?>> implements Storage {
+  private final LRPlugin plugin;
+  private final ConfigDispatcher dispatcher;
+  private final Supplier<Optional<Storage>> factory;
   private final ReadWriteLock lock = new ReentrantReadWriteLock();
+  private final Runnable reloadListener = this::reload;
   private Storage storage;
+  private volatile boolean closed;
 
-  public StorageHandle(final Storage storage) {
+  public StorageHandle(final LRPlugin plugin, final ConfigDispatcher dispatcher, final Supplier<Optional<Storage>> factory, final Storage storage) {
+    this.plugin = plugin;
+    this.dispatcher = dispatcher;
+    this.factory = factory;
     this.storage = Objects.requireNonNull(storage, "Storage cannot be null.");
+    dispatcher.addReloadListener(reloadListener);
   }
 
-  /**
-   * Replaces the active storage.
-   */
-  public void replace(final Storage storage) {
-    Objects.requireNonNull(storage, "Storage cannot be null.");
+  private void reload() {
+    plugin.getBootstrap().getScheduler().executeAsync(() -> {
+      synchronized (plugin) {
+        if (!closed) {
+          final Storage replacement = factory.get().orElse(null);
+          replace(replacement);
+        }
+      }
+    });
+  }
+
+  private void replace(final Storage storage) {
     lock.writeLock().lock();
     try {
-      if (this.storage == null) {
-        storage.close();
-        throw new IllegalStateException("Storage is closed.");
+      if (closed) {
+        if (storage != null)
+          storage.close();
+        return;
       }
       if (this.storage == storage)
         return;
 
       final Map<String, Repository<?, ?>> repositories = new HashMap<>();
       try {
-        forEach((name, repository) -> repositories.put(name,
-          Objects.requireNonNull(storage.register(((RepositoryAdapter<?, ?>) repository).getSchema()), "Storage provider returned a null repository.")));
+        if (storage != null)
+          forEach((name, repository) -> repositories.put(name,
+            Objects.requireNonNull(storage.register(((RepositoryAdapter<?, ?>) repository).getSchema()), "Storage provider returned a null repository.")));
       } catch (final RuntimeException | Error exception) {
         try {
           storage.close();
@@ -49,7 +71,8 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
       final Storage previous = this.storage;
       this.storage = storage;
       forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).replace(repositories.get(name)));
-      previous.close();
+      if (previous != null)
+        previous.close();
     } finally {
       lock.writeLock().unlock();
     }
@@ -64,8 +87,8 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
     SchemaValidator.validate(schema);
     lock.writeLock().lock();
     try {
-      if (storage == null)
-        throw new IllegalStateException("Storage is closed.");
+      if (closed || storage == null)
+        throw new IllegalStateException("Storage is not available.");
 
       final Repository<?, ?> registered = get(schema.name());
       if (registered != null) {
@@ -89,15 +112,18 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
    */
   @Override
   public void close() {
+    if (closed)
+      return;
+    closed = true;
+    dispatcher.removeReloadListener(reloadListener);
     lock.writeLock().lock();
     try {
+      forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).close());
+      removeIf(name -> true);
       final Storage previous = storage;
-      if (previous != null) {
-        storage = null;
-        forEach((name, repository) -> ((RepositoryAdapter<?, ?>) repository).close());
-        removeIf(name -> true);
+      storage = null;
+      if (previous != null)
         previous.close();
-      }
     } finally {
       lock.writeLock().unlock();
     }

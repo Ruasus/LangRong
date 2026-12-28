@@ -9,7 +9,7 @@
 
 ## 2. Core architecture
 
-- `PureCore` directly implements `Core/API.LRCore` and the INTER-only `PluginStorageManager` capability. It owns the player/server managers, event bus, storage dispatcher, and hooks.
+- `PureCore` implements `common.external.api.LRCore`, extending `Core/API.LRCore` with the Core-owned `PluginStorageManager` service for INTERs. The service creates plugin-owned storage; Core does not own per-plugin storage handles.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
@@ -55,7 +55,7 @@
 
 ## 3. Config resources and file managers
 
-- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` notifies `ConfigReloadListener` after config reload.
+- `provideResources()` is on the plugin contract; entries are exact names or directories. `PureLRPlugin` adds `message.yml`; `PureCore` adds `config.yml` via `StringFormat.concat`. `FileAccess` is in `common.external.file`; `ConfigDispatcher` supports reload subscriptions, and storage handles subscribe directly rather than making plugins implement a listener.
 - `ConfigDispatcher` creates a manager only when a matching resource exists.
 - `PureConfigManager<T>`: `MapManager<String, Snapshot<T>>`, parsing, template sync, load/reload.
 - Sync restores missing static keys in template order and preserves/reports extra keys. Dynamic missing keys are not inserted; dynamic extras are not warned.
@@ -71,15 +71,15 @@
 - Each INTER/CHILD owns an independent `Storage` instance/backend. No shared `Storage` facade, schema, repository, or backend runtime.
 - Each INTER chooses its `Method` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's data directory.
 - Users who directly modify SQL data or storage files accept all consequences; LangRong need not detect or repair such damage.
-- Core owns SQL pools and lifecycle. Reuse a pool only when the full effective connection configuration matches.
+- Each INTER owns and closes its backend/storage handle. Core owns only shared SQL pool creation, reuse, reference counting, and shutdown. Reuse a pool only when the full effective connection configuration matches.
 - A Hikari pool holds multiple JDBC connections. INTERs borrow through their own SQL storage and never own or close shared pools.
 - `ConnectionKey`: driver, JDBC URL, username/password identity, pool sizing/timeouts. Never log credentials (`toString()` redacts). Exclude `table_prefix`.
 - Pool config only in Core config. INTER config holds storage method and backend data settings; no `use_core_storage`, `use_core_connection`, or per-INTER pool config.
 - Core owns pool creation, reuse, reference counting, release, shutdown. `PoolEntry` holds `HikariDataSource` and `CountManager`'s atomic counter; acquire increments, release decrements, zero closes and removes. Synchronize acquire/release. No plugin sets or consumer scans.
-- Each INTER holds a stable `StorageHandle` that caches repository adapters; hot-swap registers existing schemas in the replacement, then rebinds under a write lock. On registration failure, close the replacement and keep the old backend. The write lock drains in-flight operations before replacement/close. No implicit data migration.
-- Core tracks active handles and pools. INTER disable releases its storage and decrements the pool; Core shutdown releases the rest.
+- Each INTER holds and closes its own stable `StorageHandle`, which caches repository adapters and subscribes to its own `ConfigDispatcher`; hot-swap registers existing schemas in the replacement, then rebinds under a write lock. On registration failure, close the replacement and keep the old backend. The write lock drains in-flight operations before replacement/close. No implicit data migration.
+- Core does not track plugin storage handles. INTER disable closes its own handle and decrements its pool reference; Core shutdown closes only the remaining shared pools.
 - Reconcile on config reload and plugin lifecycle changes; no polling. No provider means no storage for that method.
-- `StorageManager` orchestrates creation, reconciliation, hot-swap, release. `StorageProviderRegistry`: `Method` → `StorageProvider`. `StorageRegistry`: `LRPlugin` → `StorageHandle`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
+- `StorageDispatcher` creates plugin-local handles and owns the provider factory plus `ConnectionPoolRegistry`; there is no per-plugin `StorageManager` or `StorageRegistry`. `ConnectionPoolRegistry`: `ConnectionKey` → `PoolEntry`.
 - `StorageFactory` provider functions receive `(LRPlugin, ConfigReader)`; `create` receives `(Method, LRPlugin, ConfigReader)`. File backends need the plugin context; SQL may ignore it. Factory is not bound to one INTER's config.
 - Repositories provide atomic insert-if-absent, upsert, and conditional update on every backend. Predicates/updaters may rerun under SQL compare-and-set, must be side-effect-free, and cannot change primary keys.
 - Schema evolution uses explicit, ordered, versioned migrations; never infer destructive changes, conversions, renames, transformations.
@@ -105,8 +105,8 @@
 
 ### Current implementation state
 
-- `PureLRPlugin` has one `Storage storage` field; reconciles on enable and config reload, releases on disable. `PureCore` owns one `StorageDispatcher` grouping provider registration, `StorageManager`, and SQL pools.
-- `StorageDispatcher` implements `PluginStorageManager`, reads the owning plugin's `config.yml`, delegates to `StorageManager`. `StorageManager` keeps `StorageHandle` internal and passes the `LRPlugin` to `StorageFactory.create`. Missing providers return `Optional.empty()`.
+- `PureLRPlugin` has one plugin-owned `Storage storage` field; it closes the handle on disable. `StorageHandle` subscribes to its plugin's `ConfigDispatcher` and handles reload/hot-swap. `PureCore` owns one `StorageDispatcher` grouping provider registration and shared SQL pools.
+- `StorageDispatcher` implements `PluginStorageManager`, reads the owning plugin's `config.yml`, creates a plugin-local `StorageHandle`, and passes `LRPlugin` to `StorageFactory.create`. It does not retain plugin/handle references. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
 - `SQLStorage`/`SQLRepository` implement SQL; H2, SQLite, MariaDB, MySQL, PostgreSQL registered.
 - `FileStorageProviders` registers JSON and YAML (`JSONStorage`/`YAMLStorage`) with find, find-all, insert-if-absent, upsert, conditional update, delete.
