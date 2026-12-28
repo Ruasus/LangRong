@@ -12,9 +12,7 @@ import me.ruasus.lrcore.common.external.storage.Schema;
 public final class SchemaValidator {
   private static final Set<Class<?>> TYPES = Set.of(String.class, UUID.class, Integer.class, Long.class, Boolean.class);
 
-  private SchemaValidator() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private SchemaValidator() {}
 
   public static void validate(final Schema<?, ?> schema) {
     if (schema == null || schema.name() == null || schema.name().isBlank())
