@@ -77,7 +77,7 @@
 - A Hikari pool holds multiple JDBC connections. INTERs borrow through their own SQL storage and never own or close shared pools.
 - `ConnectionKey`: driver, JDBC URL, username/password identity, pool sizing/timeouts. Never log credentials (`toString()` redacts). Exclude `table_prefix`.
 - Pool config only in Core config. INTER config holds storage method and backend data settings; no `use_core_storage`, `use_core_connection`, or per-INTER pool config.
-- Core owns pool creation, reuse, reference counting, release, shutdown. `PoolEntry` holds `HikariDataSource` and `CountManager`'s atomic counter; acquire increments, release decrements, zero closes and removes. Synchronize acquire/release. No plugin sets or consumer scans.
+- Core owns pool creation, reuse, reference counting, release, shutdown. `PoolEntry` holds `HikariDataSource` and `CountManager`'s atomic counter; acquire increments, release decrements, zero closes and removes. Synchronize acquire/release. `ConnectionPoolRegistry` has no closed flag or post-close guards: CHILD hard-depends on Core, so Core closes pools only after CHILD shutdown. No plugin sets or consumer scans.
 - Each INTER holds and closes its own stable `StorageHandle`, which caches repository adapters and subscribes to its own `ConfigDispatcher`; hot-swap registers existing schemas in the replacement, then rebinds under a write lock. On registration failure, close the replacement and keep the old backend. The write lock drains in-flight operations before replacement/close. No implicit data migration.
 - Core does not track plugin storage handles. INTER disable closes its own handle and decrements its pool reference; Core shutdown closes only the remaining shared pools.
 - Existing storage handles rebuild on `config.yml` reload; `getStorage()` lazily creates the backend on enable or first access. No polling. No provider means no storage for that method.
@@ -96,9 +96,9 @@
 - Unregister releases only in-memory registrations/resources, never persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
 - Repository and storage registration calls are synchronous and may block; schedule them off the main thread via `SchedulerAdapter`. Do not assume storage and platform executors are the same.
-- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`. Schema validation runs once at `StorageHandle.register()`, not again inside each backend's `Storage.register()`.
+- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`. Schema validation runs once at `StorageHandle.register()`, not again inside each backend's `Storage.register()`. `SchemaValidator.validateValues()` also rejects null primary-key values for all backends.
 - `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, YAML support composite keys; `SchemaValidator` checks shape, encoded values, key count, non-nullness, key types.
-- SQL factories connect to the configured URL. H2 uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` with a single-connection pool. Database provisioning policy is not designed.
+- SQL factories connect to the configured URL. Relational URLs append `?` plus configured `storage.data.params`, including when params are empty. H2 uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` with a single-connection pool. Database provisioning policy is not designed.
 - `Schema`/`Repository` expose no migration/version operations; migration is unimplemented. Runtime replacement is done by `StorageHandle`.
 
 ### Comparison with LuckPerms
