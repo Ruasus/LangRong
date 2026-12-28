@@ -22,7 +22,7 @@ public final class PureStorageManager implements StorageManager {
 
   public void registerProviders(final ConfigDispatcher dispatcher, final Consumer<StorageFactory> registrar) {
     coreDispatcher = dispatcher;
-    SQLStorageProviders.register(factory, pools, dispatcher.getManager(YAMLConfigManager.class));
+    SQLStorageProviders.register(factory, pools, dispatcher);
     FileStorageProviders.register(factory);
     registrar.accept(factory);
   }
