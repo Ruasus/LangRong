@@ -48,6 +48,9 @@ public final class SchemaValidator {
       if (value != null && !column.type().isInstance(value))
         throw new IllegalArgumentException("Invalid value type for column " + column.name() + " in schema " + schema.name());
     }
+    for (final String key : schema.keyColumns())
+      if (values.get(key) == null)
+        throw new IllegalArgumentException("Primary key values cannot be null: " + schema.name());
     return values;
   }
 
