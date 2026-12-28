@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
@@ -137,7 +138,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       }
     });
     onPostEnable();
-    sendMessage("server.message.plugin_enabled");
+    sendMessage(bootstrap.getConsole(), "server.message.plugin_enabled",
+      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] "));
   }
 
   /**
@@ -161,7 +163,8 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
-      sendMessage("server.message.plugin_disabled");
+      sendMessage(bootstrap.getConsole(), "server.message.plugin_disabled",
+        MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] "));
     } finally {
       if (storage != null) {
         LRProvider.get().getStorageManager().release(this);
@@ -170,28 +173,17 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     }
   }
 
-  public final void sendMessage(final Sender sender, final String path, final TagResolver... tags) {
-    if (configDispatcher == null)
-      return;
-    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
-    if (messages != null)
-      sender.sendMessage(messages.getString("message", path, null), messages.getString("message", "prefix", null), tags);
-  }
-
-  public final void sendMessage(final String path, final TagResolver... tags) {
+  public final void sendMessage(final Sender sender, final String path, final Component header, final TagResolver... tags) {
     if (configDispatcher == null)
       return;
     final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
-    final Sender console = bootstrap.getConsole();
-    console.parse(
+    sender.parse(
       messages.getString("message", path, null),
       messages.getString("message", "prefix", null),
       tags
-    ).ifPresent(component -> console.sendMessage(
-      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] ").append(component)
-    ));
+    ).ifPresent(component -> sender.sendMessage(header != null ? header.append(component) : component));
   }
 
   /**
