@@ -96,7 +96,7 @@
 - Unregister releases only in-memory registrations/resources, never persisted data.
 - No storage-specific `switch`, `instanceof`, or unwrap escapes in common orchestration.
 - Repository and storage registration calls are synchronous and may block; schedule them off the main thread via `SchedulerAdapter`. Do not assume storage and platform executors are the same.
-- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`. Schema validation runs once at `StorageHandle.register()`, not again inside each backend's `Storage.register()`. `SchemaValidator.validateValues()` also rejects null primary-key values for all backends.
+- `Schema.Column` uses `Class<?>`; SQL and file type mapping stay in `internal`. Schema validation runs once at `StorageHandle.register()`, not again inside each backend's `Storage.register()`. `SchemaValidator.validateValues()` validates encoded values and rejects null primary-key values; JSON/YAML encoders rely on that validation rather than repeating type checks.
 - `Schema.Key(List<Object>)` stores ordered primary-key values. SQL, JSON, YAML support composite keys; `SchemaValidator` checks shape, encoded values, key count, non-nullness, key types.
 - SQL factories connect to the configured URL. Relational URLs append `?` plus configured `storage.data.params`, including when params are empty. H2 uses `<pluginDataDirectory>/storage`; SQLite uses `<pluginDataDirectory>/storage.db` with a single-connection pool. Database provisioning policy is not designed.
 - `Schema`/`Repository` expose no migration/version operations; migration is unimplemented. Runtime replacement is done by `StorageHandle`.
