@@ -52,6 +52,14 @@ allprojects {
 subprojects {
   apply(plugin = "java-library")
 
+  val bridge by configurations.creating
+  configurations.named("compileOnly") {
+    extendsFrom(bridge)
+  }
+  configurations.named("runtimeClasspath") {
+    extendsFrom(bridge)
+  }
+
   val pluginName = "LR" + projectDir.parentFile.name
   val module = projectDir.name
   val platform = when (module) {

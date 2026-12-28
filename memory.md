@@ -48,7 +48,7 @@
 - Differs from reverted `e9f1f17`: the wrapper covers every non-player source, not only console.
 - Open: Bukkit/Bungee Component delivery; main-thread delivery for non-player, non-console sources.
 - Evidence: v1 static `BaseMessage` on Adventure `Audience`; v2 `AbsAudience`; LuckPerms `4e7b97a` `Sender`/`AbstractSender`/`SenderFactory` (composition).
-- Bridge build (committed): `adventure-platform-bukkit` and `adventure-platform-bungeecord` use a private `bridge` configuration in `Core/Bukkit` and `Core/Bungee`, each extended by `compileOnly` and `runtimeClasspath`; each platform module shades its own bridge into its jar without exposing the bridge dependency to platform dependents. Keep Bukkit classes that reference the bridge out of Paper’s class-loading path. The observed bridge release is 4.4.1 while the catalog resolves Adventure 5.x; 5.2.0 is stated to restore binary compatibility for code built against 4.x, but this pairing has not been runtime-tested.
+- Bridge build (committed): root `build.gradle.kts` creates one `bridge` configuration per subproject immediately after applying `java-library`, then extends that subproject’s `compileOnly` and `runtimeClasspath`. `Core/Bukkit` and `Core/Bungee` only add their respective Adventure Platform dependency with `"bridge"(...)`; neither declares the configuration locally. Their Shadow jars package the bridge without exposing it to dependent platform modules. Keep Bukkit classes that reference the bridge out of Paper’s class-loading path. The observed bridge release is 4.4.1 while the catalog resolves Adventure 5.x; 5.2.0 is stated to restore binary compatibility for code built against 4.x, but this pairing has not been runtime-tested.
 
 ## 3. Config resources and file managers
 
