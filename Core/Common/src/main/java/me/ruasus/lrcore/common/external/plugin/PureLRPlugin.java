@@ -20,7 +20,6 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   private final B bootstrap;
   private volatile ConfigDispatcher configDispatcher;
   private Storage storage;
-  private boolean disabled;
 
   /**
    * Creates a plugin bound to the supplied platform bootstrap.
@@ -72,8 +71,6 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public final synchronized Optional<Storage> getStorage() {
     if (storage != null)
       return Optional.of(storage);
-    if (disabled)
-      return Optional.empty();
     storage = ((LRCore) LRProvider.get()).getStorageManager().create(this).orElse(null);
     return Optional.ofNullable(storage);
   }
@@ -127,9 +124,6 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    */
   @Override
   public synchronized void disable() {
-    if (disabled)
-      return;
-    disabled = true;
     try {
       onPreDisable();
       onPostDisable();
