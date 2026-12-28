@@ -9,8 +9,8 @@ import me.ruasus.lrcore.paper.internal.command.PaperSender;
 
 public class PaperBootstrap extends BukkitBootstrap {
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.PAPER;
+  public Platform getType() {
+    return Platform.PAPER;
   }
 
   @Override

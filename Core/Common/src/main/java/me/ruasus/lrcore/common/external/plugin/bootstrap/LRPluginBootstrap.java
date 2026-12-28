@@ -17,7 +17,7 @@ public interface LRPluginBootstrap {
    *
    * @return the platform type
    */
-  Platform.Type getType();
+  Platform getType();
 
   /**
    * Gets the platform version.

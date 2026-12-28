@@ -32,7 +32,7 @@ public final class BungeeSender implements Sender {
    */
   @Override
   public final LRPlayer getLRPlayer() {
-    return sender instanceof ProxiedPlayer player ? LRProvider.get().getLRPlayerManager().getPlayer(player.getUniqueId()) : null;
+    return sender instanceof ProxiedPlayer player ? LRProvider.get().getPlayerManager().getPlayer(player.getUniqueId()) : null;
   }
 
   /**

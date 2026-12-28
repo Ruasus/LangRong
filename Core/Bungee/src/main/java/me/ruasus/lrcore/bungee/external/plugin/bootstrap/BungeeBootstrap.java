@@ -23,8 +23,8 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   private final SchedulerAdapter scheduler = new BungeeSchedulerAdapter(this);
 
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.BUNGEE;
+  public Platform getType() {
+    return Platform.BUNGEE;
   }
 
   @Override

@@ -46,8 +46,8 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
   }
 
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.VELOCITY;
+  public Platform getType() {
+    return Platform.VELOCITY;
   }
 
   @Override

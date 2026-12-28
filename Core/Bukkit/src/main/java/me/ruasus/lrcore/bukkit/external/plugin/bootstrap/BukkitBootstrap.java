@@ -23,8 +23,8 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   private final SchedulerAdapter scheduler = new BukkitSchedulerAdapter(this);
 
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.BUKKIT;
+  public Platform getType() {
+    return Platform.BUKKIT;
   }
 
   @Override

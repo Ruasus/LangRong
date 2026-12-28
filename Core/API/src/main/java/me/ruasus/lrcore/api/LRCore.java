@@ -2,7 +2,6 @@ package me.ruasus.lrcore.api;
 
 import me.ruasus.lrcore.api.event.EventBus;
 import me.ruasus.lrcore.api.model.manager.player.LRPlayerManager;
-import me.ruasus.lrcore.api.model.manager.plugin.AuthenticatePluginManager;
 import me.ruasus.lrcore.api.model.manager.server.LRServerManager;
 import me.ruasus.lrcore.api.platform.Platform;
 
@@ -29,23 +28,12 @@ public interface LRCore {
    *
    * @return the player manager
    */
-  LRPlayerManager getLRPlayerManager();
+  LRPlayerManager getPlayerManager();
 
   /**
    * Gets the manager responsible for accessing and managing servers.
    *
    * @return the server manager
    */
-  LRServerManager getLRServerManager();
-
-  /**
-   * Gets the manager responsible for authenticated plugins.
-   * This operation is only supported on backend platforms.
-   *
-   * @return the authenticated plugin manager
-   * @throws UnsupportedOperationException if the current platform is not a backend
-   */
-  default AuthenticatePluginManager getAuthenticatePluginManager() {
-    throw new UnsupportedOperationException("This method is only supported on backend platforms.");
-  }
+  LRServerManager getServerManager();
 }

@@ -1,51 +1,39 @@
 package me.ruasus.lrcore.api.platform;
 
 /**
- * Provides information about the platform LangRong is running on.
+ * Identifies supported platforms and their categories.
  */
-public interface Platform {
+public enum Platform {
+  BUKKIT(Category.BACKEND),
+  BUNGEE(Category.PROXY),
+  FABRIC(Category.BACKEND),
+  FOLIA(Category.BACKEND),
+  FORGE(Category.BACKEND),
+  NEOFORGE(Category.BACKEND),
+  PAPER(Category.BACKEND),
+  PURPUR(Category.BACKEND),
+  VELOCITY(Category.PROXY);
+
+  private final Category category;
+
+  Platform(final Category category) {
+    this.category = category;
+  }
+
   /**
-   * Gets the type of platform LangRong is running on.
+   * Gets the category this platform belongs to.
    *
-   * @return the type of platform LangRong is running on
+   * @return the platform category
    */
-  Platform.Type getType();
+  public Category getCategory() {
+    return category;
+  }
 
   /**
-   * Identifies supported platforms and their categories.
+   * Categorizes platforms by their server architecture.
    */
-  enum Type {
-    BUKKIT(Category.BACKEND),
-    BUNGEE(Category.PROXY),
-    FABRIC(Category.BACKEND),
-    FOLIA(Category.BACKEND),
-    FORGE(Category.BACKEND),
-    NEOFORGE(Category.BACKEND),
-    PAPER(Category.BACKEND),
-    PURPUR(Category.BACKEND),
-    VELOCITY(Category.PROXY);
-
-    private final Category category;
-
-    Type(Category category) {
-      this.category = category;
-    }
-
-    /**
-     * Gets the category this platform belongs to.
-     *
-     * @return the platform category
-     */
-    public Category getCategory() {
-      return category;
-    }
-
-    /**
-     * Categorizes platforms by their server architecture.
-     */
-    public enum Category {
-      BACKEND,
-      PROXY
-    }
+  public enum Category {
+    BACKEND,
+    PROXY
   }
 }

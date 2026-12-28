@@ -12,8 +12,8 @@ public final class FoliaBootstrap extends PaperBootstrap {
    * {@inheritDoc}
    */
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.FOLIA;
+  public Platform getType() {
+    return Platform.FOLIA;
   }
 
   /**

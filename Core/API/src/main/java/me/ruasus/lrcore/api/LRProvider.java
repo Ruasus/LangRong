@@ -1,7 +1,7 @@
 package me.ruasus.lrcore.api;
 
 /**
- * Provides static access to the currently loaded {@link LRCore} instance.
+ * Provides static access to the currently loaded core instance.
  */
 public final class LRProvider {
   private static volatile LRCore instance;
@@ -26,16 +26,23 @@ public final class LRProvider {
   /**
    * Registers the core instance.
    *
-   * @param instance the core instance to register
+   * @param core the core instance to register
+   * @apiNote Reserved for the Core runtime lifecycle.
    */
-  static void register(LRCore instance) {
-    LRProvider.instance = instance;
+  public static synchronized void register(final LRCore core) {
+    if (instance != null && instance != core)
+      throw new IllegalStateException("LRCore is already registered.");
+    instance = core;
   }
 
   /**
-   * Unregisters the current core instance.
+   * Unregisters the specified core instance.
+   *
+   * @param core the core instance to unregister
+   * @apiNote Reserved for the Core runtime lifecycle.
    */
-  static void unregister() {
-    LRProvider.instance = null;
+  public static synchronized void unregister(final LRCore core) {
+    if (instance == core)
+      instance = null;
   }
 }

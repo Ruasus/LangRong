@@ -5,7 +5,7 @@ import me.ruasus.lrcore.paper.external.plugin.bootstrap.PaperBootstrap;
 
 public final class PurpurBootstrap extends PaperBootstrap {
   @Override
-  public Platform.Type getType() {
-    return Platform.Type.PURPUR;
+  public Platform getType() {
+    return Platform.PURPUR;
   }
 }

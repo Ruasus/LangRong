@@ -9,7 +9,7 @@
 
 ## 2. Core architecture
 
-- `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?>`, and `PureEventBus<?>`.
+- `PureCore` directly implements `Core/API.LRCore` and the INTER-only `PluginStorageManager` capability. It owns the player/server managers, event bus, storage dispatcher, and hooks.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
@@ -24,7 +24,8 @@
 - `LRPlayerJoinEvent`, `LRPlayerSwitchEvent`, `LRPlayerQuitEvent` have API interfaces in `Core/API` and implementations in `Core/Common` `common.internal.global.event.player`, exposing `LRPlayer` through `getPlayer()`.
 - `PureEventBus` implements `EventPublisher` and `AutoCloseable`, with plugin subscriptions, hierarchy/cache handling, and `shouldPost`.
 - `Hook`/`HookManager` are Core runtime components in `common.internal.global.hook`; external INTER contracts hold no hook implementations. Check availability through `bootstrap.isPluginEnabled(...)`.
-- `Core/API.LRProvider` exposes public `LRCore` to 3RD; `common.external.api.LRProvider` exposes an INTER `LRCore` extending it with `PluginStorageManager`. One `PureAPIProvider` instance is registered in both.
+- `Core/API.LRProvider` is the single entry point shared by 3RD and INTER. `PureCore` registers itself during enable and unregisters itself during disable; there is no Common API provider, API adapter, or reflection registration utility.
+- `Core/API.LRBackendCore` contains backend-only authentication-manager access; proxy Core does not implement it. `Platform` is an enum returned directly by `LRPluginBootstrap.getType()` and `LRCore.getPlatform()`.
 - `LuckPermsHook` should call `LuckPermsProvider.get()` when used, not cache the provider.
 
 ### Player, command, and message design
@@ -123,7 +124,7 @@
 
 ## 6. Scheduling
 
-- Folia is a registered backend platform. `Core/Folia` depends on `CorePaper`; `FoliaBootstrap` extends `PaperBootstrap`, reports `Platform.Type.FOLIA`, selects `FoliaSchedulerAdapter` using `Server.getAsyncScheduler()`. No runtime `isFolia()` probe.
+- Folia is a registered backend platform. `Core/Folia` depends on `CorePaper`; `FoliaBootstrap` extends `PaperBootstrap`, reports `Platform.FOLIA`, selects `FoliaSchedulerAdapter` using `Server.getAsyncScheduler()`. No runtime `isFolia()` probe.
 - Current `SchedulerAdapter`: `async`, `executeAsync`.
 - Reference: LuckPerms `6505d454` `SchedulerAdapter` and Bukkit/Folia/Bungee implementations; sync work dispatches by context, falling back to async.
 - Direction: one common abstraction from bootstrap, platform implementations, context-aware dispatch.

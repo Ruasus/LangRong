@@ -32,7 +32,7 @@ public final class VelocitySender implements Sender {
    */
   @Override
   public final LRPlayer getLRPlayer() {
-    return sender instanceof Player player ? LRProvider.get().getLRPlayerManager().getPlayer(player.getUniqueId()) : null;
+    return sender instanceof Player player ? LRProvider.get().getPlayerManager().getPlayer(player.getUniqueId()) : null;
   }
 
   /**
