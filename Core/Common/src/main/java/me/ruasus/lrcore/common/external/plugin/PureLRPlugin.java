@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import me.ruasus.lrcore.common.external.api.LRProvider;
@@ -137,7 +137,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       }
     });
     onPostEnable();
-    sendLifecycleMessage("server.message.plugin_enabled");
+    sendMessage("server.message.plugin_enabled");
   }
 
   /**
@@ -161,7 +161,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
-      sendLifecycleMessage("server.message.plugin_disabled");
+      sendMessage("server.message.plugin_disabled");
     } finally {
       if (storage != null) {
         LRProvider.get().getStorageManager().release(this);
@@ -184,17 +184,14 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
-    final String message = messages.getString("message", path, null);
-    if (message != null && !message.isEmpty())
-      bootstrap.getConsole().sendMessage(
-        "<white>[<b><gradient:#00FF00:#AAFFAA><plugin><reset><white>] " + message,
-        messages.getString("message", "prefix", null),
-        TagResolver.resolver(Placeholder.unparsed("plugin", getPluginName()), TagResolver.resolver(tags))
-      );
-  }
-
-  protected final void sendLifecycleMessage(final String path) {
-    sendMessage(path);
+    final Sender console = bootstrap.getConsole();
+    console.parse(
+      messages.getString("message", path, null),
+      messages.getString("message", "prefix", null),
+      tags
+    ).ifPresent(component -> console.sendMessage(
+      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] ").append(component)
+    ));
   }
 
   /**
