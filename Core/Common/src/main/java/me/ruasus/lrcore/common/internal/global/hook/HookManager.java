@@ -44,8 +44,6 @@ public final class HookManager extends MapManager<String, Hook> {
    * Enables all registered hooks whose dependencies are available.
    */
   public void enable() {
-    if (enabled)
-      return;
     enabled = true;
     try {
       for (final Hook hook : registeredHooks) {
