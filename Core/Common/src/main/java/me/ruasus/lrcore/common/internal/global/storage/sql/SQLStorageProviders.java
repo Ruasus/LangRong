@@ -5,7 +5,9 @@ import java.util.function.BiFunction;
 import com.zaxxer.hikari.HikariConfig;
 
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.external.storage.StorageFactory;
 import me.ruasus.lrcore.common.internal.global.storage.sql.embedded.h2.H2ConnectionFactory;
@@ -22,18 +24,19 @@ import me.ruasus.lrcore.common.internal.global.storage.sql.relational.postgresql
 public final class SQLStorageProviders {
   private SQLStorageProviders() {}
 
-  public static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig) {
-    register(factory, pools, coreConfig, Method.H2, H2ConnectionFactory::create, new H2Dialect());
-    register(factory, pools, coreConfig, Method.SQLITE, SQLiteConnectionFactory::create, new SQLiteDialect());
-    register(factory, pools, coreConfig, Method.MARIADB, MariaDBConnectionFactory::create, new MariaDBDialect());
-    register(factory, pools, coreConfig, Method.MYSQL, MySQLConnectionFactory::create, new MySQLDialect());
-    register(factory, pools, coreConfig, Method.POSTGRESQL, PostgreSQLConnectionFactory::create, new PostgreSQLDialect());
+  public static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigDispatcher dispatcher) {
+    register(factory, pools, dispatcher, Method.H2, H2ConnectionFactory::create, new H2Dialect());
+    register(factory, pools, dispatcher, Method.SQLITE, SQLiteConnectionFactory::create, new SQLiteDialect());
+    register(factory, pools, dispatcher, Method.MARIADB, MariaDBConnectionFactory::create, new MariaDBDialect());
+    register(factory, pools, dispatcher, Method.MYSQL, MySQLConnectionFactory::create, new MySQLDialect());
+    register(factory, pools, dispatcher, Method.POSTGRESQL, PostgreSQLConnectionFactory::create, new PostgreSQLDialect());
   }
 
-  private static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig,
+  private static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigDispatcher dispatcher,
       final Method method, final BiFunction<LRPlugin, ConfigReader, HikariConfig> connectionFactory, final Dialect dialect) {
     factory.register(method, (plugin, config) -> {
       final HikariConfig hikari = connectionFactory.apply(plugin, config);
+      final ConfigReader coreConfig = dispatcher.getManager(YAMLConfigManager.class);
       hikari.setMaximumPoolSize(method == Method.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.maximum_pool_size", 10));
       hikari.setMinimumIdle(method == Method.SQLITE ? 1 : coreConfig.getInt("config", "storage.data.pool.minimum_idle", 2));
       hikari.setConnectionTimeout(coreConfig.getLong("config", "storage.data.pool.connection_timeout", 5000));
