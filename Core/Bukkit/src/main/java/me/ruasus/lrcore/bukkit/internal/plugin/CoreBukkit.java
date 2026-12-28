@@ -11,7 +11,7 @@ import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.internal.backend.plugin.AbsCore;
 import me.ruasus.lrcore.common.internal.global.storage.ServerSchema;
 
-public final class CoreBukkit extends AbsCore<BukkitBootstrap> {
+public class CoreBukkit extends AbsCore<BukkitBootstrap> {
   public CoreBukkit(final BukkitBootstrap bootstrap) {
     super(bootstrap);
   }
