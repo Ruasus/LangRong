@@ -134,7 +134,7 @@
 
 ## 7. Build and CI
 
-- `.github/workflows/build.yml` runs on pushes to `main` and pull requests. It uses Ubuntu, Temurin JDK 25, Gradle setup, and compiles `:CoreCommon:compileJava` with configuration-on-demand.
-- Keep the developer's machine-specific `org.gradle.java.home` in the committed `gradle.properties`. CI overrides it with `-Dorg.gradle.java.home="$JAVA_HOME"`; do not edit or strip the tracked property.
-- The developer's local build is run by a Python script invoking `gradle build --warning-mode all --parallel --build-cache --configuration-cache` with `cwd=BASE`; Gradle reads the machine-specific JDK path from the committed `gradle.properties`. Do not replace this local build command with the narrower CI task.
+- `.github/workflows/build.yml` runs on pushes to `main` and pull requests. It uses Ubuntu, Temurin JDK 25 from `actions/setup-java`, Gradle setup, and compiles `:CoreCommon:compileJava` with configuration-on-demand. Do not add a machine-specific JDK path or mutate `gradle.properties` in CI.
+- `gradle.properties` contains only project-wide Gradle settings; do not commit a machine-specific `org.gradle.java.home`.
+- The developer's local Python build script invokes `gradle build --warning-mode all --parallel --build-cache --configuration-cache` with `cwd=BASE`. Set `JAVA_HOME` in the subprocess environment to the local JDK path (currently `C:\\Program Files\\Java\\jdk-26.0.1`) and prepend its `bin` directory to `PATH`; keep the same build command and flags.
 - The repository does not currently include a Gradle Wrapper.
