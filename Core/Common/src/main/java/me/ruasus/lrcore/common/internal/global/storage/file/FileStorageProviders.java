@@ -6,9 +6,7 @@ import me.ruasus.lrcore.common.internal.global.storage.file.json.JSONStorage;
 import me.ruasus.lrcore.common.internal.global.storage.file.yaml.YAMLStorage;
 
 public final class FileStorageProviders {
-  private FileStorageProviders() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private FileStorageProviders() {}
 
   public static void register(final StorageFactory factory) {
     factory.register(Method.JSON, (plugin, config) -> new JSONStorage(plugin));
