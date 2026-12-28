@@ -61,6 +61,11 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap, 
     ProxyServer.getInstance().getPluginManager().registerListener(this, this);
   }
 
+  @Override
+  public void unregisterListener() {
+    ProxyServer.getInstance().getPluginManager().unregisterListener(this);
+  }
+
   /**
    * {@inheritDoc}
    */
