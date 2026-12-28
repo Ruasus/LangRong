@@ -27,7 +27,7 @@ public final class SQLConnectionFactory {
     hikari.setJdbcUrl(
       "jdbc:" + protocol
       + (relational ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "")
-      + database + (params.isBlank() ? "" : "?" + params)
+      + database + (relational ? "?" + params : "")
     );
 
     if (relational) {
