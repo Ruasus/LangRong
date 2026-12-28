@@ -75,6 +75,14 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
     return new VelocitySender(proxy.getConsoleCommandSource(), plugin);
   }
 
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void registerListener(final Object listener) {
+    proxy.getEventManager().register(container, listener);
+  }
+
   @Override
   public InputStream getResourceStream(String name) {
     return getClass().getClassLoader().getResourceAsStream(name);
