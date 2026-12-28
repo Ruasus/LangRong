@@ -1,6 +1,6 @@
 package me.ruasus.lrdiscord.bukkit.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrdiscord.common.internal.backend.plugin.AbsDiscord;
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
@@ -15,7 +15,7 @@ public final class DiscordBukkit extends AbsDiscord<BukkitBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml", "discord.json");
   }
 }
