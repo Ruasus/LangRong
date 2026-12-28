@@ -20,7 +20,7 @@ public final class StorageManager {
     this.pools = pools;
   }
 
-  public synchronized Optional<Storage> reconcile(final LRPlugin plugin, final Method.Type method, final ConfigReader config) {
+  public synchronized Optional<Storage> reconcile(final LRPlugin plugin, final Method method, final ConfigReader config) {
     if (closed)
       return Optional.empty();
     if (!factory.supports(method)) {
