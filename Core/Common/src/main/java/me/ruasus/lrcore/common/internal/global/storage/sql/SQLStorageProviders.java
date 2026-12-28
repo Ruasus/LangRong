@@ -20,9 +20,7 @@ import me.ruasus.lrcore.common.internal.global.storage.sql.relational.postgresql
 import me.ruasus.lrcore.common.internal.global.storage.sql.relational.postgresql.PostgreSQLDialect;
 
 public final class SQLStorageProviders {
-  private SQLStorageProviders() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private SQLStorageProviders() {}
 
   public static void register(final StorageFactory factory, final ConnectionPoolRegistry pools, final ConfigReader coreConfig) {
     register(factory, pools, coreConfig, Method.H2, H2ConnectionFactory::create, new H2Dialect());
