@@ -134,4 +134,4 @@
 
 ## 7. Build and CI
 
-- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, installs the current stable Gradle through `gradle/actions/setup-gradle`, then runs `gradle build --no-daemon` for all modules. The repository does not currently include a Gradle Wrapper.
+- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu and Temurin JDK 25, downloads the pinned Gradle 9.9.4 distribution directly, then runs `:CoreCommon:compileJava` with configuration-on-demand; unfinished INTER/plugin modules are outside the compile target. The repository does not currently include a Gradle Wrapper.
