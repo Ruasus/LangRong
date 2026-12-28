@@ -7,7 +7,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
-import me.ruasus.lrcore.common.internal.global.listener.PureListener;
+import me.ruasus.lrcore.common.external.listener.PureListener;
 
 public class BukkitListener extends PureListener implements Listener {
   public BukkitListener(LRPlugin plugin) {
