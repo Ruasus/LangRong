@@ -105,7 +105,7 @@
 
 ### Current implementation state
 
-- `PureLRPlugin` has one plugin-owned `Storage storage` field; it closes the handle on disable. `StorageHandle` subscribes to its plugin's `ConfigDispatcher` and handles reload/hot-swap. `PureCore` owns one `PureStorageManager` grouping provider registration and shared SQL pools.
+- `PureLRPlugin` has one plugin-owned `Storage storage` field; it closes the handle on disable. `enable()` is final and does not eagerly create storage; `getStorage()` creates it lazily. `StorageHandle` subscribes to its plugin's `ConfigDispatcher` and handles reload/hot-swap through `PureStorageManager`. `PureCore` owns one `PureStorageManager` grouping provider registration and shared SQL pools.
 - `PureStorageManager` implements `StorageManager`, reads the owning plugin's `config.yml`, creates a plugin-local `StorageHandle`, and passes `LRPlugin` to `StorageFactory.create`. It does not retain plugin/handle references. Missing providers return `Optional.empty()`.
 - `ImplStorageFactory` extends `MapManager<Method, BiFunction<LRPlugin, ConfigReader, Storage>>`; Core registers built-ins in `onPreEnable()`; `PureCore.registerStorageProviders` is the extension hook.
 - `SQLStorage`/`SQLRepository` implement SQL; H2, SQLite, MariaDB, MySQL, PostgreSQL registered.
