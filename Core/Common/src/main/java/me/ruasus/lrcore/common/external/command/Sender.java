@@ -45,6 +45,10 @@ public interface Sender {
     );
   }
 
+  default Optional<Component> parse(final String message, final TagResolver... tags) {
+    return parse(message, null, tags);
+  }
+
   default TagResolver serverResolver(final LRServer server) {
     return TagResolver.resolver(
       Placeholder.unparsed("lr_server_id", server.getId()),
