@@ -14,6 +14,6 @@ public final class SQLiteConnectionFactory {
   }
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
-    return SQLConnectionFactory.create(plugin, config, JDBC.class, Method.Type.SQLITE, "sqlite:", "");
+    return SQLConnectionFactory.create(plugin, config, JDBC.class, Method.SQLITE, "sqlite:", "");
   }
 }
