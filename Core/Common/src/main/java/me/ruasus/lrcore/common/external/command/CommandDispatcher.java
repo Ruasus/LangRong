@@ -3,7 +3,6 @@ package me.ruasus.lrcore.common.external.command;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.kyori.adventure.text.Component;
 
 import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.utils.Perms;
@@ -22,7 +21,7 @@ public final class CommandDispatcher {
 
   public void execute(final Sender sender, final List<String> args) {
     if (!allowed(sender, root)) {
-      sender.sendMessage(Component.translatable("sender.message.no_permission"));
+      sender.send("sender.message.no_permission");
       return;
     }
     CommandNode node = root;
@@ -34,7 +33,7 @@ public final class CommandDispatcher {
       if (child == null)
         break;
       if (!allowed(sender, child)) {
-        sender.sendMessage(Component.translatable("sender.message.no_permission"));
+        sender.send("sender.message.no_permission");
         return;
       }
       node = child;
