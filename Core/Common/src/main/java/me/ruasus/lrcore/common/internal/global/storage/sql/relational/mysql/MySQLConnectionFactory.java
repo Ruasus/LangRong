@@ -14,6 +14,6 @@ public final class MySQLConnectionFactory {
   }
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
-    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.Type.MYSQL, "mysql://", "localhost:3306");
+    return SQLConnectionFactory.create(plugin, config, Driver.class, Method.MYSQL, "mysql://", "localhost:3306");
   }
 }
