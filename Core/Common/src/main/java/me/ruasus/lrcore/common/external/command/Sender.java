@@ -32,8 +32,6 @@ public interface Sender {
 
   default void sendMessage(final String path) {
     final LRPlugin plugin = getPlugin();
-    if (plugin == null || plugin.getConfigDispatcher() == null)
-      return;
     final YAMLConfigManager messages = plugin.getConfigDispatcher().getManager(YAMLConfigManager.class);
     if (messages == null)
       return;
