@@ -28,6 +28,9 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - name: Remove local JDK path for Linux runner
+        run: sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
