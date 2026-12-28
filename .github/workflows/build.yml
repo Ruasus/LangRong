@@ -17,6 +17,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: current
-      - run: |
-          sed -i '/^org\.gradle\.java\.home=/d' gradle.properties
-          gradle :CoreCommon:compileJava --configure-on-demand
+      - run: gradle :CoreCommon:compileJava --configure-on-demand -Dorg.gradle.java.home="$JAVA_HOME"
