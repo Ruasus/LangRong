@@ -1,20 +1,28 @@
 package me.ruasus.lrcore.paper.external.plugin.bootstrap;
 
-import org.bukkit.Bukkit;
+import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
 
 import me.ruasus.lrcore.api.platform.Platform;
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
-import me.ruasus.lrcore.common.external.command.Sender;
-import me.ruasus.lrcore.paper.internal.command.PaperSender;
 
+/**
+ * Provides the Paper platform bootstrap.
+ */
 public class PaperBootstrap extends BukkitBootstrap {
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Platform.Type getType() {
     return Platform.Type.PAPER;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
-  public Sender getConsole() {
-    return new PaperSender(Bukkit.getConsoleSender(), plugin);
+  public void sendMessage(final CommandSender sender, final Component message) {
+    sender.sendMessage(message);
   }
 }

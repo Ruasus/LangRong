@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.UUID;
 
+import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.connection.Server;
 
@@ -12,6 +13,9 @@ import me.ruasus.lrcore.bungee.internal.plugin.CoreBungee;
 import me.ruasus.lrcore.common.external.utils.Avatars;
 import me.ruasus.lrcore.common.internal.proxy.model.AbsPlayer;
 
+/**
+ * Represents a Bungee player.
+ */
 public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
   public BungeePlayer(CoreBungee plugin, ProxiedPlayer player) {
     super(plugin, player);
@@ -78,5 +82,21 @@ public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
   @Override
   public final long getPing() {
     return getSession().getPing();
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public final boolean hasPermission(final String permission) {
+    return getSession().hasPermission(permission);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public final void sendMessage(final Component message) {
+    // TODO Later
   }
 }
