@@ -1,6 +1,9 @@
 package me.ruasus.lrcore.common.external.command;
 
+import java.util.Optional;
+
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
@@ -42,11 +45,23 @@ public interface Sender {
     );
   }
 
+  default Optional<Component> parse(final String message, final String prefix, final TagResolver... tags) {
+    if (message == null || message.isEmpty())
+      return Optional.empty();
+    return Optional.of(MiniMessage.miniMessage().deserialize(message,
+      TagResolver.resolver(
+        audienceResolver("lr_player"),
+        TagResolver.resolver(tags),
+        prefix != null ? Placeholder.parsed("prefix", prefix) : TagResolver.empty()
+      )
+    ));
+  }
+
   /**
    * Checks whether this sender has the specified permission.
    *
    * @param permission the permission to check
-   * @return {@code true} if the sender has the permission
+   * @return `true` if the sender has the specified permission
    */
   boolean hasPermission(String permission);
 
