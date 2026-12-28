@@ -79,7 +79,6 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
 
   @Override
   public void onDisable() {
-    if (plugin != null)
-      plugin.disable();
+    plugin.disable();
   }
 }

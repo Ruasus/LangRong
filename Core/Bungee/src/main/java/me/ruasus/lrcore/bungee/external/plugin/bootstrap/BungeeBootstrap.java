@@ -79,7 +79,6 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
 
   @Override
   public void onDisable() {
-    if (plugin != null)
-      plugin.disable();
+    plugin.disable();
   }
 }
