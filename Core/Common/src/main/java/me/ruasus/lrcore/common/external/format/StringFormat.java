@@ -29,7 +29,7 @@ public final class StringFormat {
    * @param additions the values to append
    * @return the combined list
    */
-  public static List<String> concat(final ArrayList<String> values, final String... additions) {
+  public static ArrayList<String> concat(final ArrayList<String> values, final String... additions) {
     values.addAll(List.of(additions));
     return values;
   }
