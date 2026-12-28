@@ -9,9 +9,9 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
  * Registers providers for storage methods and creates storage instances.
  */
 public interface StorageFactory {
-  void register(Method.Type method, BiFunction<LRPlugin, ConfigReader, Storage> provider);
+  void register(Method method, BiFunction<LRPlugin, ConfigReader, Storage> provider);
 
-  boolean supports(Method.Type method);
+  boolean supports(Method method);
 
-  Storage create(Method.Type method, LRPlugin plugin, ConfigReader config);
+  Storage create(Method method, LRPlugin plugin, ConfigReader config);
 }
