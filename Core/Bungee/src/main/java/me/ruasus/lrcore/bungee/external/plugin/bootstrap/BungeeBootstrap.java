@@ -8,6 +8,7 @@ import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.bungee.external.plugin.scheduler.BungeeSchedulerAdapter;
 import me.ruasus.lrcore.bungee.internal.command.BungeeSender;
 import me.ruasus.lrcore.common.external.command.Sender;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
@@ -16,7 +17,6 @@ import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
 import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
-import me.ruasus.lrcore.bungee.external.plugin.scheduler.BungeeSchedulerAdapter;
 
 public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   private LRPlugin plugin;
