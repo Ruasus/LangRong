@@ -5,7 +5,7 @@ import java.util.UUID;
 /**
  * Represents a player known to the current platform.
  */
-public interface LRPlayer extends LRAudience {
+public interface LRPlayer {
   /**
    * Gets the player's unique identifier.
    *

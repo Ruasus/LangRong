@@ -22,11 +22,8 @@ import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.Slf4jLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 import me.ruasus.lrcore.velocity.external.plugin.scheduler.VelocitySchedulerAdapter;
-import me.ruasus.lrcore.velocity.internal.model.VelocityConsole;
+import me.ruasus.lrcore.velocity.internal.command.VelocitySender;
 
-/**
- * Provides the Velocity platform bootstrap.
- */
 public final class VelocityBootstrap implements LRPluginBootstrap {
   private LRPlugin plugin;
   private final PluginLogger logger;
@@ -48,67 +45,41 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
     scheduler = new VelocitySchedulerAdapter(this);
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public Platform.Type getType() {
     return Platform.Type.VELOCITY;
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public String getVersion() {
     return container.getDescription().getVersion().orElse("unknown");
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public boolean isPluginEnabled(String id) {
     return proxy.getPluginManager().isLoaded(StringFormat.lower(id));
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public Path getDataDirectory() {
     return dataDirectory;
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public Sender getConsole() {
-    return new Sender(plugin, new VelocityConsole(proxy));
+    return new VelocitySender(proxy.getConsoleCommandSource(), plugin);
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Override
   public InputStream getResourceStream(String name) {
     return getClass().getClassLoader().getResourceAsStream(name);
   }
 
-  /**
-   * Gets the Velocity proxy.
-   *
-   * @return the Velocity proxy
-   */
   public ProxyServer getProxy() {
     return proxy;
   }
@@ -121,9 +92,6 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
     return scheduler;
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Subscribe
   public void onProxyInitialize(ProxyInitializeEvent event) {
     plugin = LRPluginLoader.load(this);
@@ -131,9 +99,6 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
     plugin.enable();
   }
 
-  /**
-   * {@inheritDoc}
-   */
   @Subscribe
   public void onProxyShutdown(ProxyShutdownEvent event) {
     if (plugin != null)
