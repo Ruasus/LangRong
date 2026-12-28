@@ -7,7 +7,6 @@ import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
-import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 public final class YAMLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
   private final LRPlugin plugin;
@@ -23,7 +22,6 @@ public final class YAMLStorage extends MapManager<String, Schema<?, ?>> implemen
    */
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
-    SchemaValidator.validate(schema);
     if (file == null)
       file = new YAMLFile(plugin);
     final Schema<?, ?> registered = get(schema.name());
