@@ -4,8 +4,6 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import org.bukkit.Bukkit;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
@@ -19,7 +17,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
-public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap, Listener {
+public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   protected LRPlugin plugin;
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BukkitSchedulerAdapter(this);
@@ -52,19 +50,6 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap, Li
   @Override
   public Sender getConsole() {
     return new BukkitSender(Bukkit.getConsoleSender(), plugin);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public void registerListener() {
-    Bukkit.getPluginManager().registerEvents(this, this);
-  }
-
-  @Override
-  public void unregisterListener() {
-    HandlerList.unregisterAll(this);
   }
 
   /**
