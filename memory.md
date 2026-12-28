@@ -134,4 +134,8 @@
 
 ## 7. Build and CI
 
-- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, and `gradle/actions/setup-gradle@v6` with the current stable Gradle, then runs `:CoreCommon:compileJava` with configuration-on-demand; unfinished INTER/plugin modules are outside the compile target. The repository does not currently include a Gradle Wrapper. Keep the developer's machine-specific `org.gradle.java.home` in the committed `gradle.properties` for local builds; the CI workflow removes only that line from its ephemeral Ubuntu checkout before Gradle setup/build, without committing the removal.
+
+- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, and `gradle/actions/setup-gradle@v6` with the current stable Gradle, then compiles `:CoreCommon:compileJava` with configuration-on-demand.
+- The CI invocation temporarily excludes only `common.internal.backend.plugin.AbsCore`, because it currently implements the missing `Core/API.LRBackendCore` contract. This keeps the unfinished backend adapter out of the CoreCommon compile check while compiling the remaining CoreCommon sources and CoreAPI dependency. Remove the exclusion when that adapter/API is completed.
+- The workflow uses a temporary Gradle init script and disables configuration cache for that invocation. It does not modify tracked build files or source files.
+- The developer's machine-specific `org.gradle.java.home` remains in the committed `gradle.properties` for local builds. CI removes that line only from its ephemeral Ubuntu checkout before Gradle setup/build. The repository does not currently include a Gradle Wrapper.
