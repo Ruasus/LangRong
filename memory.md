@@ -12,7 +12,8 @@
 - `LRCore` exposes managers such as `LRPlayerManager` and `LRServerManager`. `PureCore` holds the managers, `HookManager`, `PureAPIProvider<?>`, and `PureEventBus<?>`.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
-- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getResourceStream`.
+- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `registerListener(Object)`, `getScheduler`, `getResourceStream`.
+- `registerListener(Object)` delegates native listener registration to the owning platform bootstrap. Bukkit implementation is inherited by Paper/Folia/Purpur; Bungee casts to its `Listener`; Velocity registers with its `PluginContainer`.
 - `LRPluginLoader` selects the `LRPluginFactory<B>` whose bootstrap type exactly matches the nearest class in the bootstrap superclass chain. Do not use `ServiceLoader.findFirst()` or numeric priority; the shaded Paper jar contains both Bukkit and Paper factories, so `PaperBootstrap` must select `CorePaperFactory`.
 - Disable must be idempotent. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
