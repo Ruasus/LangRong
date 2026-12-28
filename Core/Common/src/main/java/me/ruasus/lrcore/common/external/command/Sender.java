@@ -38,8 +38,6 @@ public interface Sender {
   default void sendMessage(final String path) {
     final LRPlugin plugin = getPlugin();
     final YAMLConfigManager messages = plugin.getConfigDispatcher().getManager(YAMLConfigManager.class);
-    if (messages == null)
-      return;
     sendMessage(
       messages.getString("message", path, null),
       messages.getString("message", "prefix", null),
@@ -55,8 +53,6 @@ public interface Sender {
    */
   default void send(final String path, final TagResolver... tags) {
     final YAMLConfigManager messages = getPlugin().getConfigDispatcher().getManager(YAMLConfigManager.class);
-    if (messages == null)
-      return;
     sendMessage(
       messages.getString("message", path, null),
       messages.getString("message", "prefix", null),
