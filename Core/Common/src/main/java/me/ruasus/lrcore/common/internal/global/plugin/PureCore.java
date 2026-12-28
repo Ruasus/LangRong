@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.common.internal.global.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
@@ -46,7 +46,7 @@ public abstract class PureCore<B extends LRPluginBootstrap> extends PureLRPlugin
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 
