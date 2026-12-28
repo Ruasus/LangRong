@@ -1,6 +1,6 @@
 package me.ruasus.lrauth.bukkit.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrauth.common.internal.backend.plugin.AbsAuth;
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
@@ -15,7 +15,7 @@ public final class AuthBukkit extends AbsAuth<BukkitBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
