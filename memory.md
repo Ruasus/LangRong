@@ -11,6 +11,7 @@
 
 - `PureCore` implements `common.external.api.LRCore`, extending `Core/API.LRCore` with the Core-owned `StorageManager` service for INTERs. The service creates plugin-owned storage; Core does not own per-plugin storage handles.
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
+- `CHILD` denotes an internal plugin that does not include Core and declares a hard plugin dependency on Core; the plugin loader must load Core before the CHILD plugin. This means a plugin-level dependency (`depend`), not merely a Gradle/module dependency.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
 - `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
 - `LRPluginLoader` selects the `LRPluginFactory<B>` whose bootstrap type exactly matches the nearest class in the bootstrap superclass chain. Do not use `ServiceLoader.findFirst()` or numeric priority; the shaded Paper jar contains both Bukkit and Paper factories, so `PaperBootstrap` must select `CorePaperFactory`.
