@@ -1,6 +1,7 @@
 package me.ruasus.lrcore.common.internal.global.plugin;
 
 import java.util.List;
+
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.event.server.LRServersLoadedEvent;
 import me.ruasus.lrcore.api.platform.Platform;

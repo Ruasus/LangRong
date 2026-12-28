@@ -70,10 +70,13 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * @apiNote Call this method off the platform main thread.
    */
   public final synchronized Optional<Storage> getStorage() {
-    if (disabled || !bootstrap.isPluginEnabled(getPluginName()))
+    if (!bootstrap.isPluginEnabled(getPluginName()))
       return Optional.empty();
-    if (storage == null)
-      storage = ((LRCore) LRProvider.get()).getStorageManager().create(this).orElse(null);
+    if (storage != null)
+      return Optional.of(storage);
+    if (disabled)
+      return Optional.empty();
+    storage = ((LRCore) LRProvider.get()).getStorageManager().create(this).orElse(null);
     return Optional.ofNullable(storage);
   }
 
@@ -118,7 +121,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPreEnable() {}
 
   /**
-   * Called after the plugin's post-enable hook.
+   * Called after the plugin's pre-enable hook.
    */
   public void onPostEnable() {}
 
@@ -135,10 +138,10 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       onPostDisable();
       bootstrap.getConsole().sendMessage("server.message.plugin_disabled");
     } finally {
-      if (storage != null) {
-        storage.close();
-        storage = null;
-      }
+      final Storage previous = storage;
+      storage = null;
+      if (previous != null)
+        previous.close();
     }
   }
 
@@ -148,7 +151,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public void onPreDisable() {}
 
   /**
-   * Called after the plugin's post-disable hook.
+   * Called after the plugin's pre-disable hook.
    */
   public void onPostDisable() {}
 }
