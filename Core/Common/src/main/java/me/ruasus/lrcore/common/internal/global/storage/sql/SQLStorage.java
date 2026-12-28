@@ -34,7 +34,7 @@ public final class SQLStorage implements Storage {
    * {@inheritDoc}
    */
   @Override
-  public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+  public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
     if (dataSource == null)
       dataSource = pools.acquire(key, config);
     createTable(schema);
@@ -45,7 +45,7 @@ public final class SQLStorage implements Storage {
    * {@inheritDoc}
    */
   @Override
-  public synchronized void close() {
+  public void close() {
     if (dataSource != null) {
       dataSource = null;
       pools.release(key);
