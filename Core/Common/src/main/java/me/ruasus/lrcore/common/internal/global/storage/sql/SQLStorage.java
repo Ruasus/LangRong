@@ -14,7 +14,6 @@ import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageException;
-import me.ruasus.lrcore.common.internal.global.storage.SchemaValidator;
 
 public final class SQLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
   private final ConnectionPoolRegistry pools;
@@ -37,7 +36,6 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
    */
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
-    SchemaValidator.validate(schema);
     final Schema<?, ?> registered = get(schema.name());
     if (registered != null && registered != schema)
       throw new IllegalArgumentException("A different schema is already registered: " + schema.name());
