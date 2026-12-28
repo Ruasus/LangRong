@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.paper.internal.listener;
 
-import org.bukkit.event.Listener;
+import me.ruasus.lrcore.bukkit.internal.listener.BukkitListener;
 
-public class PaperListener implements Listener {
+public class PaperListener extends BukkitListener {
 }
