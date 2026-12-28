@@ -1,6 +1,6 @@
 package me.ruasus.lrcustom.bungee.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrcustom.common.internal.proxy.plugin.AbsCustom;
 import me.ruasus.lrcore.bungee.external.plugin.bootstrap.BungeeBootstrap;
@@ -15,7 +15,7 @@ public final class CustomBungee extends AbsCustom<BungeeBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
