@@ -16,12 +16,12 @@ public class BungeeListener implements Listener {
   }
 
   @EventHandler
-  public void onPlayerJoin(PostLoginEvent event) {
+  public void onPostLogin(PostLoginEvent event) {
     plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new BungeePlayer(plugin, event.getPlayer()));
   }
 
   @EventHandler
-  public void onPlayerQuit(PlayerDisconnectEvent event) {
+  public void onPlayerDisconnect(PlayerDisconnectEvent event) {
     plugin.getPlayerManager().remove(event.getPlayer().getUniqueId());
   }
 }

@@ -15,12 +15,12 @@ public class VelocityListener {
   }
 
   @Subscribe
-  public void onPlayerJoin(LoginEvent event) {
+  public void onLogin(LoginEvent event) {
     plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new VelocityPlayer(plugin, event.getPlayer()));
   }
 
   @Subscribe
-  public void onPlayerQuit(DisconnectEvent event) {
+  public void onDisconnect(DisconnectEvent event) {
     plugin.getPlayerManager().remove(event.getPlayer().getUniqueId());
   }
 }
