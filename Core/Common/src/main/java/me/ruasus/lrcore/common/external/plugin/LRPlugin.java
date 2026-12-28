@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.common.external.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 
@@ -45,8 +45,8 @@ public interface LRPlugin {
    *
    * @return resource file names, or an empty list if none are provided
    */
-  default List<String> provideResources() {
-    return List.of();
+  default ArrayList<String> provideResources() {
+    return new ArrayList<>();
   }
 
   /**
