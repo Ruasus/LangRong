@@ -8,6 +8,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import me.ruasus.lrcore.api.model.LRPlayer;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.api.model.LRServer;
 
 /**
@@ -20,6 +22,27 @@ public interface Sender {
    * @return the player, or {@code null} if this sender is not a player
    */
   LRPlayer getLRPlayer();
+
+  /**
+   * Gets the plugin associated with this sender.
+   *
+   * @return the owning plugin
+   */
+  LRPlugin getPlugin();
+
+  default void sendMessage(final String path) {
+    final LRPlugin plugin = getPlugin();
+    if (plugin == null || plugin.getConfigDispatcher() == null)
+      return;
+    final YAMLConfigManager messages = plugin.getConfigDispatcher().getManager(YAMLConfigManager.class);
+    if (messages == null)
+      return;
+    sendMessage(
+      messages.getString("message", path, null),
+      messages.getString("message", "prefix", null),
+      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + plugin.getPluginName() + "<reset><white>] ")
+    );
+  }
 
   /**
    * Creates MiniMessage placeholders for this sender.
