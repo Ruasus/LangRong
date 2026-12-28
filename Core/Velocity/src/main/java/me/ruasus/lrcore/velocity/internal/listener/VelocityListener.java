@@ -2,7 +2,7 @@ package me.ruasus.lrcore.velocity.internal.listener;
 
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
-import com.velocitypowered.api.event.connection.PostLoginEvent;
+import com.velocitypowered.api.event.connection.LoginEvent;
 
 import me.ruasus.lrcore.velocity.internal.model.VelocityPlayer;
 import me.ruasus.lrcore.velocity.internal.plugin.CoreVelocity;
@@ -15,7 +15,7 @@ public class VelocityListener {
   }
 
   @Subscribe
-  public void onPlayerJoin(PostLoginEvent event) {
+  public void onPlayerJoin(LoginEvent event) {
     plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new VelocityPlayer(plugin, event.getPlayer()));
   }
 
