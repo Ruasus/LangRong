@@ -12,22 +12,9 @@ import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 
-/**
- * Represents the source that executes a command.
- */
 public interface Sender {
-  /**
-   * Gets the player represented by this sender.
-   *
-   * @return the player, or {@code null} if this sender is not a player
-   */
   LRPlayer getLRPlayer();
 
-  /**
-   * Gets the plugin associated with this sender.
-   *
-   * @return the owning plugin
-   */
   LRPlugin getPlugin();
 
   default void sendMessage(final String path) {
@@ -42,12 +29,18 @@ public interface Sender {
     );
   }
 
-  /**
-   * Creates MiniMessage placeholders for this sender.
-   *
-   * @param type the placeholder prefix
-   * @return the audience placeholders
-   */
+  default void send(final String path, final TagResolver... tags) {
+    final YAMLConfigManager messages = getPlugin().getConfigDispatcher().getManager(YAMLConfigManager.class);
+    if (messages == null)
+      return;
+    sendMessage(
+      messages.getString("message", path, null),
+      messages.getString("message", "prefix", null),
+      (Component) null,
+      tags
+    );
+  }
+
   default TagResolver audienceResolver(final String type) {
     final LRPlayer player = getLRPlayer();
     if (player == null)
@@ -94,18 +87,7 @@ public interface Sender {
     parse(message, prefix, tags).ifPresent(component -> sendMessage(header != null ? header.append(component) : component));
   }
 
-  /**
-   * Checks whether this sender has the specified permission.
-   *
-   * @param permission the permission to check
-   * @return {@code true} if the sender has this permission
-   */
   boolean hasPermission(String permission);
 
-  /**
-   * Sends a message to this sender.
-   *
-   * @param message the message to send
-   */
   void sendMessage(Component message);
 }
