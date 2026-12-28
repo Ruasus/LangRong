@@ -1,6 +1,6 @@
 package me.ruasus.lrvanish.velocity.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrvanish.common.internal.proxy.plugin.AbsVanish;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
@@ -15,7 +15,7 @@ public final class VanishVelocity extends AbsVanish<VelocityBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
