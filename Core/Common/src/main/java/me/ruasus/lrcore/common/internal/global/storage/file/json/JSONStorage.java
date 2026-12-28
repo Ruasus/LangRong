@@ -20,7 +20,7 @@ public final class JSONStorage implements Storage {
    * {@inheritDoc}
    */
   @Override
-  public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
+  public <K, V> Repository<K, V> register(final Schema<K, V> schema) {
     if (file == null)
       file = new JSONFile(plugin);
     return new JSONRepository<>(file, lock, schema);
