@@ -9,9 +9,7 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class H2ConnectionFactory {
-  private H2ConnectionFactory() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private H2ConnectionFactory() {}
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
     return SQLConnectionFactory.create(plugin, config, Driver.class, Method.H2, "h2:file:", "");
