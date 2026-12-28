@@ -20,11 +20,11 @@ final class JSONFile {
     this.root = load();
   }
 
-  synchronized JsonObject read() {
+  JsonObject read() {
     return root;
   }
 
-  synchronized void write(final JsonObject root) {
+  void write(final JsonObject root) {
     save(root);
     this.root = root;
   }
