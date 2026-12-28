@@ -1,10 +1,10 @@
 package me.ruasus.lrcore.paper.internal.listener;
 
 import me.ruasus.lrcore.bukkit.internal.listener.BukkitListener;
-import me.ruasus.lrcore.common.external.plugin.LRPlugin;
+import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
 
 public class PaperListener extends BukkitListener {
-  public PaperListener(LRPlugin plugin) {
+  public PaperListener(CoreBukkit plugin) {
     super(plugin);
   }
 }
