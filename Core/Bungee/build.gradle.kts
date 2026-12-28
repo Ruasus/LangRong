@@ -7,9 +7,9 @@ dependencies {
   compileOnly(libs.auto.service)
   compileOnly(libs.bungee.api)
   compileOnly(libs.skinsrestorer.api)
-  "bridge"(libs.adventure.platform.bungeecord)
   implementation(libs.adventure.minimessage)
   implementation(project(":CoreCommon"))
+  "bridge"(libs.adventure.platform.bungeecord)
 }
 
 tasks {

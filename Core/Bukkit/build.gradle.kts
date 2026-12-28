@@ -5,10 +5,10 @@ plugins {
 dependencies {
   annotationProcessor(libs.auto.service)
   api(project(":CoreCommon"))
-  "bridge"(libs.adventure.platform.bukkit)
   compileOnly(libs.auto.service)
   compileOnly(libs.bukkit.api)
   compileOnly(libs.placeholderapi)
+  "bridge"(libs.adventure.platform.bukkit)
 }
 
 tasks {
