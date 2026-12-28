@@ -134,4 +134,4 @@
 
 ## 7. Build and CI
 
-- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, and `gradle/actions/setup-gradle@v6` with the current stable Gradle, then runs `:CoreCommon:compileJava` with configuration-on-demand; unfinished INTER/plugin modules are outside the compile target. The repository does not currently include a Gradle Wrapper. Keep machine-specific `org.gradle.java.home` paths out of the committed `gradle.properties`.
+- `.github/workflows/build.yml` runs on pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu, Temurin JDK 25, and `gradle/actions/setup-gradle@v6` with the current stable Gradle, then runs `:CoreCommon:compileJava` with configuration-on-demand; unfinished INTER/plugin modules are outside the compile target. The repository does not currently include a Gradle Wrapper. Keep the developer's machine-specific `org.gradle.java.home` in the committed `gradle.properties` for local builds; the CI workflow removes only that line from its ephemeral Ubuntu checkout before Gradle setup/build, without committing the removal.
