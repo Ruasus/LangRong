@@ -1,6 +1,6 @@
 package me.ruasus.lrhub.purpur.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrhub.common.internal.backend.plugin.AbsHub;
 import me.ruasus.lrcore.purpur.external.plugin.bootstrap.PurpurBootstrap;
@@ -15,7 +15,7 @@ public final class HubPurpur extends AbsHub<PurpurBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
