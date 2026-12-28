@@ -8,12 +8,23 @@ import net.kyori.adventure.text.Component;
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.common.external.command.Sender;
+import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 
 public final class BungeeSender implements Sender {
   private final CommandSender sender;
+  private final LRPlugin plugin;
 
-  public BungeeSender(final CommandSender sender) {
+  public BungeeSender(final CommandSender sender, final LRPlugin plugin) {
     this.sender = sender;
+    this.plugin = plugin;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public final LRPlugin getPlugin() {
+    return plugin;
   }
 
   /**
