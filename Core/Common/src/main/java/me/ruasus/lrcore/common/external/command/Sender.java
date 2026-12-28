@@ -8,9 +8,9 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import me.ruasus.lrcore.api.model.LRPlayer;
+import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
-import me.ruasus.lrcore.api.model.LRServer;
 
 /**
  * Represents the source that executes a command.
