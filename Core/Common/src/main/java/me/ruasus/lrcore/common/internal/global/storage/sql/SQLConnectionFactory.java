@@ -22,11 +22,8 @@ public final class SQLConnectionFactory {
         .toAbsolutePath().toString().replace('\\', '/')
       : config.getString("config", "storage.data.database", "minecraft");
     final String params = relational ? config.getString("config", "storage.data.params", "") : "";
-    hikari.setJdbcUrl(
-      "jdbc:" + protocol
-      + (relational ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "")
-      + database + (relational ? "?" + params : "")
-    );
+    hikari.setJdbcUrl("jdbc:" + protocol + (relational ? config.getString("config", "storage.data.address", defaultAddress) + "/" : "")
+      + database + (relational ? "?" + params : ""));
 
     if (relational) {
       hikari.setUsername(config.getString("config", "storage.data.username", "root"));
