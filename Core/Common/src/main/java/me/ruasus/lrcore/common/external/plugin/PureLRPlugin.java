@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
@@ -195,18 +194,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   }
 
   protected final void sendLifecycleMessage(final String path) {
-    if (configDispatcher == null)
-      return;
-    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
-    if (messages == null)
-      return;
-    final String message = messages.getString("message", path, null);
-    if (message != null && !message.isEmpty())
-      bootstrap.getConsole().sendMessage(MiniMessage.miniMessage().deserialize(
-        "<white>[<b><gradient:#00FF00:#AAFFAA><plugin><reset><white>] " + message,
-        Placeholder.unparsed("plugin", getPluginName()),
-        Placeholder.parsed("prefix", messages.getString("message", "prefix", ""))
-      ));
+    sendMessage(path);
   }
 
   /**
