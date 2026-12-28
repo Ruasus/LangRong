@@ -12,11 +12,29 @@ import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 
+/**
+ * Represents the source that executes a command.
+ */
 public interface Sender {
+  /**
+   * Gets the player represented by this sender.
+   *
+   * @return the player, or {@code null} if this sender is not a player
+   */
   LRPlayer getLRPlayer();
 
+  /**
+   * Gets the plugin associated with this sender.
+   *
+   * @return the owning plugin
+   */
   LRPlugin getPlugin();
 
+  /**
+   * Sends a configured message to this sender with the plugin header.
+   *
+   * @param path the message path
+   */
   default void sendMessage(final String path) {
     final LRPlugin plugin = getPlugin();
     final YAMLConfigManager messages = plugin.getConfigDispatcher().getManager(YAMLConfigManager.class);
@@ -29,6 +47,12 @@ public interface Sender {
     );
   }
 
+  /**
+   * Sends a configured message to this sender without the plugin header.
+   *
+   * @param path the message path
+   * @param tags additional MiniMessage tag resolvers
+   */
   default void send(final String path, final TagResolver... tags) {
     final YAMLConfigManager messages = getPlugin().getConfigDispatcher().getManager(YAMLConfigManager.class);
     if (messages == null)
@@ -41,6 +65,12 @@ public interface Sender {
     );
   }
 
+  /**
+   * Creates MiniMessage placeholders for this sender.
+   *
+   * @param type the placeholder prefix
+   * @return the audience placeholders
+   */
   default TagResolver audienceResolver(final String type) {
     final LRPlayer player = getLRPlayer();
     if (player == null)
@@ -59,10 +89,23 @@ public interface Sender {
     );
   }
 
+  /**
+   * Parses a MiniMessage string with additional tag resolvers.
+   *
+   * @param message the message string
+   * @param tags additional tag resolvers
+   * @return the parsed component, or empty if the message is null or empty
+   */
   default Optional<Component> parse(final String message, final TagResolver... tags) {
     return parse(message, null, tags);
   }
 
+  /**
+   * Creates MiniMessage placeholders for the specified server.
+   *
+   * @param server the server
+   * @return the server placeholders
+   */
   default TagResolver serverResolver(final LRServer server) {
     return TagResolver.resolver(
       Placeholder.unparsed("lr_server_id", server.getId()),
@@ -71,6 +114,14 @@ public interface Sender {
     );
   }
 
+  /**
+   * Parses a MiniMessage string with a prefix and additional tag resolvers.
+   *
+   * @param message the message string
+   * @param prefix the prefix placeholder value, or {@code null}
+   * @param tags additional tag resolvers
+   * @return the parsed component, or empty if the message is null or empty
+   */
   default Optional<Component> parse(final String message, final String prefix, final TagResolver... tags) {
     if (message == null || message.isEmpty())
       return Optional.empty();
@@ -83,11 +134,30 @@ public interface Sender {
     ));
   }
 
+  /**
+   * Parses and sends a message with a prefix, optional header, and additional tag resolvers.
+   *
+   * @param message the message string
+   * @param prefix the prefix placeholder value, or {@code null}
+   * @param header the component prepended to the message, or {@code null}
+   * @param tags additional tag resolvers
+   */
   default void sendMessage(final String message, final String prefix, final Component header, final TagResolver... tags) {
     parse(message, prefix, tags).ifPresent(component -> sendMessage(header != null ? header.append(component) : component));
   }
 
+  /**
+   * Checks whether this sender has the specified permission.
+   *
+   * @param permission the permission
+   * @return {@code true} if this sender has the permission
+   */
   boolean hasPermission(String permission);
 
+  /**
+   * Sends a component to this sender.
+   *
+   * @param message the component
+   */
   void sendMessage(Component message);
 }
