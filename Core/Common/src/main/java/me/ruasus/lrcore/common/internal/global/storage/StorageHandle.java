@@ -16,16 +16,16 @@ import me.ruasus.lrcore.common.external.storage.Storage;
 public final class StorageHandle extends MapManager<String, Repository<?, ?>> implements Storage {
   private final LRPlugin plugin;
   private final ConfigDispatcher dispatcher;
-  private final StorageDispatcher storageDispatcher;
+  private final PureStorageManager storageManager;
   private final ReadWriteLock lock = new ReentrantReadWriteLock();
   private final Runnable reloadListener = this::reload;
   private Storage storage;
   private volatile boolean closed;
 
-  public StorageHandle(final LRPlugin plugin, final ConfigDispatcher dispatcher, final StorageDispatcher storageDispatcher, final Storage storage) {
+  public StorageHandle(final LRPlugin plugin, final ConfigDispatcher dispatcher, final PureStorageManager storageManager, final Storage storage) {
     this.plugin = plugin;
     this.dispatcher = dispatcher;
-    this.storageDispatcher = storageDispatcher;
+    this.storageManager = storageManager;
     this.storage = Objects.requireNonNull(storage, "Storage cannot be null.");
     dispatcher.addReloadListener(reloadListener);
   }
@@ -34,7 +34,7 @@ public final class StorageHandle extends MapManager<String, Repository<?, ?>> im
     plugin.getBootstrap().getScheduler().executeAsync(() -> {
       synchronized (plugin) {
         if (!closed) {
-          final Storage replacement = storageDispatcher.createBackend(plugin).orElse(null);
+          final Storage replacement = storageManager.createBackend(plugin).orElse(null);
           replace(replacement);
         }
       }
