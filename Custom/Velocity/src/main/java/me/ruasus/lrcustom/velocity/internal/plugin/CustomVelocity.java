@@ -1,6 +1,6 @@
 package me.ruasus.lrcustom.velocity.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrcustom.common.internal.proxy.plugin.AbsCustom;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
@@ -15,7 +15,7 @@ public final class CustomVelocity extends AbsCustom<VelocityBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
