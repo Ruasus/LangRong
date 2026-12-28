@@ -42,9 +42,9 @@ public final class StorageDispatcher implements PluginStorageManager {
         manager.release(plugin);
         return Optional.empty();
       }
-      final Method.Type method;
+      final Method method;
       try {
-        method = Method.Type.valueOf(name.trim().toUpperCase(Locale.ROOT));
+        method = Method.valueOf(name.trim().toUpperCase(Locale.ROOT));
       } catch (final IllegalArgumentException exception) {
         throw new IllegalStateException("Unknown storage method: " + name, exception);
       }
