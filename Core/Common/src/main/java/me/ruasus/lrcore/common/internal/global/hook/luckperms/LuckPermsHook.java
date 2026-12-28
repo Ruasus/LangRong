@@ -39,14 +39,10 @@ public final class LuckPermsHook implements Hook {
 
   @Override
   public void disable() {
-    if (prefixSubscription != null) {
-      prefixSubscription.close();
-      prefixSubscription = null;
-    }
-    if (suffixSubscription != null) {
-      suffixSubscription.close();
-      suffixSubscription = null;
-    }
+    prefixSubscription.close();
+    prefixSubscription = null;
+    suffixSubscription.close();
+    suffixSubscription = null;
   }
 
   private void onLRPlayerGetPrefix(final LRPlayerGetPrefixEvent event) {
