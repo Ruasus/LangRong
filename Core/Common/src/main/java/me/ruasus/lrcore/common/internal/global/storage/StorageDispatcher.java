@@ -37,11 +37,11 @@ public final class StorageDispatcher implements PluginStorageManager {
       if (storage.isEmpty())
         return Optional.empty();
       final ConfigDispatcher dispatcher = plugin.getConfigDispatcher();
-      return Optional.of(new StorageHandle(plugin, dispatcher, () -> createBackend(plugin), storage.get()));
+      return Optional.of(new StorageHandle(plugin, dispatcher, this, storage.get()));
     }
   }
 
-  private synchronized Optional<Storage> createBackend(final LRPlugin plugin) {
+  synchronized Optional<Storage> createBackend(final LRPlugin plugin) {
     if (closed || !plugin.getBootstrap().isPluginEnabled(plugin.getPluginName()))
       return Optional.empty();
     final ConfigDispatcher dispatcher = plugin.getConfigDispatcher();
