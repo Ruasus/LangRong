@@ -9,13 +9,12 @@ import javax.sql.DataSource;
 
 import com.zaxxer.hikari.HikariConfig;
 
-import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.storage.Repository;
 import me.ruasus.lrcore.common.external.storage.Schema;
 import me.ruasus.lrcore.common.external.storage.Storage;
 import me.ruasus.lrcore.common.external.storage.StorageException;
 
-public final class SQLStorage extends MapManager<String, Schema<?, ?>> implements Storage {
+public final class SQLStorage implements Storage {
   private final ConnectionPoolRegistry pools;
   private final ConnectionKey key;
   private final HikariConfig config;
@@ -36,15 +35,9 @@ public final class SQLStorage extends MapManager<String, Schema<?, ?>> implement
    */
   @Override
   public synchronized <K, V> Repository<K, V> register(final Schema<K, V> schema) {
-    final Schema<?, ?> registered = get(schema.name());
-    if (registered != null && registered != schema)
-      throw new IllegalArgumentException("A different schema is already registered: " + schema.name());
     if (dataSource == null)
       dataSource = pools.acquire(key, config);
-    if (registered == null) {
-      createTable(schema);
-      put(schema.name(), schema);
-    }
+    createTable(schema);
     return new SQLRepository<>(dataSource, dialect, schema, tablePrefix + schema.name());
   }
 
