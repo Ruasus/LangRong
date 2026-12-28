@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import org.bukkit.Bukkit;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
@@ -50,6 +51,14 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   @Override
   public Sender getConsole() {
     return new BukkitSender(Bukkit.getConsoleSender(), plugin);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void registerListener(final Object listener) {
+    Bukkit.getPluginManager().registerEvents((Listener) listener, this);
   }
 
   /**
