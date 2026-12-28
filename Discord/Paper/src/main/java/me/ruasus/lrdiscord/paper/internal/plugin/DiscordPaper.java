@@ -1,6 +1,6 @@
 package me.ruasus.lrdiscord.paper.internal.plugin;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import me.ruasus.lrdiscord.common.internal.backend.plugin.AbsDiscord;
 import me.ruasus.lrcore.paper.external.plugin.bootstrap.PaperBootstrap;
@@ -15,7 +15,7 @@ public final class DiscordPaper extends AbsDiscord<PaperBootstrap> {
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return StringFormat.concat(super.provideResources(), "config.yml");
   }
 }
