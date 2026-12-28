@@ -206,17 +206,17 @@ final class JSONRepository<K, V> implements Repository<K, V> {
   private JsonElement toElement(final Object value, final Class<?> type) {
     if (value == null)
       return JsonNull.INSTANCE;
-    if (type == UUID.class && value instanceof UUID uuid)
-      return new JsonPrimitive(uuid.toString());
-    if (type == String.class && value instanceof String string)
-      return new JsonPrimitive(string);
-    if (type == Boolean.class && value instanceof Boolean bool)
-      return new JsonPrimitive(bool);
-    if (type == Integer.class && value instanceof Integer number)
-      return new JsonPrimitive(number);
-    if (type == Long.class && value instanceof Long number)
-      return new JsonPrimitive(number);
-    throw new IllegalArgumentException("Unsupported JSON value for column type: " + type.getName());
+    if (type == UUID.class)
+      return new JsonPrimitive(value.toString());
+    if (type == String.class)
+      return new JsonPrimitive((String) value);
+    if (type == Boolean.class)
+      return new JsonPrimitive((Boolean) value);
+    if (type == Integer.class)
+      return new JsonPrimitive((Integer) value);
+    if (type == Long.class)
+      return new JsonPrimitive((Long) value);
+    throw new IllegalStateException("Unsupported JSON column type: " + type.getName());
   }
 
   private Object fromElement(final Class<?> type, final JsonElement element) {
