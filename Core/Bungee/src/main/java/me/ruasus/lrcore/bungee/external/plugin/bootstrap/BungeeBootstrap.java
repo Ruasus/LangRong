@@ -4,7 +4,6 @@ import java.io.InputStream;
 import java.nio.file.Path;
 
 import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
@@ -18,7 +17,7 @@ import me.ruasus.lrcore.common.external.plugin.logging.JavaLogger;
 import me.ruasus.lrcore.common.external.plugin.logging.PluginLogger;
 import me.ruasus.lrcore.common.external.plugin.scheduler.SchedulerAdapter;
 
-public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap, Listener {
+public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   private LRPlugin plugin;
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BungeeSchedulerAdapter(this);
@@ -51,19 +50,6 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap, 
   @Override
   public Sender getConsole() {
     return new BungeeSender(ProxyServer.getInstance().getConsole(), plugin);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  @Override
-  public void registerListener() {
-    ProxyServer.getInstance().getPluginManager().registerListener(this, this);
-  }
-
-  @Override
-  public void unregisterListener() {
-    ProxyServer.getInstance().getPluginManager().unregisterListener(this);
   }
 
   /**
