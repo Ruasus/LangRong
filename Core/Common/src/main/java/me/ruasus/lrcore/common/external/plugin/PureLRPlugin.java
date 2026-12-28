@@ -50,7 +50,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
    * {@inheritDoc}
    */
   @Override
-  public List<String> provideResources() {
+  public ArrayList<String> provideResources() {
     return new ArrayList<>(List.of("message.yml"));
   }
 
