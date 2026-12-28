@@ -68,7 +68,8 @@
 
 ### Accepted architecture decisions
 
-- Each INTER/CHILD owns an independent `Storage` instance/backend. No shared `Storage` facade, schema, repository, or backend runtime.
+- `Storage` is each INTER/CHILD's persistence facade: its configured `Method` routes that plugin's repository operations to its own backend. Core is the coordinator for provider registration and reusable infrastructure, not the owner of plugin data or storage handles.
+- Each INTER/CHILD owns an independent `Storage` instance/backend. Do not share the `Storage` facade, schemas, repositories, or backend runtime across plugins.
 - Each INTER chooses its `Method` and connection settings. FILE/EMBEDDED backends store `storage.<suffix>` directly under that INTER's data directory.
 - Users who directly modify SQL data or storage files accept all consequences; LangRong need not detect or repair such damage.
 - Each INTER owns and closes its backend/storage handle. Core owns only shared SQL pool creation, reuse, reference counting, and shutdown. Reuse a pool only when the full effective connection configuration matches.
