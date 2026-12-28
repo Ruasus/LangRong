@@ -9,9 +9,7 @@ import me.ruasus.lrcore.common.external.plugin.config.ConfigReader;
 import me.ruasus.lrcore.common.external.storage.Method;
 
 public final class SQLConnectionFactory {
-  private SQLConnectionFactory() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private SQLConnectionFactory() {}
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config, final Class<? extends Driver> driver,
       final Method method, final String protocol, final String defaultAddress) {
