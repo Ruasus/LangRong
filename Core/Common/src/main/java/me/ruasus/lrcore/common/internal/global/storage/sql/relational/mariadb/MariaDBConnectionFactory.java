@@ -9,9 +9,7 @@ import me.ruasus.lrcore.common.external.storage.Method;
 import me.ruasus.lrcore.common.internal.global.storage.sql.SQLConnectionFactory;
 
 public final class MariaDBConnectionFactory {
-  private MariaDBConnectionFactory() {
-    throw new UnsupportedOperationException("This class cannot be instantiated.");
-  }
+  private MariaDBConnectionFactory() {}
 
   public static HikariConfig create(final LRPlugin plugin, final ConfigReader config) {
     return SQLConnectionFactory.create(plugin, config, Driver.class, Method.MARIADB, "mariadb://", "localhost:3306");
