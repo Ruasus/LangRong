@@ -179,6 +179,21 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
       sender.sendMessage(messages.getString("message", path, null), messages.getString("message", "prefix", null), tags);
   }
 
+  public final void sendMessage(final String path, final TagResolver... tags) {
+    if (configDispatcher == null)
+      return;
+    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
+    if (messages == null)
+      return;
+    final String message = messages.getString("message", path, null);
+    if (message != null && !message.isEmpty())
+      bootstrap.getConsole().sendMessage(
+        "<white>[<b><gradient:#00FF00:#AAFFAA><plugin><reset><white>] " + message,
+        messages.getString("message", "prefix", null),
+        TagResolver.resolver(Placeholder.unparsed("plugin", getPluginName()), TagResolver.resolver(tags))
+      );
+  }
+
   protected final void sendLifecycleMessage(final String path) {
     if (configDispatcher == null)
       return;
