@@ -21,11 +21,11 @@ final class YAMLFile {
     this.root = load();
   }
 
-  synchronized MappingNode read() {
+  MappingNode read() {
     return root;
   }
 
-  synchronized void write(final MappingNode root) {
+  void write(final MappingNode root) {
     save(root);
     this.root = root;
   }
