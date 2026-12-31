@@ -16,7 +16,7 @@ public class VelocityListener {
 
   @Subscribe
   public void onLogin(LoginEvent event) {
-    plugin.getPlayerManager().putPlayer(event.getPlayer().getUniqueId(), new VelocityPlayer(plugin, event.getPlayer()));
+    plugin.getPlayerManager().putPlayer(new VelocityPlayer(plugin, event.getPlayer()));
   }
 
   @Subscribe

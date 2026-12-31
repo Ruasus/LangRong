@@ -15,7 +15,7 @@ public final class ImplLRPlayerManager extends MapManager<UUID, LRPlayer> implem
     return get(uuid);
   }
 
-  public void putPlayer(UUID uuid, LRPlayer player) {
-    put(uuid, player);
+  public void putPlayer(final LRPlayer player) {
+    put(player.getUUID(), player);
   }
 }
