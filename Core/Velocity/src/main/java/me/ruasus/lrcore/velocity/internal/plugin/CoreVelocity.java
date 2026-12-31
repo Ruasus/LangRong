@@ -4,6 +4,7 @@ import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.internal.proxy.plugin.AbsCore;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 import me.ruasus.lrcore.velocity.internal.event.VelocityEventBus;
+import me.ruasus.lrcore.velocity.internal.listener.VelocityListener;
 import me.ruasus.lrcore.velocity.internal.model.VelocityPlayer;
 import me.ruasus.lrcore.velocity.internal.model.VelocityServer;
 
@@ -23,6 +24,15 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
         getPlayerManager().putPlayer(player.getUniqueId(), new VelocityPlayer(this, player));
       });
     });
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void onPostEnable() {
+    super.onPostEnable();
+    getBootstrap().getProxy().getEventManager().register(getBootstrap(), new VelocityListener(this));
   }
 
   /**
