@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
 import me.ruasus.lrcore.bukkit.internal.event.BukkitEventBus;
+import me.ruasus.lrcore.bukkit.internal.listener.BukkitListener;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitServer;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
@@ -29,6 +30,15 @@ public class CoreBukkit extends AbsCore<BukkitBootstrap> {
     final int maxPlayers = server.getMaxPlayers();
     getBootstrap().getScheduler().executeAsync(
       () -> getStorage().ifPresent(storage -> storage.register(ServerSchema.INSTANCE).upsert(new ServerSchema.Value(serverId, maxPlayers))));
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void onPostEnable() {
+    super.onPostEnable();
+    Bukkit.getPluginManager().registerEvents(new BukkitListener(this), getBootstrap());
   }
 
   /**
