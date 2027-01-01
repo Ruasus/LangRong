@@ -48,7 +48,7 @@ public final class BungeeSender implements Sender {
    */
   @Override
   public final void sendMessage(final Component message) {
-    // TODO Adventure Component messages are not supported on this platform yet.
-    throw new UnsupportedOperationException("Adventure Component messages are not supported on this platform yet.");
+    // TODO Not implemented yet.
+    throw new UnsupportedOperationException("Not implemented yet.");
   }
 }
