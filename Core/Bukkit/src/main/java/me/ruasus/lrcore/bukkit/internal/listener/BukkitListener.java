@@ -18,7 +18,7 @@ public class BukkitListener implements Listener {
 
   @EventHandler
   public void onPlayerJoin(PlayerJoinEvent event) {
-    final BukkitPlayer player = new BukkitPlayer(plugin, event.getPlayer());
+    final BukkitPlayer player = new BukkitPlayer(event.getPlayer());
     plugin.getPlayerManager().putPlayer(player);
     plugin.getEventBus().post(new ImplLRPlayerJoinEvent(player));
   }
