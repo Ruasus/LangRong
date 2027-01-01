@@ -7,7 +7,6 @@ import net.md_5.bungee.api.connection.Server;
 
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
-import me.ruasus.lrcore.common.external.utils.Avatars;
 import me.ruasus.lrcore.common.internal.proxy.model.AbsPlayer;
 
 public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
@@ -36,8 +35,8 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
    */
   @Override
   public final String getAvatar() {
-    // TODO Later
-    return Avatars.get(getUUID());
+    // TODO Skipped for now (not supported).
+    throw new UnsupportedOperationException("Skipped for now (not supported).");
   }
 
   /**
