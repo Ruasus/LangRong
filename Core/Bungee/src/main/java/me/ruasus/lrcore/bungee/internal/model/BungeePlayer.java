@@ -10,7 +10,6 @@ import net.md_5.bungee.api.connection.Server;
 import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.utils.Avatars;
-import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 import me.ruasus.lrcore.common.internal.proxy.model.AbsPlayer;
 
 public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
@@ -72,7 +71,7 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
     final Server server = getSession().getServer();
     if (server == null)
       return null;
-    return ((PureCore<?>) LRProvider.get()).getServerManager().getServer(server.getInfo().getName());
+    return LRProvider.get().getServerManager().getServer(server.getInfo().getName());
   }
 
   /**
