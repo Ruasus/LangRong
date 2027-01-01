@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.common.internal.backend.model;
 
-import me.ruasus.lrcore.api.LRProvider;
+import me.ruasus.lrcore.common.external.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.internal.global.model.PurePlayer;
