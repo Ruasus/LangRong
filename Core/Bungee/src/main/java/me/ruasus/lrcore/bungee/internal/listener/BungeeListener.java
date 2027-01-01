@@ -17,7 +17,7 @@ public class BungeeListener implements Listener {
 
   @EventHandler
   public void onPostLogin(PostLoginEvent event) {
-    plugin.getPlayerManager().putPlayer(new BungeePlayer(plugin, event.getPlayer()));
+    plugin.getPlayerManager().putPlayer(new BungeePlayer(event.getPlayer()));
   }
 
   @EventHandler
