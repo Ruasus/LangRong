@@ -19,7 +19,7 @@ public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   @Override
   protected void setupManagers() {
     getBootstrap().getProxy().getAllServers().forEach(server -> {
-      getServerManager().putServer(server.getServerInfo().getName(), new VelocityServer(server));
+      getServerManager().putServer(new VelocityServer(server));
       server.getPlayersConnected().forEach(player -> {
         getPlayerManager().putPlayer(new VelocityPlayer(player));
       });
