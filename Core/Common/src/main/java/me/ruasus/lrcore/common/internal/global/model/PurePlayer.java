@@ -1,5 +1,6 @@
 package me.ruasus.lrcore.common.internal.global.model;
 
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRPlayer;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetPrefixEvent;
@@ -9,13 +10,11 @@ import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetPrefi
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetSuffixEvent;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 
-public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
-  private final P plugin;
+public abstract class PurePlayer<S> implements LRPlayer {
   private final S session;
   private volatile String previousServerId;
 
-  public PurePlayer(P plugin, S session) {
-    this.plugin = plugin;
+  public PurePlayer(S session) {
     this.session = session;
   }
 
@@ -24,8 +23,10 @@ public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
    */
   @Override
   public final LRServer getPreviousServer() {
-    String id = previousServerId;
-    return id != null ? plugin.getServerManager().getServer(id) : null;
+    final String id = previousServerId;
+    if (id == null)
+      return null;
+    return ((PureCore<?>) LRProvider.get()).getServerManager().getServer(id);
   }
 
   /**
@@ -33,7 +34,7 @@ public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
    */
   @Override
   public final String getPrefix() {
-    EventPublisher publisher = plugin.getEventBus();
+    final EventPublisher publisher = ((PureCore<?>) LRProvider.get()).getEventBus();
     if (!publisher.shouldPost(LRPlayerGetPrefixEvent.class))
       return "";
     ImplLRPlayerGetPrefixEvent event = new ImplLRPlayerGetPrefixEvent(this);
@@ -52,10 +53,6 @@ public abstract class PurePlayer<P extends PureCore<?>, S> implements LRPlayer {
     ImplLRPlayerGetSuffixEvent event = new ImplLRPlayerGetSuffixEvent(this);
     publisher.post(event);
     return event.value();
-  }
-
-  public final P getPlugin() {
-    return plugin;
   }
 
   public final S getSession() {
