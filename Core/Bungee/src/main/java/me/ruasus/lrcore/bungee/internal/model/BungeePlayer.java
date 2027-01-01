@@ -7,14 +7,15 @@ import java.util.UUID;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.connection.Server;
 
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
-import me.ruasus.lrcore.bungee.internal.plugin.CoreBungee;
 import me.ruasus.lrcore.common.external.utils.Avatars;
+import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 import me.ruasus.lrcore.common.internal.proxy.model.AbsPlayer;
 
-public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
-  public BungeePlayer(CoreBungee plugin, ProxiedPlayer player) {
-    super(plugin, player);
+public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
+  public BungeePlayer(ProxiedPlayer player) {
+    super(player);
   }
 
   /**
@@ -69,7 +70,9 @@ public final class BungeePlayer extends AbsPlayer<CoreBungee, ProxiedPlayer> {
   @Override
   public final LRServer getCurrentServer() {
     final Server server = getSession().getServer();
-    return server != null ? getPlugin().getServerManager().getServer(server.getInfo().getName()) : null;
+    if (server == null)
+      return null;
+    return ((PureCore<?>) LRProvider.get()).getServerManager().getServer(server.getInfo().getName());
   }
 
   /**
