@@ -1,13 +1,14 @@
 package me.ruasus.lrcore.common.internal.backend.model;
 
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.internal.global.model.PurePlayer;
 import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 
-public abstract class AbsPlayer<P extends PureCore<?>, S> extends PurePlayer<P, S> {
-  public AbsPlayer(P plugin, S session) {
-    super(plugin, session);
+public abstract class AbsPlayer<S> extends PurePlayer<S> {
+  public AbsPlayer(S session) {
+    super(session);
   }
 
   /**
@@ -15,7 +16,7 @@ public abstract class AbsPlayer<P extends PureCore<?>, S> extends PurePlayer<P, 
    */
   @Override
   public final LRServer getCurrentServer() {
-    final YAMLConfigManager config = getPlugin().getConfigDispatcher().getManager(YAMLConfigManager.class);
-    return getPlugin().getServerManager().getServer(config.getString("config", "id", "bukkit"));
+    final PureCore<?> core = (PureCore<?>) LRProvider.get();
+    return core.getServerManager().getServer(core.getConfigDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit"));
   }
 }
