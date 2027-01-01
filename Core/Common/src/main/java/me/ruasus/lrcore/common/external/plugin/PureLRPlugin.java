@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import me.ruasus.lrcore.api.LRProvider;
-import me.ruasus.lrcore.common.external.api.LRCore;
+import me.ruasus.lrcore.common.external.api.LRProvider;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
@@ -71,7 +70,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public final synchronized Optional<Storage> getStorage() {
     if (storage != null)
       return Optional.of(storage);
-    storage = ((LRCore) LRProvider.get()).getStorageManager().create(this).orElse(null);
+    storage = LRProvider.get().getStorageManager().create(this).orElse(null);
     return Optional.ofNullable(storage);
   }
 
