@@ -4,13 +4,12 @@ import java.util.UUID;
 
 import org.bukkit.entity.Player;
 
-import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
 import me.ruasus.lrcore.common.external.utils.Avatars;
 import me.ruasus.lrcore.common.internal.backend.model.AbsPlayer;
 
-public final class BukkitPlayer extends AbsPlayer<CoreBukkit, Player> {
-  public BukkitPlayer(CoreBukkit plugin, Player player) {
-    super(plugin, player);
+public final class BukkitPlayer extends AbsPlayer<Player> {
+  public BukkitPlayer(Player player) {
+    super(player);
   }
 
   /**
