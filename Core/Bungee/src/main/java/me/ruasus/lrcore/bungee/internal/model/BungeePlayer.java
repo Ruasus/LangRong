@@ -1,7 +1,5 @@
 package me.ruasus.lrcore.bungee.internal.model;
 
-import java.lang.reflect.Field;
-import java.util.Arrays;
 import java.util.UUID;
 
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -38,29 +36,8 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
    */
   @Override
   public final String getAvatar() {
-    try {
-      final Object pendingConnection = getSession().getPendingConnection();
-      final Field profileField = pendingConnection.getClass().getDeclaredField("loginProfile");
-      profileField.setAccessible(true);
-      final Object profile = profileField.get(pendingConnection);
-      if (profile == null)
-        return Avatars.get(getUUID());
-      return Avatars.get(getUUID(), Arrays.stream((Object[]) profile.getClass().getMethod("getProperties").invoke(profile)).filter(property -> {
-        try {
-          return property.getClass().getMethod("getName").invoke(property).equals("textures");
-        } catch (ReflectiveOperationException e) {
-          throw new IllegalStateException(e);
-        }
-      }).map(property -> {
-        try {
-          return (String) property.getClass().getMethod("getValue").invoke(property);
-        } catch (ReflectiveOperationException e) {
-          throw new IllegalStateException(e);
-        }
-      }).findFirst().orElse(null));
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Failed to retrieve player textures.", e);
-    }
+    // TODO Later
+    return Avatars.get(getUUID());
   }
 
   /**
