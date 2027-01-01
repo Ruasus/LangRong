@@ -46,7 +46,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
    */
   @Override
   public final String getSuffix() {
-    final EventPublisher publisher = (EventPublisher) LRProvider.get().getEventBus();
+    final EventPublisher publisher = LRProvider.get().getEventBus();
     if (!publisher.shouldPost(LRPlayerGetSuffixEvent.class))
       return "";
     ImplLRPlayerGetSuffixEvent event = new ImplLRPlayerGetSuffixEvent(this);
