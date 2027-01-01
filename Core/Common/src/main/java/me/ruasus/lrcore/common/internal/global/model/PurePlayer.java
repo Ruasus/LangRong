@@ -1,6 +1,6 @@
 package me.ruasus.lrcore.common.internal.global.model;
 
-import me.ruasus.lrcore.api.LRProvider;
+import me.ruasus.lrcore.common.external.api.LRProvider;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetSuffixEvent;
 import me.ruasus.lrcore.api.model.LRPlayer;
@@ -33,7 +33,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
    */
   @Override
   public final String getPrefix() {
-    final EventPublisher publisher = (EventPublisher) LRProvider.get().getEventBus();
+    final EventPublisher publisher = LRProvider.get().getEventBus();
     if (!publisher.shouldPost(LRPlayerGetPrefixEvent.class))
       return "";
     ImplLRPlayerGetPrefixEvent event = new ImplLRPlayerGetPrefixEvent(this);
