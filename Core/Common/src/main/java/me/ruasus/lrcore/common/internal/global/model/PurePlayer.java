@@ -8,7 +8,6 @@ import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetSuffixEvent;
-import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 
 public abstract class PurePlayer<S> implements LRPlayer {
   private final S session;
@@ -34,7 +33,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
    */
   @Override
   public final String getPrefix() {
-    final EventPublisher publisher = ((PureCore<?>) LRProvider.get()).getEventBus();
+    final EventPublisher publisher = (EventPublisher) LRProvider.get().getEventBus();
     if (!publisher.shouldPost(LRPlayerGetPrefixEvent.class))
       return "";
     ImplLRPlayerGetPrefixEvent event = new ImplLRPlayerGetPrefixEvent(this);
@@ -47,7 +46,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
    */
   @Override
   public final String getSuffix() {
-    final EventPublisher publisher = ((PureCore<?>) LRProvider.get()).getEventBus();
+    final EventPublisher publisher = (EventPublisher) LRProvider.get().getEventBus();
     if (!publisher.shouldPost(LRPlayerGetSuffixEvent.class))
       return "";
     ImplLRPlayerGetSuffixEvent event = new ImplLRPlayerGetSuffixEvent(this);
