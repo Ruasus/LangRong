@@ -48,7 +48,7 @@ public class BukkitSender implements Sender {
    */
   @Override
   public void sendMessage(final Component message) {
-    // TODO Not implemented yet.
-    throw new UnsupportedOperationException("Not implemented yet.");
+    // TODO Skipped for now (not supported).
+    throw new UnsupportedOperationException("Skipped for now (not supported).");
   }
 }
