@@ -26,7 +26,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
     final String id = previousServerId;
     if (id == null)
       return null;
-    return ((PureCore<?>) LRProvider.get()).getServerManager().getServer(id);
+    return LRProvider.get().getServerManager().getServer(id);
   }
 
   /**
