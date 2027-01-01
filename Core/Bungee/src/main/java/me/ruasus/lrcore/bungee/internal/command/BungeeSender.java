@@ -48,7 +48,7 @@ public final class BungeeSender implements Sender {
    */
   @Override
   public final void sendMessage(final Component message) {
-    // TODO Not implemented yet.
-    throw new UnsupportedOperationException("Not implemented yet.");
+    // TODO Skipped for now (not supported).
+    throw new UnsupportedOperationException("Skipped for now (not supported).");
   }
 }
