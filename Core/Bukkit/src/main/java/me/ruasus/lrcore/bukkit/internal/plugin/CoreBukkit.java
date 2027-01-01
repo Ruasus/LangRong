@@ -22,14 +22,11 @@ public class CoreBukkit extends AbsCore<BukkitBootstrap> {
    */
   @Override
   protected void setupManagers() {
-    final String id = getConfigDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit");
-    final BukkitServer server = new BukkitServer(id);
-    getServerManager().putServer(server.getId(), server);
+    final BukkitServer server = new BukkitServer(getConfigDispatcher().getManager(YAMLConfigManager.class).getString("config", "id", "bukkit"));
+    getServerManager().putServer(server);
     Bukkit.getOnlinePlayers().forEach(player -> getPlayerManager().putPlayer(new BukkitPlayer(player)));
-    final String serverId = server.getId();
-    final int maxPlayers = server.getMaxPlayers();
     getBootstrap().getScheduler().executeAsync(
-      () -> getStorage().ifPresent(storage -> storage.register(ServerSchema.INSTANCE).upsert(new ServerSchema.Value(serverId, maxPlayers))));
+      () -> getStorage().ifPresent(storage -> storage.register(ServerSchema.INSTANCE).upsert(new ServerSchema.Value(server.getId(), server.getMaxPlayers()))));
   }
 
   /**
