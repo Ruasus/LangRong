@@ -48,6 +48,7 @@ public class BukkitSender implements Sender {
    */
   @Override
   public void sendMessage(final Component message) {
-    // TODO Later
+    // TODO Adventure Component messages are not supported on this platform yet.
+    throw new UnsupportedOperationException("Adventure Component messages are not supported on this platform yet.");
   }
 }
