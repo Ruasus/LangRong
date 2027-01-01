@@ -5,14 +5,15 @@ import java.util.UUID;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.util.GameProfile;
 
+import me.ruasus.lrcore.api.LRProvider;
 import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.utils.Avatars;
+import me.ruasus.lrcore.common.internal.global.plugin.PureCore;
 import me.ruasus.lrcore.common.internal.proxy.model.AbsPlayer;
-import me.ruasus.lrcore.velocity.internal.plugin.CoreVelocity;
 
-public final class VelocityPlayer extends AbsPlayer<CoreVelocity, Player> {
-  public VelocityPlayer(CoreVelocity plugin, Player player) {
-    super(plugin, player);
+public final class VelocityPlayer extends AbsPlayer<Player> {
+  public VelocityPlayer(Player player) {
+    super(player);
   }
 
   /**
@@ -44,7 +45,7 @@ public final class VelocityPlayer extends AbsPlayer<CoreVelocity, Player> {
    */
   @Override
   public final LRServer getCurrentServer() {
-    return getSession().getCurrentServer().map(connection -> getPlugin().getServerManager().getServer(connection.getServerInfo().getName())).orElse(null);
+    return getSession().getCurrentServer().map(connection -> ((PureCore<?>) LRProvider.get()).getServerManager().getServer(connection.getServerInfo().getName())).orElse(null);
   }
 
   /**
