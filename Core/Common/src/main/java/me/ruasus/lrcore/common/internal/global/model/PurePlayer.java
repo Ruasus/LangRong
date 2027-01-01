@@ -1,10 +1,10 @@
 package me.ruasus.lrcore.common.internal.global.model;
 
 import me.ruasus.lrcore.api.LRProvider;
-import me.ruasus.lrcore.api.model.LRPlayer;
-import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.api.event.player.LRPlayerGetSuffixEvent;
+import me.ruasus.lrcore.api.model.LRPlayer;
+import me.ruasus.lrcore.api.model.LRServer;
 import me.ruasus.lrcore.common.external.event.EventPublisher;
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetPrefixEvent;
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerGetSuffixEvent;
@@ -47,7 +47,7 @@ public abstract class PurePlayer<S> implements LRPlayer {
    */
   @Override
   public final String getSuffix() {
-    EventPublisher publisher = plugin.getEventBus();
+    final EventPublisher publisher = ((PureCore<?>) LRProvider.get()).getEventBus();
     if (!publisher.shouldPost(LRPlayerGetSuffixEvent.class))
       return "";
     ImplLRPlayerGetSuffixEvent event = new ImplLRPlayerGetSuffixEvent(this);
