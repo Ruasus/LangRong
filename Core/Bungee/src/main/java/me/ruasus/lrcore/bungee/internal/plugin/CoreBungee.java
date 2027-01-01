@@ -19,7 +19,7 @@ public final class CoreBungee extends AbsCore<BungeeBootstrap> {
   @Override
   protected void setupManagers() {
     getBootstrap().getProxy().getServers().values().forEach(server -> {
-      getServerManager().putServer(server.getName(), new BungeeServer(server));
+      getServerManager().putServer(new BungeeServer(server));
       server.getPlayers().forEach(player -> {
         getPlayerManager().putPlayer(new BungeePlayer(player));
       });
