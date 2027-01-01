@@ -24,7 +24,7 @@ public final class ImplLRServerManager extends MapManager<String, LRServer> impl
     return getAll().values();
   }
 
-  public void putServer(String id, LRServer server) {
-    put(id, server);
+  public void putServer(final LRServer server) {
+    put(server.getId(), server);
   }
 }
