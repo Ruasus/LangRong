@@ -8,6 +8,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.plugin.CoreBukkit;
 import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerJoinEvent;
+import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerQuitEvent;
 
 public class BukkitListener implements Listener {
   private final CoreBukkit plugin;
@@ -25,6 +26,6 @@ public class BukkitListener implements Listener {
 
   @EventHandler
   public void onPlayerQuit(PlayerQuitEvent event) {
-    plugin.getPlayerManager().remove(event.getPlayer().getUniqueId());
+    plugin.getEventBus().post(new ImplLRPlayerQuitEvent(plugin.getPlayerManager().remove(event.getPlayer().getUniqueId())));
   }
 }
