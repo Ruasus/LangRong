@@ -7,6 +7,8 @@ import net.md_5.bungee.event.EventHandler;
 
 import me.ruasus.lrcore.bungee.internal.model.BungeePlayer;
 import me.ruasus.lrcore.bungee.internal.plugin.CoreBungee;
+import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerJoinEvent;
+import me.ruasus.lrcore.common.internal.global.event.player.ImplLRPlayerQuitEvent;
 
 public class BungeeListener implements Listener {
   private final CoreBungee plugin;
@@ -17,11 +19,13 @@ public class BungeeListener implements Listener {
 
   @EventHandler
   public void onPostLogin(PostLoginEvent event) {
-    plugin.getPlayerManager().putPlayer(new BungeePlayer(event.getPlayer()));
+    final BungeePlayer player = new BungeePlayer(event.getPlayer());
+    plugin.getPlayerManager().putPlayer(player);
+    plugin.getEventBus().post(new ImplLRPlayerJoinEvent(player));
   }
 
   @EventHandler
   public void onPlayerDisconnect(PlayerDisconnectEvent event) {
-    plugin.getPlayerManager().remove(event.getPlayer().getUniqueId());
+    plugin.getEventBus().post(new ImplLRPlayerQuitEvent(plugin.getPlayerManager().remove(event.getPlayer().getUniqueId())));
   }
 }
