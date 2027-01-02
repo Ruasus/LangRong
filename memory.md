@@ -33,7 +33,7 @@
 ### Player, command, and message design
 
 - `Core/API.LRAudience` is the delivery contract: `sendMessage(Component)` and `hasPermission(String)`. `LRPlayer` and `LRConsole` extend it. Platform player models implement delivery directly; platform console adapters implement `LRConsole`. There is no `Sender` wrapper or `getPlugin()` on an audience.
-- `LRPluginBootstrap.getConsole()` returns `LRConsole`. Bukkit and Bungee console/player `sendMessage(Component)` implementations are TODO (`For LLM: Don't touch`). Velocity sends Adventure components directly. Paper inherits the Bukkit console implementation.
+- `LRPluginBootstrap.getConsole()` returns `LRConsole`. `PureConsole<S>` in Common stores the native console session; `BukkitConsole` extends it, and `PaperConsole` extends `BukkitConsole` to send Adventure components through Paper's native API. `PaperBootstrap` returns `PaperConsole`. Bukkit and Bungee console/player `sendMessage(Component)` implementations remain TODO (`For LLM: Don't touch`). Velocity sends Adventure components directly.
 - `CommandDispatcher` and `CommandNode` operate on the invoking `LRAudience`; handlers receive that same audience. Permission checks use the caller's native platform session. No player lookup wrapper is needed.
 - Plugin message configuration stays in plugin context. `PureLRPlugin` formats lifecycle messages from its own `YAMLConfigManager` and sends the resulting component to its `LRConsole`; the audience contract does not read plugin config or own MiniMessage path helpers. The command dispatcher uses `Component.translatable("audience.message.no_permission")`.
 - Keep caller identity separate from scheduler context. `LRPlayer` is both a player model and an audience, not a plugin-bound wrapper.
