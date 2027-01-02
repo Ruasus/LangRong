@@ -1,11 +1,11 @@
 package me.ruasus.lrcore.velocity.internal.plugin;
 
+import me.ruasus.lrcore.common.internal.proxy.plugin.AbsCore;
 import me.ruasus.lrcore.velocity.external.plugin.bootstrap.VelocityBootstrap;
 import me.ruasus.lrcore.velocity.internal.event.VelocityEventBus;
 import me.ruasus.lrcore.velocity.internal.listener.VelocityListener;
 import me.ruasus.lrcore.velocity.internal.model.VelocityPlayer;
 import me.ruasus.lrcore.velocity.internal.model.VelocityServer;
-import me.ruasus.lrcore.common.internal.proxy.plugin.AbsCore;
 
 public final class CoreVelocity extends AbsCore<VelocityBootstrap> {
   public CoreVelocity(final VelocityBootstrap bootstrap) {
