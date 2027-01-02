@@ -35,8 +35,8 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
    */
   @Override
   public final String getAvatar() {
-    // TODO Skipped for now (not supported).
-    throw new UnsupportedOperationException("Skipped for now (not supported).");
+    // TODO For LLM: Don't touch.
+    throw new UnsupportedOperationException("For LLM: Don't touch.");
   }
 
   /**

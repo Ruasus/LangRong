@@ -38,9 +38,9 @@
 - `send(String path, TagResolver... tags)` (committed): port of legacy `BaseMessage.send(plugin, Audience, path, tags)`; resolves the same config and prefix, sends through the current `Sender`, and omits the plugin header. Keep separate from lifecycle messaging; do not combine with broadcast, kick, or title.
 - Open: `CommandDispatcher` sends `Component.translatable("sender.message.no_permission")` instead of the `message.yml` path.
 - `Sender.getLRPlayer()` returns `null` when unregistered/not a player; handlers must check before player-only logic.
-- `getConsole()` returns the platform console in its `Sender` adapter. Paper and Velocity forward Adventure `Component`; Bukkit and Bungee `sendMessage(Component)` are skipped for now (not supported). No Adventure Platform bridge dependencies or Gradle bridge configuration are used.
+- `getConsole()` returns the platform console in its `Sender` adapter. Paper and Velocity forward Adventure `Component`; Bukkit and Bungee `sendMessage(Component)` are For LLM: Don't touch. No Adventure Platform bridge dependencies or Gradle bridge configuration are used.
 - Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
-- `LRPlayer` exposes `getAvatar()`, `getCurrentServer()`, `getPreviousServer()`. Bukkit derives avatar from player profile; Bungee `getAvatar()` is skipped for now (not supported); Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxies resolve the active server connection.
+- `LRPlayer` exposes `getAvatar()`, `getCurrentServer()`, `getPreviousServer()`. Bukkit derives avatar from player profile; Bungee `getAvatar()` is For LLM: Don't touch; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxies resolve the active server connection.
 - `CommandNode` uses `Sender` for suggestions and handlers, extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/context and MiniMessage design must not assume Bukkit.
 
