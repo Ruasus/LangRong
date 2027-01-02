@@ -2,7 +2,9 @@ package me.ruasus.lrcore.bukkit.internal.model;
 
 import java.util.UUID;
 
+import net.md_5.bungee.chat.ComponentSerializer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 
 import org.bukkit.entity.Player;
 
@@ -63,7 +65,6 @@ public final class BukkitPlayer extends AbsPlayer<Player> {
   /** {@inheritDoc} */
   @Override
   public final void sendMessage(final Component message) {
-    // TODO For LLM: Don't touch.
-    throw new UnsupportedOperationException("For LLM: Don't touch.");
+    getSession().spigot().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
   }
 }

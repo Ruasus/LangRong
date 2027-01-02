@@ -1,6 +1,8 @@
 package me.ruasus.lrcore.bukkit.internal.console;
 
+import net.md_5.bungee.chat.ComponentSerializer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.command.ConsoleCommandSender;
 
 import me.ruasus.lrcore.api.model.LRConsole;
@@ -21,7 +23,6 @@ public final class BukkitConsole implements LRConsole {
   /** {@inheritDoc} */
   @Override
   public final void sendMessage(final Component message) {
-    // TODO For LLM: Don't touch.
-    throw new UnsupportedOperationException("For LLM: Don't touch.");
+    console.spigot().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
   }
 }

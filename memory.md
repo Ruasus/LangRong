@@ -6,6 +6,7 @@
 - Keep accepted architecture decisions distinct from implementation status and open design questions.
 - The project is not in production; prefer clean replacement over preserving weak architecture for compatibility.
 - Avoid unnecessary blank lines; keep closely related fields together.
+- Put exactly `/** {@inheritDoc} */` on every overridden method.
 
 ## 2. Core architecture
 
@@ -13,7 +14,7 @@
 - Core tree: `Core/API` is the public contract for 3RD; `Core/Common/internal` owns Core runtime with `global`, `backend`, and `proxy` branches; `Core/Common/external` contains contracts/shared bases for INTER, grouped by responsibility, not split into `global/backend/proxy`; each `Core/<Platform>` has its own `internal` runtime and `external` bootstrap/scheduler contracts.
 - `CHILD` denotes an internal plugin that does not package Core and declares a hard plugin dependency on Core via the plugin descriptor's `depend`, not merely a Gradle/module dependency.
 - 3RD uses `Core/API`; INTER uses `Core/API`, `Core/Common/external`, and the platform's `external` contracts. CHILD must not import Core `common.internal`.
-- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): Sender`, `getScheduler`, `getResourceStream`.
+- `LRPluginBootstrap`: `getType`, `getVersion`, `isPluginEnabled(String)`, `getDataDirectory`, `getPluginLogger`, `getConsole(): LRConsole`, `getScheduler`, `getResourceStream`.
 - `LRPluginLoader` selects the `LRPluginFactory<B>` whose bootstrap type exactly matches the nearest class in the bootstrap superclass chain. Do not use `ServiceLoader.findFirst()` or numeric priority; the shaded Paper jar contains both Bukkit and Paper factories, so `PaperBootstrap` must select `CorePaperFactory`. `LRPluginFactory<B>` accepts `B` but returns `PureLRPlugin<?>`, because the created implementation may inherit a plugin base parameterized by a superclass bootstrap (e.g. `CorePaper` inherits `CoreBukkit<BukkitBootstrap>`).
 - Platform lifecycle is expected to invoke `disable()` once; do not add a separate disabled flag or idempotence guard to `PureLRPlugin`. No universal `shutdown()` in a cross-platform contract without a concrete need.
 - Core coordinates lifecycle and shutdown for the child plugins it manages; individual plugins must not own cross-plugin lifecycle responsibilities.
@@ -32,7 +33,7 @@
 ### Player, command, and message design
 
 - `Core/API.LRAudience` is the delivery contract: `sendMessage(Component)` and `hasPermission(String)`. `LRPlayer` and `LRConsole` extend it. Platform player models implement delivery directly; platform console adapters implement `LRConsole`. There is no `Sender` wrapper or `getPlugin()` on an audience.
-- `LRPluginBootstrap.getConsole()` returns `LRConsole`. Bukkit and Bungee convert Adventure components through Gson JSON and the native Bungee chat component parser; Velocity sends Adventure components directly. Paper inherits the Bukkit console implementation.
+- `LRPluginBootstrap.getConsole()` returns `LRConsole`. Bukkit and Bungee console/player `sendMessage(Component)` implementations are TODO (`For LLM: Don't touch`). Velocity sends Adventure components directly. Paper inherits the Bukkit console implementation.
 - `CommandDispatcher` and `CommandNode` operate on the invoking `LRAudience`; handlers receive that same audience. Permission checks use the caller's native platform session. No player lookup wrapper is needed.
 - Plugin message configuration stays in plugin context. `PureLRPlugin` formats lifecycle messages from its own `YAMLConfigManager` and sends the resulting component to its `LRConsole`; the audience contract does not read plugin config or own MiniMessage path helpers. The command dispatcher uses `Component.translatable("audience.message.no_permission")`.
 - Keep caller identity separate from scheduler context. `LRPlayer` is both a player model and an audience, not a plugin-bound wrapper.
