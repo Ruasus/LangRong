@@ -1,3 +1,3 @@
 dependencies {
-  compileOnly(libs.adventure.minimessage)
+  api(libs.adventure.api)
 }

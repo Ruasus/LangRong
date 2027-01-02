@@ -49,6 +49,7 @@ purpur-api = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur"
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
 
 # Plugin Integrations & Messaging
+adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
 adventure-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
