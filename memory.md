@@ -6,7 +6,7 @@
 - Keep accepted architecture decisions distinct from implementation status and open design questions.
 - The project is not in production; prefer clean replacement over preserving weak architecture for compatibility.
 - Avoid unnecessary blank lines; keep closely related fields together.
-- Put exactly `/** {@inheritDoc} */` on every overridden method.
+- Before each Java `@Override`, add a three-line Javadoc containing `{@inheritDoc}`, unless it already exists or the user explicitly directs otherwise.
 
 ## 2. Core architecture
 

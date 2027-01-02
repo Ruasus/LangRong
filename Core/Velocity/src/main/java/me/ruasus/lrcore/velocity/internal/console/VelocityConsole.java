@@ -13,13 +13,21 @@ public final class VelocityConsole implements LRConsole {
     this.console = console;
   }
 
-  /** {@inheritDoc} */
+  /**
+
+   * {@inheritDoc}
+
+   */
   @Override
   public final boolean hasPermission(final String permission) {
     return console.hasPermission(permission);
   }
 
-  /** {@inheritDoc} */
+  /**
+
+   * {@inheritDoc}
+
+   */
   @Override
   public final void sendMessage(final Component message) {
     console.sendMessage(message);

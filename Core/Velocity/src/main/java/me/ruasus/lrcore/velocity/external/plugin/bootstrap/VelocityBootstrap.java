@@ -46,36 +46,57 @@ public final class VelocityBootstrap implements LRPluginBootstrap {
     scheduler = new VelocitySchedulerAdapter(this);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Platform getType() {
     return Platform.VELOCITY;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getVersion() {
     return container.getDescription().getVersion().orElse("unknown");
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public boolean isPluginEnabled(String id) {
     return proxy.getPluginManager().isLoaded(StringFormat.lower(id));
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Path getDataDirectory() {
     return dataDirectory;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public LRConsole getConsole() {
     return new VelocityConsole(proxy.getConsoleCommandSource());
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public InputStream getResourceStream(String name) {
     return getClass().getClassLoader().getResourceAsStream(name);

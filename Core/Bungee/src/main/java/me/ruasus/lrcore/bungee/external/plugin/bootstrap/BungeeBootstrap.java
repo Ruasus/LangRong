@@ -22,31 +22,49 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BungeeSchedulerAdapter(this);
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Platform getType() {
     return Platform.BUNGEE;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getVersion() {
     return getDescription().getVersion();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public boolean isPluginEnabled(String id) {
     return ProxyServer.getInstance().getPluginManager().getPlugin(id) != null;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Path getDataDirectory() {
     return getDataFolder().toPath().toAbsolutePath();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public LRConsole getConsole() {
     return new BungeeConsole(ProxyServer.getInstance().getConsole());
@@ -60,11 +78,17 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
     return scheduler;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public InputStream getResourceStream(String name) {
     return getResourceAsStream(name);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onLoad() {
     logger = new JavaLogger(getLogger());
@@ -72,11 +96,17 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
     plugin.load();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onEnable() {
     plugin.enable();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onDisable() {
     plugin.disable();

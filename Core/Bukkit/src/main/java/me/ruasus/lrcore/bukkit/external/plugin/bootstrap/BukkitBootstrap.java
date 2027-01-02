@@ -22,31 +22,49 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   private PluginLogger logger;
   private final SchedulerAdapter scheduler = new BukkitSchedulerAdapter(this);
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Platform getType() {
     return Platform.BUKKIT;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public String getVersion() {
     return getDescription().getVersion();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public boolean isPluginEnabled(String id) {
     return Bukkit.getPluginManager().isPluginEnabled(id);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public Path getDataDirectory() {
     return getDataFolder().toPath().toAbsolutePath();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public PluginLogger getPluginLogger() {
     return logger;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public LRConsole getConsole() {
     return new BukkitConsole(Bukkit.getConsoleSender());
@@ -60,11 +78,17 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
     return scheduler;
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public InputStream getResourceStream(String name) {
     return getResource(name);
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onLoad() {
     logger = new JavaLogger(getLogger());
@@ -72,11 +96,17 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
     plugin.load();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onEnable() {
     plugin.enable();
   }
 
+  /**
+   * {@inheritDoc}
+   */
   @Override
   public void onDisable() {
     plugin.disable();

@@ -62,13 +62,21 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
     return getSession().getPing();
   }
 
-  /** {@inheritDoc} */
+  /**
+
+   * {@inheritDoc}
+
+   */
   @Override
   public final boolean hasPermission(final String permission) {
     return getSession().hasPermission(permission);
   }
 
-  /** {@inheritDoc} */
+  /**
+
+   * {@inheritDoc}
+
+   */
   @Override
   public final void sendMessage(final Component message) {
     getSession().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
