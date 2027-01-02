@@ -7,21 +7,18 @@ import net.kyori.adventure.text.Component;
 
 import me.ruasus.lrcore.api.model.LRAudience;
 import me.ruasus.lrcore.common.external.format.StringFormat;
+import me.ruasus.lrcore.common.external.model.manager.MapManager;
 import me.ruasus.lrcore.common.external.utils.Perms;
 
-public final class CommandDispatcher {
-  private final CommandNode root;
-
-  public CommandDispatcher(final CommandNode root) {
-    this.root = root;
+public final class CommandDispatcher extends MapManager<String, CommandNode> {
+  public void register(final CommandNode root) {
+    put(StringFormat.lower(root.name()), root);
   }
 
-  private boolean allowed(final LRAudience audience, final CommandNode node) {
-    final String permission = node.permission();
-    return permission == null || Perms.has(audience::hasPermission, permission);
-  }
-
-  public void execute(final LRAudience audience, final List<String> args) {
+  public void execute(final LRAudience audience, final String rootName, final List<String> args) {
+    final CommandNode root = get(StringFormat.lower(rootName));
+    if (root == null)
+      return;
     if (!allowed(audience, root)) {
       audience.sendMessage(Component.translatable("audience.message.no_permission"));
       return;
@@ -47,5 +44,10 @@ public final class CommandDispatcher {
     }
     if (handler != null)
       handler.run(audience, new ArrayList<>(args.subList(start, args.size())));
+  }
+
+  private boolean allowed(final LRAudience audience, final CommandNode node) {
+    final String permission = node.permission();
+    return permission == null || Perms.has(audience::hasPermission, permission);
   }
 }
