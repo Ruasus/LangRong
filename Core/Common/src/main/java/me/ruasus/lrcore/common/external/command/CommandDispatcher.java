@@ -1,7 +1,6 @@
 package me.ruasus.lrcore.common.external.command;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 import net.kyori.adventure.text.Component;
 
@@ -15,7 +14,7 @@ public final class CommandDispatcher extends MapManager<String, CommandNode> {
     put(StringFormat.lower(root.name()), root);
   }
 
-  public void execute(final LRAudience audience, final String rootName, final List<String> args) {
+  public void execute(final LRAudience audience, final String rootName, final String[] args) {
     final CommandNode root = get(StringFormat.lower(rootName));
     if (root == null)
       return;
@@ -27,8 +26,8 @@ public final class CommandDispatcher extends MapManager<String, CommandNode> {
     CommandNode.Handler handler = root.handler();
     int start = 0;
     int index = 0;
-    while (index < args.size()) {
-      final CommandNode child = node.get(StringFormat.lower(args.get(index)));
+    while (index < args.length) {
+      final CommandNode child = node.get(StringFormat.lower(args[index]));
       if (child == null)
         break;
       if (!allowed(audience, child)) {
@@ -43,7 +42,7 @@ public final class CommandDispatcher extends MapManager<String, CommandNode> {
       }
     }
     if (handler != null)
-      handler.run(audience, new ArrayList<>(args.subList(start, args.size())));
+      handler.run(audience, Arrays.copyOfRange(args, start, args.length));
   }
 
   private boolean allowed(final LRAudience audience, final CommandNode node) {
