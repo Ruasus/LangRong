@@ -38,7 +38,7 @@
 - Plugin message configuration stays in plugin context. `PureLRPlugin` formats lifecycle messages from its own `YAMLConfigManager` and sends the resulting component to its `LRConsole`; the audience contract does not read plugin config or own MiniMessage path helpers. The command dispatcher uses `Component.translatable("audience.message.no_permission")`.
 - Keep caller identity separate from scheduler context. `LRPlayer` is both a player model and an audience, not a plugin-bound wrapper.
 - `LRPlayer` exposes `getAvatar()`, `getCurrentServer()`, `getPreviousServer()`. Bukkit derives avatar from player profile; Bungee `getAvatar()` is For LLM: Don't touch; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxies resolve the active server connection.
-- `CommandNode` extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, and handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
+- `CommandNode` extends `MapManager<String, CommandNode>`, normalizes names to lowercase with `StringFormat.lower()` at construction, and supports literal/argument children, permissions, and handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/context and MiniMessage design must not assume Bukkit.
 
 ### Audience delivery

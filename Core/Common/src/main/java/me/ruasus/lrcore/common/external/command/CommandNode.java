@@ -3,6 +3,7 @@ package me.ruasus.lrcore.common.external.command;
 import java.util.List;
 
 import me.ruasus.lrcore.api.model.LRAudience;
+import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
 public final class CommandNode extends MapManager<String, CommandNode> {
@@ -11,7 +12,7 @@ public final class CommandNode extends MapManager<String, CommandNode> {
   private Handler handler;
 
   private CommandNode(final String name, final String permission) {
-    this.name = name;
+    this.name = StringFormat.lower(name);
     this.permission = permission;
   }
 
