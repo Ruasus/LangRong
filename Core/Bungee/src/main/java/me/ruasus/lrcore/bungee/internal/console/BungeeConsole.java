@@ -3,13 +3,11 @@ package me.ruasus.lrcore.bungee.internal.console;
 import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.CommandSender;
 
-import me.ruasus.lrcore.api.model.LRConsole;
+import me.ruasus.lrcore.common.internal.global.model.PureConsole;
 
-public final class BungeeConsole implements LRConsole {
-  private final CommandSender console;
-
+public final class BungeeConsole extends PureConsole<CommandSender> {
   public BungeeConsole(final CommandSender console) {
-    this.console = console;
+    super(console);
   }
 
   /**
@@ -17,7 +15,7 @@ public final class BungeeConsole implements LRConsole {
    */
   @Override
   public final boolean hasPermission(final String permission) {
-    return console.hasPermission(permission);
+    return getSession().hasPermission(permission);
   }
 
   /**

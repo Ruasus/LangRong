@@ -4,13 +4,11 @@ import com.velocitypowered.api.command.CommandSource;
 
 import net.kyori.adventure.text.Component;
 
-import me.ruasus.lrcore.api.model.LRConsole;
+import me.ruasus.lrcore.common.internal.global.model.PureConsole;
 
-public final class VelocityConsole implements LRConsole {
-  private final CommandSource console;
-
+public final class VelocityConsole extends PureConsole<CommandSource> {
   public VelocityConsole(final CommandSource console) {
-    this.console = console;
+    super(console);
   }
 
   /**
@@ -18,7 +16,7 @@ public final class VelocityConsole implements LRConsole {
    */
   @Override
   public final boolean hasPermission(final String permission) {
-    return console.hasPermission(permission);
+    return getSession().hasPermission(permission);
   }
 
   /**
@@ -26,6 +24,6 @@ public final class VelocityConsole implements LRConsole {
    */
   @Override
   public final void sendMessage(final Component message) {
-    console.sendMessage(message);
+    getSession().sendMessage(message);
   }
 }
