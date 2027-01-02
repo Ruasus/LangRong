@@ -7,9 +7,9 @@ import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.api.model.LRConsole;
 import me.ruasus.lrcore.bungee.external.plugin.scheduler.BungeeSchedulerAdapter;
-import me.ruasus.lrcore.bungee.internal.command.BungeeSender;
-import me.ruasus.lrcore.common.external.command.Sender;
+import me.ruasus.lrcore.bungee.internal.console.BungeeConsole;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
@@ -48,8 +48,8 @@ public final class BungeeBootstrap extends Plugin implements LRPluginBootstrap {
   }
 
   @Override
-  public Sender getConsole() {
-    return new BungeeSender(ProxyServer.getInstance().getConsole(), plugin);
+  public LRConsole getConsole() {
+    return new BungeeConsole(ProxyServer.getInstance().getConsole());
   }
 
   /**

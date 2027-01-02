@@ -8,6 +8,7 @@ dependencies {
   compileOnly(libs.auto.service)
   compileOnly(libs.bukkit.api)
   compileOnly(libs.placeholderapi)
+  implementation(libs.adventure.gson)
 }
 
 tasks {

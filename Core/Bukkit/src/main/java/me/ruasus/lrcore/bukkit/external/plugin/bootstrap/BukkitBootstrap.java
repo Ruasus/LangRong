@@ -7,9 +7,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import me.ruasus.lrcore.api.platform.Platform;
+import me.ruasus.lrcore.api.model.LRConsole;
 import me.ruasus.lrcore.bukkit.external.plugin.scheduler.BukkitSchedulerAdapter;
-import me.ruasus.lrcore.bukkit.internal.command.BukkitSender;
-import me.ruasus.lrcore.common.external.command.Sender;
+import me.ruasus.lrcore.bukkit.internal.console.BukkitConsole;
 import me.ruasus.lrcore.common.external.plugin.LRPlugin;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginLoader;
@@ -48,8 +48,8 @@ public class BukkitBootstrap extends JavaPlugin implements LRPluginBootstrap {
   }
 
   @Override
-  public Sender getConsole() {
-    return new BukkitSender(Bukkit.getConsoleSender(), plugin);
+  public LRConsole getConsole() {
+    return new BukkitConsole(Bukkit.getConsoleSender());
   }
 
   /**

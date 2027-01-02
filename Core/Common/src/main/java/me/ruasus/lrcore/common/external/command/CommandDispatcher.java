@@ -3,7 +3,9 @@ package me.ruasus.lrcore.common.external.command;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.kyori.adventure.text.Component;
 
+import me.ruasus.lrcore.api.model.LRAudience;
 import me.ruasus.lrcore.common.external.format.StringFormat;
 import me.ruasus.lrcore.common.external.utils.Perms;
 
@@ -14,14 +16,14 @@ public final class CommandDispatcher {
     this.root = root;
   }
 
-  private boolean allowed(final Sender sender, final CommandNode node) {
+  private boolean allowed(final LRAudience audience, final CommandNode node) {
     final String permission = node.permission();
-    return permission == null || Perms.has(sender::hasPermission, permission);
+    return permission == null || Perms.has(audience::hasPermission, permission);
   }
 
-  public void execute(final Sender sender, final List<String> args) {
-    if (!allowed(sender, root)) {
-      sender.send("sender.message.no_permission");
+  public void execute(final LRAudience audience, final List<String> args) {
+    if (!allowed(audience, root)) {
+      audience.sendMessage(Component.translatable("audience.message.no_permission"));
       return;
     }
     CommandNode node = root;
@@ -32,8 +34,8 @@ public final class CommandDispatcher {
       final CommandNode child = node.get(StringFormat.lower(args.get(index)));
       if (child == null)
         break;
-      if (!allowed(sender, child)) {
-        sender.send("sender.message.no_permission");
+      if (!allowed(audience, child)) {
+        audience.sendMessage(Component.translatable("audience.message.no_permission"));
         return;
       }
       node = child;
@@ -44,6 +46,6 @@ public final class CommandDispatcher {
       }
     }
     if (handler != null)
-      handler.run(sender, new ArrayList<>(args.subList(start, args.size())));
+      handler.run(audience, new ArrayList<>(args.subList(start, args.size())));
   }
 }

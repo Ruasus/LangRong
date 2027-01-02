@@ -3,6 +3,8 @@ package me.ruasus.lrcore.velocity.internal.model;
 import java.util.UUID;
 
 import com.velocitypowered.api.proxy.Player;
+import net.kyori.adventure.text.Component;
+
 import com.velocitypowered.api.util.GameProfile;
 
 import me.ruasus.lrcore.api.LRProvider;
@@ -53,5 +55,17 @@ public final class VelocityPlayer extends AbsPlayer<Player> {
   @Override
   public final long getPing() {
     return getSession().getPing();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final boolean hasPermission(final String permission) {
+    return getSession().hasPermission(permission);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final void sendMessage(final Component message) {
+    getSession().sendMessage(message);
   }
 }

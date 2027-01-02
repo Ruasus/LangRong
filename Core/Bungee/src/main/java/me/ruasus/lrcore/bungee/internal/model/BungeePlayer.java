@@ -3,6 +3,10 @@ package me.ruasus.lrcore.bungee.internal.model;
 import java.util.UUID;
 
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.md_5.bungee.chat.ComponentSerializer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+
 import net.md_5.bungee.api.connection.Server;
 
 import me.ruasus.lrcore.api.LRProvider;
@@ -56,5 +60,17 @@ public final class BungeePlayer extends AbsPlayer<ProxiedPlayer> {
   @Override
   public final long getPing() {
     return getSession().getPing();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final boolean hasPermission(final String permission) {
+    return getSession().hasPermission(permission);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final void sendMessage(final Component message) {
+    getSession().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
   }
 }

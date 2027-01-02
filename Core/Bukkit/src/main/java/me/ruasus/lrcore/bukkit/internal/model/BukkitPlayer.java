@@ -2,6 +2,10 @@ package me.ruasus.lrcore.bukkit.internal.model;
 
 import java.util.UUID;
 
+import net.md_5.bungee.chat.ComponentSerializer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+
 import org.bukkit.entity.Player;
 
 import me.ruasus.lrcore.common.external.utils.Avatars;
@@ -50,5 +54,17 @@ public final class BukkitPlayer extends AbsPlayer<Player> {
   @Override
   public final long getPing() {
     return getSession().getPing();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final boolean hasPermission(final String permission) {
+    return getSession().hasPermission(permission);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public final void sendMessage(final Component message) {
+    getSession().spigot().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
   }
 }

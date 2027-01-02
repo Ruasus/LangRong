@@ -31,27 +31,19 @@
 
 ### Player, command, and message design
 
-- Common `Sender` wrapper instead of `LRAudience`; `CommandDispatcher`/`CommandNode` operate on the invoking caller.
-- `Sender.getPlugin()` returns the owning `LRPlugin`; every platform adapter stores it (`BukkitSender`, inherited by `PaperSender`; separate Bungee/Velocity adapters).
-- `Sender.audienceResolver(type)` supplies MiniMessage placeholders, falling back to `<type>_name = System` without an `LRPlayer`. Server placeholders: `_previous_server`, `_current_server`. `Sender` also has `serverResolver(LRServer)` and `parse` overloads.
-- `sendMessage(String path)` (committed): reads the owning plugin's `YAMLConfigManager`, `message.<path>` and `message.prefix`, prepends the plugin-name header, delivers. Returns only when the manager is absent; no guard for plugin or config dispatcher. `PureLRPlugin` lifecycle uses it on `getConsole()`.
-- `send(String path, TagResolver... tags)` (committed): port of legacy `BaseMessage.send(plugin, Audience, path, tags)`; resolves the same config and prefix, sends through the current `Sender`, and omits the plugin header. Keep separate from lifecycle messaging; do not combine with broadcast, kick, or title.
-- Open: `CommandDispatcher` sends `Component.translatable("sender.message.no_permission")` instead of the `message.yml` path.
-- `Sender.getLRPlayer()` returns `null` when unregistered/not a player; handlers must check before player-only logic.
-- `getConsole()` returns the platform console in its `Sender` adapter. Paper and Velocity forward Adventure `Component`; Bukkit and Bungee `sendMessage(Component)` are For LLM: Don't touch. No Adventure Platform bridge dependencies or Gradle bridge configuration are used.
-- Keep caller identity separate from scheduler context. `LRPlayer` is not a command sender.
+- `Core/API.LRAudience` is the delivery contract: `sendMessage(Component)` and `hasPermission(String)`. `LRPlayer` and `LRConsole` extend it. Platform player models implement delivery directly; platform console adapters implement `LRConsole`. There is no `Sender` wrapper or `getPlugin()` on an audience.
+- `LRPluginBootstrap.getConsole()` returns `LRConsole`. Bukkit and Bungee convert Adventure components through Gson JSON and the native Bungee chat component parser; Velocity sends Adventure components directly. Paper inherits the Bukkit console implementation.
+- `CommandDispatcher` and `CommandNode` operate on the invoking `LRAudience`; handlers receive that same audience. Permission checks use the caller's native platform session. No player lookup wrapper is needed.
+- Plugin message configuration stays in plugin context. `PureLRPlugin` formats lifecycle messages from its own `YAMLConfigManager` and sends the resulting component to its `LRConsole`; the audience contract does not read plugin config or own MiniMessage path helpers. The command dispatcher uses `Component.translatable("audience.message.no_permission")`.
+- Keep caller identity separate from scheduler context. `LRPlayer` is both a player model and an audience, not a plugin-bound wrapper.
 - `LRPlayer` exposes `getAvatar()`, `getCurrentServer()`, `getPreviousServer()`. Bukkit derives avatar from player profile; Bungee `getAvatar()` is For LLM: Don't touch; Velocity reads `GameProfile` texture properties. Backend current-server lookup uses `config.yml:id`; proxies resolve the active server connection.
-- `CommandNode` uses `Sender` for suggestions and handlers, extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
+- `CommandNode` extends `MapManager<String, CommandNode>`, supports literal/argument children, permissions, and handlers. `CommandDispatcher` keeps hierarchical wildcard permission checks and uses `StringFormat.lower`. Platform command adapters remain to be ported.
 - `%lr_player_name%` has a Bukkit Player limitation; sender/context and MiniMessage design must not assume Bukkit.
 
-### Sender layering (proposed, not accepted, not committed; checked at `c2b6c42`)
+### Audience delivery
 
-- User idea: one type owns sending, `LRPlayer` and console implement/extend it, another holds data. Advice: apply at delivery level (`LRAudience`), not `Sender`. Awaiting decision.
-- Delivery: `Core/API.LRAudience` (`hasPermission`, `sendMessage(Component)`). `LRPlayer` extends it. One platform wrapper over the native command source covers console, command block, RCON.
-- Messaging: final `common.external.command.Sender` holds `LRPlugin` + `LRAudience`. `LRPlayer` never extends `Sender`: it is Core-owned and shared, but message config is per INTER.
-- Differs from reverted `e9f1f17`: the wrapper covers every non-player source, not only console.
-- Open: Bukkit/Bungee Component delivery; main-thread delivery for non-player, non-console sources.
-- Evidence: v1 static `BaseMessage` on Adventure `Audience`; v2 `AbsAudience`; LuckPerms `4e7b97a` `Sender`/`AbstractSender`/`SenderFactory` (composition).
+- Accepted: delivery belongs to `LRAudience`; both `LRPlayer` and `LRConsole` implement that contract. Plugin config/message formatting remains separate from audience delivery.
+- The platform console implementations wrap their native console source only. Player models send directly through their native sessions.
 
 ## 3. Config resources and file managers
 

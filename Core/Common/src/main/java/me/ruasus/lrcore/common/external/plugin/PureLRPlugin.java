@@ -4,7 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+
 import me.ruasus.lrcore.common.external.api.LRProvider;
+import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.external.file.FileAccessException;
 import me.ruasus.lrcore.common.external.plugin.bootstrap.LRPluginBootstrap;
 import me.ruasus.lrcore.common.external.plugin.config.ConfigDispatcher;
@@ -105,7 +110,7 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
   public final void enable() {
     onPreEnable();
     onPostEnable();
-    bootstrap.getConsole().sendMessage("server.message.plugin_enabled");
+    sendConsoleMessage("server.message.plugin_enabled");
   }
 
   /**
@@ -126,13 +131,28 @@ public abstract class PureLRPlugin<B extends LRPluginBootstrap> implements LRPlu
     try {
       onPreDisable();
       onPostDisable();
-      bootstrap.getConsole().sendMessage("server.message.plugin_disabled");
+      sendConsoleMessage("server.message.plugin_disabled");
     } finally {
       final Storage previous = storage;
       storage = null;
       if (previous != null)
         previous.close();
     }
+  }
+
+  private void sendConsoleMessage(final String path) {
+    final YAMLConfigManager messages = configDispatcher.getManager(YAMLConfigManager.class);
+    final String message = messages.getString("message", path, null);
+    if (message == null || message.isEmpty())
+      return;
+    final String prefix = messages.getString("message", "prefix", null);
+    bootstrap.getConsole().sendMessage(
+      MiniMessage.miniMessage().deserialize("<white>[<b><gradient:#00FF00:#AAFFAA>" + getPluginName() + "<reset><white>] ")
+        .append(MiniMessage.miniMessage().deserialize(message, TagResolver.resolver(
+          Placeholder.unparsed("lr_player_name", "System"),
+          prefix != null ? Placeholder.parsed("prefix", prefix) : TagResolver.empty()
+        )))
+    );
   }
 
   /**

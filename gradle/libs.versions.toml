@@ -50,6 +50,7 @@ velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "vel
 
 # Plugin Integrations & Messaging
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
+adventure-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
 luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms" }
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
