@@ -1,7 +1,5 @@
 package me.ruasus.lrcore.common.external.command;
 
-import java.util.List;
-
 import me.ruasus.lrcore.api.model.LRAudience;
 import me.ruasus.lrcore.common.external.model.manager.MapManager;
 
@@ -47,6 +45,6 @@ public final class CommandNode extends MapManager<String, CommandNode> {
 
   @FunctionalInterface
   public interface Handler {
-    void run(LRAudience audience, List<String> args);
+    void run(LRAudience audience, String[] args);
   }
 }
