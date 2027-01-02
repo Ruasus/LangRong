@@ -14,9 +14,7 @@ public final class VelocityConsole implements LRConsole {
   }
 
   /**
-
    * {@inheritDoc}
-
    */
   @Override
   public final boolean hasPermission(final String permission) {
@@ -24,9 +22,7 @@ public final class VelocityConsole implements LRConsole {
   }
 
   /**
-
    * {@inheritDoc}
-
    */
   @Override
   public final void sendMessage(final Component message) {

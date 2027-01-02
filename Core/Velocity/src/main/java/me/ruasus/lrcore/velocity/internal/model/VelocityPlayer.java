@@ -58,9 +58,7 @@ public final class VelocityPlayer extends AbsPlayer<Player> {
   }
 
   /**
-
    * {@inheritDoc}
-
    */
   @Override
   public final boolean hasPermission(final String permission) {
@@ -68,9 +66,7 @@ public final class VelocityPlayer extends AbsPlayer<Player> {
   }
 
   /**
-
    * {@inheritDoc}
-
    */
   @Override
   public final void sendMessage(final Component message) {
