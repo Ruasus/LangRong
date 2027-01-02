@@ -1,12 +1,18 @@
 package me.ruasus.lrcore.bukkit.internal.plugin;
 
+import java.util.Arrays;
+
 import org.bukkit.Bukkit;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
 
 import me.ruasus.lrcore.bukkit.external.plugin.bootstrap.BukkitBootstrap;
 import me.ruasus.lrcore.bukkit.internal.event.BukkitEventBus;
 import me.ruasus.lrcore.bukkit.internal.listener.BukkitListener;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitPlayer;
 import me.ruasus.lrcore.bukkit.internal.model.BukkitServer;
+import me.ruasus.lrcore.common.external.command.CommandDispatcher;
+import me.ruasus.lrcore.common.external.command.CommandNode;
 import me.ruasus.lrcore.common.external.event.PureEventBus;
 import me.ruasus.lrcore.common.external.plugin.config.yaml.YAMLConfigManager;
 import me.ruasus.lrcore.common.internal.backend.plugin.AbsCore;
@@ -35,6 +41,7 @@ public class CoreBukkit extends AbsCore<BukkitBootstrap> {
   public void onPostEnable() {
     super.onPostEnable();
     Bukkit.getPluginManager().registerEvents(new BukkitListener(this), getBootstrap());
+    registerCommand();
   }
 
   /**
@@ -43,5 +50,20 @@ public class CoreBukkit extends AbsCore<BukkitBootstrap> {
   @Override
   protected PureEventBus<?> provideEventBus() {
     return new BukkitEventBus(this);
+  }
+
+  private void registerCommand() {
+    final CommandDispatcher dispatcher = new CommandDispatcher(CommandNode.named("lrcorebukkit")
+      .then(CommandNode.named("platform"))
+      .then(CommandNode.named("player"))
+      .then(CommandNode.named("server")));
+    getBootstrap().getCommand("lrcorebukkit").setExecutor((sender, command, label, args) -> {
+      if (sender instanceof Player player)
+        dispatcher.execute(new BukkitPlayer(player), Arrays.asList(args));
+      else if (sender instanceof ConsoleCommandSender)
+        dispatcher.execute(getBootstrap().getConsole(), Arrays.asList(args));
+      else return false;
+      return true;
+    });
   }
 }
