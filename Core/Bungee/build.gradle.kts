@@ -8,7 +8,6 @@ dependencies {
   compileOnly(libs.bungee.api)
   compileOnly(libs.skinsrestorer.api)
   implementation(libs.adventure.minimessage)
-  implementation(libs.adventure.gson)
   implementation(project(":CoreCommon"))
 }
 
