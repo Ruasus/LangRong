@@ -1,7 +1,5 @@
 package me.ruasus.lrcore.bukkit.internal.command;
 
-import java.util.Arrays;
-
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -25,9 +23,9 @@ public final class BukkitCommandExecutor implements CommandExecutor {
   @Override
   public boolean onCommand(final CommandSender sender, final Command command, final String label, final String[] args) {
     if (sender instanceof Player player)
-      dispatcher.execute(new BukkitPlayer(player), command.getName(), Arrays.asList(args));
+      dispatcher.execute(new BukkitPlayer(player), command.getName(), args);
     else if (sender instanceof ConsoleCommandSender console)
-      dispatcher.execute(new BukkitConsole(console), command.getName(), Arrays.asList(args));
+      dispatcher.execute(new BukkitConsole(console), command.getName(), args);
     return true;
   }
 }
