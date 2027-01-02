@@ -25,9 +25,9 @@ public final class BukkitCommandExecutor implements CommandExecutor {
   @Override
   public boolean onCommand(final CommandSender sender, final Command command, final String label, final String[] args) {
     if (sender instanceof Player player)
-      dispatcher.execute(new BukkitPlayer(player), Arrays.asList(args));
+      dispatcher.execute(new BukkitPlayer(player), command.getName(), Arrays.asList(args));
     else if (sender instanceof ConsoleCommandSender console)
-      dispatcher.execute(new BukkitConsole(console), Arrays.asList(args));
+      dispatcher.execute(new BukkitConsole(console), command.getName(), Arrays.asList(args));
     return true;
   }
 }
